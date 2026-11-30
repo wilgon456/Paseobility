@@ -17,7 +17,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
+const SCRIPT = fs.realpathSync(fileURLToPath(import.meta.url));
+const HERE = path.dirname(SCRIPT);
 const MEASURE = fs.readFileSync(path.join(HERE, 'measure.js'), 'utf8').replace(/^\s*\/\/.*$/gm, '').trim();
 const MOBILE_UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36';
 
@@ -420,6 +421,8 @@ function writeReport(cfg, url, pages, sheet) {
 }
 
 // ---------------- main ----------------
+const USAGE = 'usage: design-check <url|file.html>... [--widths 375,768,1440] [--out dir] [--baseline file [--update-baseline]] [--compare previous-out-dir [--max-diff ratio]] [--fail-on error|warn|none] [--ignore selectors] [--scheme light|dark]';
+
 export async function run(args, opts = {}) {
   const cfg = { widths: [375, 768, 1440], out: null, scheme: 'light', maxHeight: 8000, timeout: 45000, wait: 0, ignore: [], disable: [], failOn: 'error', baseline: null, updateBaseline: false, sheet: true, quiet: false, compare: null, maxDiff: 0, pixelTolerance: 8, ...opts };
   const targets = [];
@@ -444,7 +447,7 @@ export async function run(args, opts = {}) {
     else if (a.startsWith('--')) throw new Error(`unknown option ${a}`);
     else targets.push(a);
   }
-  if (!targets.length) throw new Error('usage: design-check <url|file.html>... [--widths 375,768,1440] [--out dir] [--baseline file [--update-baseline]] [--compare previous-out-dir [--max-diff ratio]] [--fail-on error|warn|none] [--ignore selectors] [--scheme light|dark]');
+  if (!targets.length) throw new Error(USAGE);
   if (!Number.isFinite(cfg.maxDiff) || cfg.maxDiff < 0 || cfg.maxDiff > 1) throw new Error('invalid --max-diff: use a ratio between 0 and 1');
   if (cfg.compare && !fs.existsSync(cfg.compare)) throw new Error(`--compare: no such folder ${cfg.compare}`);
   const schemes = String(cfg.scheme).split(',').map((s) => s.trim());
@@ -520,13 +523,25 @@ function printSummary(out) {
   console.log(out.toolErrors.length ? '\n결과: 일부 쪽은 검사하지 못했다 (exit 2)' : out.failing ? '\n결과: 고칠 것이 남았다 (exit 1)' : '\n결과: 통과 (exit 0)');
 }
 
-const isMain = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
-if (isMain) {
+function isMain() {
+  if (!process.argv[1]) return false;
+  try {
+    return fs.realpathSync(process.argv[1]) === SCRIPT;
+  } catch {
+    return false;
+  }
+}
+
+if (isMain()) {
   const args = process.argv.slice(2);
-  if (args[0] === '--selftest') {
+  if (args[0] === '--help') {
+    console.log(USAGE);
+    console.log('       design-check --selftest');
+  } else if (args[0] === '--selftest') {
     const r = spawnSync(process.execPath, [path.join(HERE, 'design-check.test.mjs')], { stdio: 'inherit' });
     process.exit(r.status ?? 1);
+  } else {
+    run(args).then((out) => { printSummary(out); process.exit(out.toolErrors.length ? 2 : out.failing ? 1 : 0); })
+      .catch((e) => { console.error('design-check: ' + e.message); process.exit(2); });
   }
-  run(args).then((out) => { printSummary(out); process.exit(out.toolErrors.length ? 2 : out.failing ? 1 : 0); })
-    .catch((e) => { console.error('design-check: ' + e.message); process.exit(2); });
 }

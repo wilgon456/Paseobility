@@ -7,6 +7,39 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { findBrowser, noBrowserMessage, run } from './design-check.mjs';
 
+const script = fileURLToPath(new URL('./design-check.mjs', import.meta.url));
+
+test('CLI prints help when the skill directory is symlinked', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'design-check-entry-test-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const linkedSkill = path.join(dir, 'ps-design');
+  fs.symlinkSync(path.resolve(path.dirname(script), '..'), linkedSkill, process.platform === 'win32' ? 'junction' : 'dir');
+  const linkedScript = path.join(linkedSkill, 'scripts', 'design-check.mjs');
+
+  for (const flags of [[], ['--preserve-symlinks-main']]) {
+    const result = spawnSync(process.execPath, [...flags, linkedScript, '--help'], {
+      encoding: 'utf8', timeout: 10000,
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /^usage: design-check <url\|file\.html>/);
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('importing design-check with a missing entry path does not run the CLI', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'design-check-import-test-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const url = new URL('./design-check.mjs', import.meta.url).href;
+  const result = spawnSync(process.execPath, [
+    '--input-type=module', '--eval', `await import(${JSON.stringify(url)}); console.log('imported')`,
+    '--', path.join(dir, 'missing.mjs'), '--help',
+  ], { encoding: 'utf8', timeout: 10000 });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout.trim(), 'imported');
+  assert.equal(result.stderr, '');
+});
+
 test('discovery prefers Ego on macOS, never auto-selects Ego on Windows, and never Edge', () => {
   const platform = Object.getOwnPropertyDescriptor(process, 'platform');
   const stat = fs.statSync;
@@ -66,7 +99,6 @@ test('a browser spawn failure is a tool error and removes its temporary profile'
 }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'design-check-spawn-test-'));
   try {
-    const script = fileURLToPath(new URL('./design-check.mjs', import.meta.url));
     for (const [name, content, mode, expected] of [
       ['non-executable-browser', '', 0o600, /EACCES/],
       ['missing-interpreter-browser', '#!/nonexistent-design-check-interpreter\n', 0o700, /ENOENT/],

@@ -72,6 +72,19 @@ test('a Playwright browser with a live non-daemon controller is not orphaned', (
   assert.equal(found.action, 'keep (in use by pid 700)');
 });
 
+test('CLI prints help when Node preserves a symlinked entry path', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sweep-entry-test-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const link = path.join(dir, 'scripts');
+  fs.symlinkSync(HERE, link, process.platform === 'win32' ? 'junction' : 'dir');
+
+  const result = spawnSync(process.execPath, [
+    '--preserve-symlinks-main', path.join(link, 'browser-sweep.mjs'), '--help',
+  ], { encoding: 'utf8', timeout: 10000 });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /^browser-sweep:/);
+});
+
 test('CLI fixture mode lists and refuses unknown pids', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sweep-'));
   const fixture = path.join(dir, 'p.json');

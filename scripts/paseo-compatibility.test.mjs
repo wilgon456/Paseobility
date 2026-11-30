@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp, mkdir, writeFile, readFile, rm} from 'node:fs/promises';
+import {spawnSync} from 'node:child_process';
+import {mkdtemp, mkdir, writeFile, readFile, rm, symlink} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -13,6 +14,20 @@ const proof = v => ({schemaVersion: 1, version: v, sourceSha, checks: [...CHECKS
 test('current policy, manifest and baseline are consistent', async () => {
   const {policy, manifest} = await readState();
   assert.equal(manifest.requirements.paseo, rangeFor(policy));
+});
+
+test('the compatibility CLI prints its matrix through a directory symlink', async (t) => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'paseo-compatibility-entry-'));
+  t.after(() => rm(dir, {recursive: true, force: true}));
+  const link = path.join(dir, 'scripts');
+  await symlink(path.join(ROOT, 'scripts'), link, process.platform === 'win32' ? 'junction' : 'dir');
+
+  const result = spawnSync(process.execPath, [path.join(link, 'paseo-compatibility.mjs'), 'matrix'], {
+    encoding: 'utf8', timeout: 10000, env: {...process.env, GITHUB_OUTPUT: ''},
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const {policy} = await readState();
+  assert.deepEqual(JSON.parse(result.stdout), matrixVersions(policy));
 });
 
 test('discovery skips verified releases and force rechecks both current channels', () => {

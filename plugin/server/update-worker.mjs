@@ -1,7 +1,7 @@
 // Detached because replacing the plugin ends its RPC process. No daemon restart.
 import * as fs from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { treeDigest, run, installSkills, rollback } from "./update-core.mjs";
 export async function updatePackage(options, execute = run) {
   const { stateDir, version, sha, home, daemonHome, cli, oldPlugin } = options;
@@ -185,5 +185,6 @@ export async function updatePackage(options, execute = run) {
     if (!uncertain) await fs.rm(lock, { force: true });
   }
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+const entryPath = process.argv[1] && await fs.realpath(process.argv[1]).catch(() => null);
+if (entryPath && entryPath === await fs.realpath(fileURLToPath(import.meta.url)))
   await updatePackage(JSON.parse(process.argv[2]));
