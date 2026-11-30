@@ -1,10 +1,15 @@
 name: CI
+run-name: ${{ inputs.pr_head && format('Full CI for PR head {0}', inputs.pr_head) || '' }}
 
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      pr_head:
+        description: Expected commit SHA when publishing CI to an automation PR
+        type: string
 
 permissions:
   contents: read
@@ -266,3 +271,31 @@ jobs:
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File tests/test_cua_driver_runtime.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  automation-pr-status:
+    name: Publish automation PR status
+    if: always() && github.event_name == 'workflow_dispatch' && inputs.pr_head != ''
+    needs: [compatibility-policy, plugin-compatibility, posix, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+    steps:
+      - name: Publish the result on the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_HEAD: ${{ inputs.pr_head }}
+          JOB_RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          if [[ "$EXPECTED_HEAD" != "$GITHUB_SHA" ]]; then
+            echo 'The dispatched commit does not match the expected PR head.' >&2
+            exit 1
+          fi
+          case "$JOB_RESULTS" in
+            'success success success success') state=success; description='Full CI passed' ;;
+            *failure*) state=failure; description='Full CI failed' ;;
+            *) state=error; description='Full CI did not complete' ;;
+          esac
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" --silent \
+            -f context='automation/full-ci' -f state="$state" -f description="$description" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

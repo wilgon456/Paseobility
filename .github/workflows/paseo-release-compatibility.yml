@@ -145,15 +145,24 @@ jobs:
 
             Evidence: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
-            Full repository CI is dispatched separately because PRs created with GITHUB_TOKEN do not automatically trigger it. This PR does not deploy to PCs or claim native UI validation.
+            Full repository CI runs separately and reports its result on the tested commit as `automation/full-ci`.
       - name: Run full CI for the generated PR
         if: steps.pr.outputs.pull-request-number
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          PR_BRANCH: automation/paseo-compatibility
           PR_HEAD: ${{ steps.pr.outputs.pull-request-head-sha }}
         run: |
-          existing=$(gh run list --workflow ci.yml --branch automation/paseo-compatibility --commit "$PR_HEAD" --event workflow_dispatch --json status,conclusion --jq '[.[] | select(.status != "completed" or .conclusion == "success")] | length')
+          current_head=$(gh api "repos/$GH_REPO/git/ref/heads/$PR_BRANCH" --jq .object.sha)
+          if [[ "$current_head" != "$PR_HEAD" ]]; then
+            echo 'The PR branch changed before CI dispatch.' >&2
+            exit 1
+          fi
+          existing=$(gh run list --workflow ci.yml --branch "$PR_BRANCH" --commit "$PR_HEAD" \
+            --event workflow_dispatch --json displayTitle |
+            jq --arg title "Full CI for PR head $PR_HEAD" '[.[] | select(.displayTitle == $title)] | length')
           if [ "$existing" = 0 ]; then
-            gh workflow run ci.yml --ref automation/paseo-compatibility
+            gh workflow run ci.yml --ref "$PR_BRANCH" -f pr_head="$PR_HEAD"
           fi
