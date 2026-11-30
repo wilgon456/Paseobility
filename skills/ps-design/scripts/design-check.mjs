@@ -45,6 +45,8 @@ const HINTS = {
   'card-height': '같은 줄 카드는 grid로 놓고 높이를 늘여(align-items: stretch) 맞춘다. 내용 길이 차이는 카드 안에서 흡수한다.',
   'container-drift': '모든 구역이 같은 컨테이너(같은 max-width·같은 좌우 padding)를 쓰게 한다.',
   'cramped-heading': '제목 위 간격을 본문 간격보다 크게(예: 24~48px) 준다. 고정 머리줄 밑에는 그 높이만큼 여백을 둔다.',
+  'panel-text-edge': '글자가 붙은 쪽에 상자 안쪽 여백을 준다. 안쪽에 래퍼를 이미 쓴다면 그 여백이 덮어쓰였는지 확인한다.',
+  'panel-empty-space': '상자의 고정 높이·최소 높이·아래쪽 여백을 확인하고 내용에 맞춰 줄인다.',
   'line-length': '문단 폭을 max-width: 40em(한글 약 30~45자) 안쪽으로 줄인다.',
   'line-height': '한글 본문은 line-height 1.6~1.75, 영문은 1.5 안팎.',
   'hangul-tracking': '한글 본문의 letter-spacing은 0(또는 -0.01em)으로 둔다. 벌리는 것은 영문 대문자 꼬리표에만.',

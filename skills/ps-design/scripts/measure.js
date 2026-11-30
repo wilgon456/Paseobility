@@ -117,12 +117,15 @@
     return { color: base };
   }
   const solidBg = (el) => { const b = background(el); return b.unknown ? null : b.color; };
+  const BOX_SIDES = ['Top', 'Right', 'Bottom', 'Left'];
+  const visibleBorders = (s) => BOX_SIDES.filter(k =>
+    num(s['border' + k + 'Width']) > 0 && s['border' + k + 'Style'] !== 'none' && color(s['border' + k + 'Color']).a > 0.08).length;
   function cardLike(el) {
     if (!el || el.nodeType !== 1 || el === document.body || el === document.documentElement) return false;
     const r = el.getBoundingClientRect();
     if (r.width < 48 || r.height < 32) return false;
     const s = S(el);
-    const sides = ['Top', 'Right', 'Bottom', 'Left'].filter((k) => num(s['border' + k + 'Width']) > 0 && s['border' + k + 'Style'] !== 'none' && color(s['border' + k + 'Color']).a > 0.08).length;
+    const sides = visibleBorders(s);
     const shadow = s.boxShadow && s.boxShadow !== 'none';
     const own = color(s.backgroundColor);
     let tinted = false;
@@ -237,8 +240,7 @@
         if (lg > 0.75 && Math.abs(lg - rg) <= 1.5) centeredBox = true; // symmetric side gaps = centered by construction, whatever text-align says
       }
     }
-    const ownBox = color(s.backgroundColor).a > 0.08 || (s.boxShadow && s.boxShadow !== 'none')
-      || ['Top', 'Right', 'Bottom', 'Left'].filter((k) => num(s['border' + k + 'Width']) > 0 && s['border' + k + 'Style'] !== 'none' && color(s['border' + k + 'Color']).a > 0.08).length >= 3;
+    const ownBox = color(s.backgroundColor).a > 0.08 || (s.boxShadow && s.boxShadow !== 'none') || visibleBorders(s) >= 3;
     const selfCentered = (s.display.includes('flex') && ((!s.flexDirection.startsWith('column') && s.justifyContent === 'center') || (s.flexDirection.startsWith('column') && s.alignItems === 'center')))
       || (s.display.includes('grid') && (s.justifyItems === 'center' || s.justifyContent === 'center'));
     blocks.push({
@@ -662,6 +664,72 @@
     const hb = Math.max(...header.map((q) => q.b));
     const first = blocks.filter((b) => !b.pinned && !b.faint && b.ink.y >= hb - 4).sort((a, c) => a.ink.y - c.ink.y)[0];
     if (first && first.ink.y - hb < 8 && first.ink.y - hb > -4) add('warn', 'cramped-heading', `고정 머리줄 바로 밑 내용이 ${Math.round(first.ink.y - hb)}px 간격으로 붙어 있다.`, [target(first.el)]);
+  }
+
+  // ---------- W: panel text insets and unused height ----------
+  const PANEL_MEDIA = 'img,video,canvas,iframe,svg,object,embed';
+  const panels = new Map();
+  for (const el of cards) {
+    if (el.matches(`${CONTROL_SEL},${PANEL_MEDIA},a,header,footer,nav,main,td,th`) || pinned(el)) continue;
+    const s = S(el), q = R(el);
+    if (s.display === 'inline' || s.backgroundImage !== 'none' || q.w < 120 || q.h < 48) continue;
+    if (color(s.backgroundColor).a <= 0.08 && visibleBorders(s) < 3) continue;
+    panels.set(el, {
+      el,
+      x: q.x + num(s.borderLeftWidth), r: q.r - num(s.borderRightWidth),
+      y: q.y + num(s.borderTopWidth), b: q.b - num(s.borderBottomWidth),
+      canHaveBlankSpace: !['auto', 'scroll'].includes(s.overflowY),
+      hasText: false, lastBottom: null, edge: null,
+    });
+  }
+  function recordPanelContent(el, rect) {
+    let nearest;
+    for (let e = el; e && e !== document.body; e = parentOf(e)) {
+      const panel = panels.get(e);
+      if (!panel || rect.b <= panel.y || rect.y >= panel.b || rect.r <= panel.x || rect.x >= panel.r) continue;
+      nearest ??= panel;
+      panel.lastBottom = Math.max(panel.lastBottom ?? panel.y, Math.min(panel.b, rect.b));
+    }
+    return nearest;
+  }
+  if (panels.size) {
+    for (const block of blocks) {
+      if (block.faint || block.pinned) continue;
+      const shown = block.rects.filter(rect => drawn(block, rect));
+      if (!shown.length) continue;
+      const ink = {
+        x: Math.min(...shown.map(rect => rect.x)), r: Math.max(...shown.map(rect => rect.r)),
+        y: Math.min(...shown.map(rect => rect.y)), b: Math.max(...shown.map(rect => rect.b)),
+      };
+      const panel = recordPanelContent(block.el, { ...ink, b: Math.min(ink.b, clipBoxOf(block.el).b) });
+      if (!panel || block.el.closest(CONTROL_SEL) || block.abs) continue;
+      panel.hasText = true;
+      if (panel.edge) continue;
+      const gaps = {
+        left: ink.x - panel.x, right: panel.r - ink.r,
+        top: ink.y - panel.y, bottom: panel.b - ink.b,
+      };
+      const touching = Object.fromEntries(Object.entries(gaps).filter(([, gap]) => gap >= 0 && gap <= 2));
+      if (Object.keys(touching).length) panel.edge = { block, gaps: touching };
+    }
+    for (const el of all) {
+      if (el.matches(`${CONTROL_SEL},${PANEL_MEDIA}`) && !pinned(el)) recordPanelContent(parentOf(el), R(el));
+    }
+    for (const panel of panels.values()) {
+      if (panel.edge) {
+        const { block, gaps } = panel.edge;
+        add('warn', 'panel-text-edge', '배경 상자와 글자 사이 안쪽 여백이 2px 이하로 붙어 있다.',
+          [target(panel.el), target(block.el)], { gaps });
+      }
+      if (!panel.hasText || !panel.canHaveBlankSpace) continue;
+      const emptyPixels = panel.b - panel.lastBottom;
+      const emptyRatio = emptyPixels / (panel.b - panel.y);
+      if (emptyPixels >= 96 && emptyRatio >= 0.4) {
+        add('warn', 'panel-empty-space', `배경 상자 아래에 내용 없이 ${Math.round(emptyPixels)}px(${Math.round(emptyRatio * 100)}%)가 남아 있다.`,
+          [target(panel.el, { x: panel.x, y: panel.lastBottom, w: panel.r - panel.x, h: emptyPixels })],
+          { emptyPixels, emptyRatio });
+      }
+    }
   }
 
   // ---------- W: typography for Hangul ----------

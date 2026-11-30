@@ -92,6 +92,29 @@ try {
     assert.equal(overlaps.length, 1, `text-overlap: ${overlaps.map((f) => f.msg).join(' | ')}`);
     assert.match(overlaps[0].msg, /진짜로 겹친 글자/);
     assert.ok(!rules(page, 'error').has('tap-target'), 'a 20px button with a 48px touch layer is not a tiny target');
+    assert.ok(!page.findings.some(f => f.rule === 'panel-text-edge' || f.rule === 'panel-empty-space'));
+  });
+
+  const panels = await run([path.join(FIX, 'panel-spacing.html'), '--out', out, '--no-sheet']);
+  check('text touching a panel border is warned once at each width', () => {
+    assert.equal(panels.toolErrors.length, 0);
+    for (const page of panels.results[0].pages) {
+      const edges = page.findings.filter(f => f.rule === 'panel-text-edge');
+      assert.deepEqual(edges.map(f => [f.level, f.targets[0].sel]), [['warn', 'section#flush']], `${page.width}px`);
+      assert.equal(edges[0].data.gaps.left, 0);
+    }
+  });
+  check('only the mostly empty panel is warned at tablet and desktop widths', () => {
+    const pages = panels.results[0].pages;
+    const blank = pages.map(page => page.findings.filter(f => f.rule === 'panel-empty-space'));
+    assert.deepEqual(blank.map(entries => entries.map(f => [f.level, f.targets[0].sel])), [
+      [], [['warn', 'section#flush']], [['warn', 'section#flush']],
+    ]);
+    for (const [finding] of blank.slice(1)) {
+      assert.ok(finding.data.emptyPixels >= 240);
+      assert.ok(finding.data.emptyRatio >= 0.4);
+    }
+    assert.equal(panels.failing, false);
   });
 
   const wrap = await run([path.join(FIX, 'inline-wrap.html'), '--out', out, '--widths', '375', '--no-sheet']);
