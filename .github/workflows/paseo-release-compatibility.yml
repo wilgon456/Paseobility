@@ -7,6 +7,7 @@ on:
     paths:
       - '.github/workflows/paseo-release-compatibility.yml'
       - 'config/paseo-compatibility.json'
+      - 'scripts/check-plugin-runtime.mjs'
       - 'scripts/paseo-compatibility*'
       - 'scripts/verify-paseo-release.mjs'
   workflow_dispatch:

@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
+import { createDaemonProbe } from './paseo-compatibility-runtime.mjs';
 
 const runtime = path.resolve(process.argv[2] || '');
 if (!process.argv[2]) throw new Error('Expected npm runtime prefix');
@@ -82,12 +83,10 @@ assert(unsubscribed); assert.equal(timers.size, 0);
 console.log(JSON.stringify({ version, appVersion, compiler: 'pass', appGuard: 'pass', registrations: [...registrations.keys()], cleanup: 'pass', visualLayout: 'not-tested' }));
 
 if (process.argv[3]) {
-  const { connectToDaemon } = await load('@getpaseo/cli/dist/utils/client.js');
-  const { createPaseoApi } = await load('@getpaseo/client/dist/index.js');
-  const client = await connectToDaemon({ target: { kind: 'instance', home: path.resolve(process.argv[3]) }, timeout: 15000 });
-  const api = createPaseoApi(client);
+  const { client, api } = await createDaemonProbe(runtime, version, path.resolve(process.argv[3]));
   let stop;
   try {
+    await client.connect();
     // The real API used by followAgentPills must still support subscription + list.
     stop = api.agents.subscribe(() => {});
     const agents = await api.agents.list({ filter: { includeArchived: false }, page: { limit: 200 } });
