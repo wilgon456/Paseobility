@@ -6,18 +6,19 @@ import {openSync, closeSync} from 'node:fs';
 import {mkdtemp, writeFile, readFile, access, rm} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import {pathToFileURL} from 'node:url';
 import {ROOT, CHECKS, version, readState} from './paseo-compatibility.mjs';
+import {createDaemonProbe} from './paseo-compatibility-runtime.mjs';
 
 const [candidate, runtimeArg, baselineArg, sourceSha, receiptArg] = process.argv.slice(2);
 version(candidate);
 assert(/^[0-9a-f]{40}$/.test(sourceSha || ''), 'Expected exact checkout SHA');
 assert(runtimeArg && baselineArg && receiptArg, 'Expected runtime, baseline runtime, source SHA and receipt path');
 const runtime = path.resolve(runtimeArg), baseline = path.resolve(baselineArg);
-const packageVersion = async (prefix, name) => JSON.parse(await readFile(path.join(prefix, 'node_modules', name, 'package.json'), 'utf8')).version;
-assert.equal(await packageVersion(runtime, '@getpaseo/cli'), candidate);
-assert.equal(await packageVersion(runtime, '@getpaseo/plugin'), candidate);
-assert.equal(await packageVersion(baseline, '@getpaseo/cli'), (await readState()).policy.remoteBaseline);
+const packageManifest = async (prefix, name) => JSON.parse(await readFile(path.join(prefix, 'node_modules', name, 'package.json'), 'utf8'));
+const cliPackage = await packageManifest(runtime, '@getpaseo/cli');
+assert.equal(cliPackage.version, candidate);
+assert.equal((await packageManifest(runtime, '@getpaseo/plugin')).version, candidate);
+assert.equal((await packageManifest(baseline, '@getpaseo/cli')).version, (await readState()).policy.remoteBaseline);
 const checkedOut = spawnSync('git', ['rev-parse', 'HEAD'], {cwd: ROOT, encoding: 'utf8'});
 assert.equal(checkedOut.status, 0);
 assert.equal(checkedOut.stdout.trim(), sourceSha, 'Verification checkout differs from the proof SHA');
@@ -32,8 +33,8 @@ async function candidateState() {
   return digest.digest('hex');
 }
 const initialState = await candidateState();
-const cli = path.join(runtime, 'node_modules/@getpaseo/cli/dist/index.js');
-const load = (name) => import(pathToFileURL(path.join(runtime, 'node_modules', name)).href);
+assert(cliPackage.bin?.paseo, `Paseo ${candidate} CLI package does not declare the paseo executable`);
+const cli = path.join(runtime, 'node_modules/@getpaseo/cli', cliPackage.bin.paseo);
 const env = {...process.env};
 delete env.PASEO_HOST;
 delete env.PASEO_HOME;
@@ -72,10 +73,8 @@ try {
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   run(process.execPath, [cli, 'plugin', 'install', path.join(ROOT, 'plugin'), '--home', home, '--json'], daemonEnv);
-  const {connectToDaemon} = await load('@getpaseo/cli/dist/utils/client.js');
-  const {createPaseoApi} = await load('@getpaseo/client/dist/index.js');
-  client = await connectToDaemon({target: {kind: 'instance', home}, timeout: 15000});
-  api = createPaseoApi(client);
+  ({client, api} = await createDaemonProbe(runtime, candidate, home));
+  await client.connect();
   assert.equal((await client.listPlugins()).find(p => p.id === 'paseobility')?.status, 'running');
   const status = await client.invokePluginRpc('paseobility', 'skills.status', {});
   assert.equal(status.skills.length, 15);
