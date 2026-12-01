@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel spacing fixture</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 Arial, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 16px; }
+  section { padding: 16px; margin-bottom: 16px; }
+  h2 { margin: 0 0 8px; font-size: 24px; line-height: 1.2; }
+  p { margin: 0; }
+  #flush { padding-left: 0; border: 1px solid #27354d; background: #18253b; color: white; }
+  #compact, #illustrated { border: 1px solid #27354d; }
+  #illustrated { min-height: 340px; }
+  #illustrated svg { display: block; width: 100%; height: 220px; margin-top: 16px; background: #edf2f7; }
+  @media (min-width: 768px) {
+    #flush { min-height: 340px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section id="flush">
+    <h2>Site overview</h2>
+    <p>This text starts against the panel border.</p>
+  </section>
+  <section id="compact">
+    <h2>Opening hours</h2>
+    <p>Visit from Monday to Friday.</p>
+  </section>
+  <section id="illustrated">
+    <h2>Building layout</h2>
+    <p>The diagram shows the entrance and exits.</p>
+    <svg viewBox="0 0 240 220" aria-hidden="true"><rect x="10" y="10" width="220" height="200" rx="8" fill="#d1dae5"/></svg>
+  </section>
+</main>
+</body>
+</html>
