@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import {
   mkdtemp,
   mkdir,
@@ -11,6 +12,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { appendSkill } from "../shared/workflows.ts";
 import { treeDigest, installSkills, rollback } from "../server/update-core.mjs";
 test("preserves the complete draft, whitespace and other skill references", () => {
@@ -268,6 +270,19 @@ test("displayed plugin version agrees with package version", async () => {
   );
   assert.ok(source.includes(`PLUGIN_VERSION = "${pkg.version}"`));
 });
+
+test("a symlinked update worker rejects invalid CLI JSON", () =>
+  fixture(async (dir) => {
+    const link = join(dir, "server");
+    const server = fileURLToPath(new URL("../server/", import.meta.url));
+    await symlink(server, link, process.platform === "win32" ? "junction" : "dir");
+
+    const result = spawnSync(process.execPath, [join(link, "update-worker.mjs"), "{"], {
+      encoding: "utf8", timeout: 10000,
+    });
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /SyntaxError:/);
+  }));
 
 for (const kind of ["directory", "git"])
   for (const mode of ["success", "failure", "configured-failure", "uncertain", "remove-failure", "remove-uncertain", "concurrent-change", "restore-uncertain", ...(kind === "git" ? ["source-change"] : [])])

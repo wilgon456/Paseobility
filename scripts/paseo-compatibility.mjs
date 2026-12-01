@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
-import {appendFile, readFile, readdir, writeFile} from 'node:fs/promises';
+import {appendFile, readFile, readdir, realpath, writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const script = await realpath(fileURLToPath(import.meta.url));
+export const ROOT = path.resolve(path.dirname(script), '..');
 const require = createRequire(path.join(ROOT, 'plugin/package.json'));
 const semver = require('semver');
 const policyPath = 'config/paseo-compatibility.json';
@@ -149,5 +150,6 @@ export async function main(args) {
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))
+const entryPath = process.argv[1] && await realpath(process.argv[1]).catch(() => null);
+if (entryPath === script)
   await main(process.argv.slice(2));
