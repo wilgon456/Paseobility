@@ -2,22 +2,48 @@
 name: ps-multi
 description: >-
   Run parallel status checks, agent inspection, shell commands and coordinated
-  updates on selected Paseo hosts or all registered PCs. In Orca, use native
-  hosts and environments.
+  updates across Orca computers or registered Paseo hosts. Use ps-multi for
+  per-host health, guarded cleanup and shell receipts.
 ---
 
 # Paseo Multi
 
-Use the existing Paseo connection to operate the computers the user selected. A desktop client and its remote daemon are different machines; local MCP tools usually address only the current daemon.
+Use the installed skill’s `scripts/hosts.py` from the controller. Select a computer by its exact name or target ID.
 
 ## In Orca
 
-Follow the Paseo path here when the user names Paseo or this is a Paseo session.
-In an Orca session with a reachable runtime reported by `orca status`, use
-Orca hosts and environments through `orca-cli`. An Orca backend for this skill
-is planned for a later release.
+In a Paseo session or when the user names Paseo, pass `--via paseo` before
+the subcommand. An explicit
+`--config PATH` also selects the existing Paseo registry unless overridden.
+With a reachable Orca runtime, the default is `--via orca`. Use `orca-cli` for
+Orca workspace and terminal operations outside this adapter.
 
-## Select the target
+```bash
+python3 scripts/hosts.py hosts
+python3 scripts/hosts.py status all
+python3 scripts/hosts.py health all --format table
+python3 scripts/hosts.py exec TARGET --file ./check-version.sh --wait 20
+python3 scripts/hosts.py capture RUN_ID
+python3 scripts/hosts.py cleanup TARGET
+```
+
+Orca discovers local, saved SSH and paired server targets. Use a paired server
+when the user identifies it, or its connected SSH target with an existing
+workspace on that machine. Ambiguous labels require a qualified target from
+`hosts`. `status all` and `health all` check targets concurrently and report
+unavailable rows individually. Use a matching Paseo registration (including a
+registered SSH endpoint) only when the user chooses that route.
+
+Each command checks the paired runtime ID or SSH workspace host ID, verifies
+the terminal’s workspace and OS identity, then releases the script. Successful
+receipts replay through `capture` after close. A wait deadline leaves the run
+available for later capture. Coordinate updates with one authorized script per
+selected computer and a fresh version readback. The Orca CLI cannot prove
+machine-wide agent idleness. Orca cleanup always defers process termination.
+It can close a completed owned terminal after saving its receipt and clean
+managed temp files using the existing tiers. See [connections.md](references/connections.md#orca-connections).
+
+## Select a Paseo target
 
 Resolve this skill's installed directory and run `python3 <skill-dir>/scripts/hosts.py hosts` (Windows: `python` or `py -3`). Relative examples below assume the skill directory. It lists the private registry at `~/.config/paseo-multi/hosts.json` (names, aliases, platform, expected server ID). The registry is a snapshot; add new connections from a trusted pairing offer or saved-host export, see [connections.md](references/connections.md).
 
@@ -31,7 +57,7 @@ When the controller daemon is 0.13+ and the user wants agents on another compute
 
 Keep this adapter for what native hosts do not cover: shell execution, terminal capture, daemon restart and update, per-computer status, and hosts saved only in `~/.config/paseo-multi/hosts.json`.
 
-## Operate
+## Operate through Paseo
 
 ```bash
 python3 scripts/hosts.py status MAC_MINI
@@ -75,7 +101,7 @@ Never change registry/startup entries or scheduled tasks; report the cause.
 Read [health and cleanup details](references/connections.md#health-and-cleanup)
 for tiers, safe tree termination, quarantine, audit logs and platform limits.
 
-## Disruptive actions
+## Disruptive actions on Paseo hosts
 
 The user's request and target list authorize the steps needed inside it; do not re-ask for an update they already asked for. Ask first before a disruptive action the user did not ask for: daemon restart or reboot, stopping/deleting agents that are not yours, deleting user data. Inspecting or listing PCs does not authorize restarting them. Preserve settings, credentials and unrelated work.
 

@@ -45,7 +45,10 @@ def remote(rpc, base, request, workspace=None):
                       **({'workspaceId': workspace} if workspace else {}), **data))
     if result.get('status') != 'completed' or result.get('exitCode') != 0:
         raise ValueError('Health run did not complete successfully; capture '+str(result.get('runId'))+' before retrying.')
-    output = result.get('output', '')
+    return decode_output(result.get('output', ''), token)
+
+
+def decode_output(output, token):
     pattern = r'^PASEO_HEALTH_'+token+r'_BEGIN\r?\n([A-Za-z0-9+/=\s]+)\nPASEO_HEALTH_'+token+r'_END\r?$'
     matches = list(re.finditer(pattern, output, re.M))
     if len(matches) != 1:

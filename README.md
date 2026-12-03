@@ -68,7 +68,8 @@ Start a new agent session to load the skills.
 | `ps-design` | The Orca coordinator runs rendering checks when workers are restricted. Use `orca-cli` to show a page in Orca. |
 | `ps-project`, `ps-research`, `ps` | Check Orca project setup and recipes first, use the bundled guides and CLI schema for Orca research, and show overlapping catalog skills with their scope. |
 | `ps-share` | Share a view-only HTML or Markdown report through the user's Orca account on request. The private Git workflow supports binaries, large files, and cross-device downloads. |
-| `ps-multi`, `ps-agent-cleanup` | Use Orca hosts and environments through `orca-cli` and native workspace cleanup. The skills' own transport and archival adapters are Paseo-only. |
+| `ps-multi` | Check Orca computers in parallel, run shell commands with verified receipts and clean owned terminals or managed temp files. Select Paseo explicitly for its private registry. |
+| `ps-agent-cleanup` | Use native workspace cleanup. The archival adapter operates on Paseo agents. |
 
 In a Paseo session or when Paseo is named, use the existing Paseo paths,
 including the optional `browser_*` backend for Paseo workspace tabs.
@@ -178,7 +179,7 @@ When you explicitly request these tasks, you can use the following capabilities:
 | `/ps-write` | Explicit writing harness | Reader-facing documents with source tracing and cold-reader checks. Korean drafts are revised using a pinned `humanize-korean` rulebook. |
 | `/ps-toss` | Apps in Toss mini-app workflow | Planning, scaffolding, browser debugging, phone testing and pre-launch review; authenticated console tools required for uploads |
 | `/ps-god` | Explicit task execution and resumption | Bounded work, acceptance evidence, debugging/review/spike and learning proposals |
-| `/ps-multi` | Operate selected Paseo computers | Named hosts or `all` (every registered host, in parallel), remote status/agents, inline or file Bash/PowerShell commands (`exec --command`, `--wait` up to 300 s), verified updates, `restart --force` only when you asked for an immediate restart, merging `import-saved` |
+| `/ps-multi` | Operate selected Orca or Paseo computers | Named hosts or `all` (every registered host, in parallel), remote status/agents, inline or file Bash/PowerShell commands (`exec --command`, `--wait` up to 300 s), verified updates, `restart --force` only when you asked for an immediate restart, merging `import-saved` |
 | `/ps-design` | Web and app frontend workflow | Project design rules, existing components and frontend review |
 | `/ps-browser` | Browser workflow | Default to one Ego Lite TaskSpace; Chrome requires an explicit user choice. Preserve user tabs and verify completion |
 | `/ps-cua` | Native desktop GUI driving | App window manipulation/snapshot/verification with the trycua Cua Driver, whenever a task needs a native app GUI |

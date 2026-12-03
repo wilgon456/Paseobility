@@ -70,7 +70,8 @@ Paseo는 공용 폴더 `~/.agents/skills`(Windows는 `%USERPROFILE%\.agents\skil
 | `ps-design` | 워커에 브라우저 실행 제한이 있으면 Orca 조정자가 렌더링을 검사합니다. 화면은 `orca-cli`로 Orca 안에서 보여줄 수 있습니다. |
 | `ps-project`, `ps-research`, `ps` | Orca 프로젝트 설정과 환경 레시피를 먼저 확인합니다. Orca 제품 조사에는 내장 가이드와 CLI 스키마를 쓰고, 역할이 겹치는 카탈로그 항목은 사용 범위와 함께 표시합니다. |
 | `ps-share` | 요청하면 사용자의 Orca 계정으로 열람용 HTML·Markdown 보고서 링크를 공유합니다. 바이너리, 대용량 파일, 다른 기기에서 내려받을 파일은 비공개 Git 저장소로 공유합니다. |
-| `ps-multi`, `ps-agent-cleanup` | `orca-cli`의 호스트·환경 기능과 Orca 자체 작업 공간 정리를 씁니다. 두 스킬의 원격 제어와 보관 어댑터는 Paseo 전용입니다. |
+| `ps-multi` | Orca에 연결된 컴퓨터의 상태를 병렬로 확인하고 셸 실행 결과를 저장·검증합니다. 소유한 터미널과 관리 대상 임시 파일을 정리하며, Paseo를 지정하면 기존 비공개 호스트 목록을 씁니다. |
+| `ps-agent-cleanup` | Orca 자체 작업 공간 정리를 씁니다. 에이전트 보관 어댑터는 Paseo에서 동작합니다. |
 
 Paseo 세션이거나 사용자가 Paseo를 지정하면 기존 경로를 따릅니다. Paseo 작업
 공간의 브라우저 탭에는 선택 사항인 `browser_*` 도구를 쓸 수 있습니다.
