@@ -88,7 +88,8 @@ IDs are refused. There is no “all CONFIRM” switch.
   candidates, including potentially elevated ones. Parent and scheduled-task
   hints identify causes to investigate, rather than selecting a whole name.
 - NEVER: other users, system/service processes, daemon itself, SSH/remote session
-  trees and recognized agent trees. Unknown ownership is protected. Running,
+  trees and recognized agent trees, including the Orca app, its terminal host
+  and the terminals it owns. Unknown ownership is protected. Running,
   truncated or unrecorded terminals are excluded. Any active/unknown agent in
   the complete snapshot defers process cleanup, even for explicit picks.
 

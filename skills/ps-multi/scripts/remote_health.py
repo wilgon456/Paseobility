@@ -13,7 +13,9 @@ import time
 import uuid
 
 MANAGED = Path.home() / '.cache/paseo-multi'
-PROTECTED = re.compile(r'(\bpaseo\b|\bsshd?\b|\bmosh\b|\bcodex\b|\bclaude\b|\bopencode\b|command.code|\blaunchd\b|\bsystemd\b|\bloginwindow\b)', re.I)
+# Orca is a peer agent runtime: its app, helpers, terminal host and terminals
+# are never ps-multi runs, so its whole tree is protected like Paseo's own.
+PROTECTED = re.compile(r'(\bpaseo\b|\borca\b|\bsshd?\b|\bmosh\b|\bcodex\b|\bclaude\b|\bopencode\b|command.code|\blaunchd\b|\bsystemd\b|\bloginwindow\b)', re.I)
 
 
 def command(args):
