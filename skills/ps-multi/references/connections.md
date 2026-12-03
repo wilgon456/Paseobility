@@ -1,5 +1,52 @@
 # Connections and runtime
 
+## Orca connections
+
+Run `hosts.py [--via orca] hosts` to discover target IDs. Each action first
+checks the installed CLI schema. Use the executable in `ORCA_CLI_COMMAND` when
+set. Windows requires a native executable for passing shell payloads safely.
+On Linux a bare `orca` executable is used only in an Orca terminal.
+
+- Paired servers use their saved environment IDs. The live runtime ID must
+  match the saved pairing. Managed-server status is additional information
+  when available. The adapter reads the runtime version directly for an
+  ordinary paired server.
+- A saved SSH target must already be connected. Orca routes a terminal through
+  a workspace, so the helper picks an existing, unarchived workspace with the
+  exact execution host ID. Use `--workspace ID` to select a specific one for
+  exec, health or cleanup. Local and paired runtimes use their own local rows.
+  An absent workspace, an unknown platform or a missing required flag stops
+  execution. A matching private Paseo registration is reported as an explicit
+  alternative. Use `--via paseo` with its registered name. Registered SSH
+  endpoints use the existing Paseo client.
+- The OS hostname and platform are read in the new terminal before the user
+  script is released. The runtime’s user-configured machine name can differ
+  from the OS hostname. Terminal operations address its original environment,
+  handle and incarnation. A runtime restart or changed identity requires
+  inspection before resuming a run.
+
+Orca run records live in `~/.config/paseo-multi/orca-runs/`. The adapter records
+ownership before dispatch. It reads the output stream from its first cursor,
+checks both completion markers and the exit code, saves and verifies the
+private receipt in `results/`, then closes the owned terminal. `--keep-terminal`
+retains it. A wait timeout means running. A lost send response requires
+`capture RUN_ID` before considering another command. Ambiguous output, changed
+ownership and storage errors retain the terminal for inspection. If a diagnostic exceeds its wait, capture the original run. Its
+completed receipt includes the decoded diagnostic. Capture performs no further
+cleanup actions. The helper
+never reconstructs a terminal handle from a title.
+
+`health all` runs the same platform payload used by Paseo. Orca cannot prove
+machine-wide agent idleness, so `cleanup --apply` defers process termination,
+including explicit process picks. Completed owned terminals require verified
+output, and managed temp quarantine and purge use the existing eligibility
+checks. The v3.0.2 Orca process-tree protection also applies to the shared
+payload. Use one target per update script and capture its result before
+checking the installed and running versions over a fresh connection.
+
+## Paseo connections
+
+
 Official CLI transport reference: https://paseo.sh/docs/cli.md and https://paseo.sh/docs/connectivity.md. `--host` accepts a pairing-offer URL, TCP/IPC or SSH endpoint. SSH requires an already running daemon and working noninteractive SSH; it does not install Paseo. A bare relay URL is insufficient: the pairing offer includes the server identity and encryption key.
 
 Private registry schema:

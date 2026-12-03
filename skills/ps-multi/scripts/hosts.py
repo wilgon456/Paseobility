@@ -158,7 +158,8 @@ def rpc(request, timeout=80):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
+    parser.add_argument('--config', type=Path, help='Explicit Paseo registry (also sets the local state directory)')
+    parser.add_argument('--via', choices=['orca', 'paseo'], help='Override the automatic runtime choice')
     sub = parser.add_subparsers(dest='action', required=True)
     sub.add_parser('hosts')
     sub.add_parser('runs')
@@ -199,7 +200,16 @@ def main():
         if action == 'close':
             p.add_argument('--interrupt', action='store_true')
     args = parser.parse_args()
-    config = args.config.expanduser().resolve()
+    config = (args.config or DEFAULT_CONFIG).expanduser().resolve()
+    if args.action != 'import-saved' or args.via == 'orca':
+        import orca_backend
+        if args.action == 'capture' and (args.via == 'orca' or (args.via is None and args.config is None)):
+            saved = orca_backend.replay_closed(config, args.run_id)
+            if saved is not None:
+                return saved
+        api = orca_backend.backend(args.via, args.config is not None)
+        if api is not None:
+            return orca_backend.operate(api, args, config, load_hosts, guard_bot_host)
     if args.action == 'import-saved':
         data = json.loads(args.file.read_text(encoding='utf-8-sig'))
         if isinstance(data, list) and len(data) == 1 and isinstance(data[0], list):

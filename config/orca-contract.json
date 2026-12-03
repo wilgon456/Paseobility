@@ -5,14 +5,69 @@
     ],
     "artifacts share": [],
     "computer capabilities": [],
+    "environment list": [
+      "--json"
+    ],
+    "environment status": [
+      "--environment",
+      "--json"
+    ],
+    "host list": [
+      "--json"
+    ],
+    "host name": [
+      "--environment",
+      "--json"
+    ],
     "project setups": [],
     "skills get": [],
     "skills list": [
       "--json"
     ],
-    "status": [],
+    "status": [
+      "--environment",
+      "--json"
+    ],
+    "terminal close": [
+      "--environment",
+      "--json",
+      "--terminal"
+    ],
+    "terminal create": [
+      "--command",
+      "--environment",
+      "--json",
+      "--keep-open",
+      "--shell",
+      "--title",
+      "--worktree"
+    ],
+    "terminal read": [
+      "--cursor",
+      "--environment",
+      "--json",
+      "--limit",
+      "--terminal"
+    ],
+    "terminal send": [
+      "--enter",
+      "--environment",
+      "--json",
+      "--terminal",
+      "--text"
+    ],
+    "terminal show": [
+      "--environment",
+      "--json",
+      "--terminal"
+    ],
     "workspace cleanup preview": [],
-    "workspace cleanup run": []
+    "workspace cleanup run": [],
+    "worktree list": [
+      "--environment",
+      "--json",
+      "--limit"
+    ]
   },
   "skills": [
     "orca-cli",
