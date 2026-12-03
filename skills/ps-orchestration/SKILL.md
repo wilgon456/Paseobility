@@ -1,17 +1,24 @@
 ---
 name: ps-orchestration
 description: >-
-  Coordinate multiple Paseo agents or compare competing answers only when the
-  user explicitly requests parallel agents, cross-provider work, a tournament,
-  or a debate. Ordinary coding, planning, review, and single-agent delegation
-  do not trigger this skill. Second opinions belong to the base paseo-advisor
-  skill and two-agent planning to paseo-committee when those are installed.
+  Coordinate Paseo agents only for explicit parallel or cross-provider work,
+  tournaments or debates. In Orca, use orchestration for worker
+  execution. Prefer paseo-advisor for Paseo second opinions and
+  paseo-committee for two-agent planning when installed.
 ---
 
 # Paseo Orchestration
 
 The trigger is narrow because every agent costs tokens. Once invoked, run the
 workflow end to end without stopping for approval of reversible steps.
+
+## In Orca
+
+Follow the Paseo path below when the user names Paseo or this is a Paseo
+session. In an Orca session with a reachable runtime reported by `orca status`,
+follow the bundled `orchestration` skill for worker execution. Borrow the
+comparison method for an explicitly requested tournament, debate or
+cross-provider comparison. An Orca backend is planned for a later release.
 
 ## Choose one mode
 

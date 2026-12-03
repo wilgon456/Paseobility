@@ -14,6 +14,13 @@ choose by reading their descriptions. Node.js 20+ is required, with no packages.
 Paths below assume this skill was installed under the shared agent home. If
 it lives elsewhere, substitute this skill's actual directory in every command.
 
+## Runtime
+
+If the user names Paseo or this is a Paseo session, follow the Paseo path.
+Otherwise, in an Orca session with the CLI available and a reachable runtime
+reported by `orca status`, follow the Orca path. Otherwise proceed without
+harness features.
+
 ## 1. Read the catalog
 
 Your first action after loading this skill must be to execute the list command
@@ -34,6 +41,12 @@ Windows PowerShell (Node does not expand `~`):
 node "$HOME\.agents\skills\ps\scripts\skill-catalog.js" list
 ```
 
+In Orca, when a bundled Orca skill and a Paseobility skill both cover the
+requested role, show both with their scope and prefer the Orca skill for that
+overlap. Use `orca skills list --json` to check the bundled catalog if an Orca skill
+is missing from the local listing. A named skill and any narrower purpose
+specified in a skill description still take precedence.
+
 State how many skills the command listed and the selected name, or "none fits".
 A "none fits" decision is valid only after reading successful command output.
 For `/ps list`, show the list and count, then stop. Otherwise choose at most one
@@ -47,7 +60,9 @@ or silently replace a missing explicitly requested skill.
 
 ## 2. Resolve and read the original
 
-Run `path` with the exact selected name, including `@source` when present:
+For a bundled Orca skill available only from the CLI, read it with
+`orca skills get <skill>`. For a local catalog entry, run `path` with the
+exact selected name, including `@source` when present:
 
 ```bash
 node ~/.agents/skills/ps/scripts/skill-catalog.js path example-specialist

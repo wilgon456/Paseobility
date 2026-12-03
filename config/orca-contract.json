@@ -1,0 +1,23 @@
+{
+  "commands": {
+    "agent-context": [
+      "--json"
+    ],
+    "artifacts share": [],
+    "computer capabilities": [],
+    "project setups": [],
+    "skills get": [],
+    "skills list": [
+      "--json"
+    ],
+    "status": [],
+    "workspace cleanup preview": [],
+    "workspace cleanup run": []
+  },
+  "skills": [
+    "orca-cli",
+    "orca-computer-use",
+    "orca-per-workspace-env",
+    "orchestration"
+  ]
+}

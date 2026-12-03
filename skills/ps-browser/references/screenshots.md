@@ -1,4 +1,4 @@
-# Browser screenshot recovery
+# Paseo-only browser screenshot recovery
 
 Backend label: **Paseo `browser_*`** (this recovery reference is specific to the
 Paseo browser host; default Ego Lite screenshots follow the installed Ego guide

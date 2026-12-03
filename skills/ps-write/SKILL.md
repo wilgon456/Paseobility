@@ -7,7 +7,7 @@ description: >-
   not trigger it.
 ---
 
-# Paseo Write
+# Paseobility Write
 
 Write documents people can use: reports, proposals, guides, announcements,
 emails and READMEs. Drafting an email does not authorize sending it.

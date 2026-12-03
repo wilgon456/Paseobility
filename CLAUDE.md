@@ -1,9 +1,9 @@
 # Paseobility Claude Install Guide
 
-This repository is an AI-installable skill package. When the user gives this
-repository URL and asks to install `ps-share`, share Paseo artifacts, enable
-cross-computer/mobile file viewing, install the requested skill instead of
-merely describing the repository.
+This repository is an AI-installable skill package for Orca and Paseo. When
+the user gives this repository URL and asks to install `ps-share`, share Paseo
+artifacts, or enable cross-computer/mobile file viewing, install the requested
+skill.
 
 Read `AGENTS.md` for the complete safety and platform rules. For the common
 `ps-share` request, use this fast path:
@@ -24,12 +24,12 @@ Read `AGENTS.md` for the complete safety and platform rules. For the common
 4. Preserve the installer's backup path if it replaced an existing copy.
 5. Verify both installed copies contain `SKILL.md` and
    `scripts/paseo-share.js`:
-   - Paseo/Codex: `~/.agents/skills/ps-share`
+   - Orca/Paseo/Codex: `~/.agents/skills/ps-share`
    - Claude Code: `~/.claude/skills/ps-share`
    - On Windows, resolve both paths under `%USERPROFILE%`.
 6. If Node.js is available, run the installed `paseo-share.test.js` once.
-7. Do not restart the Paseo daemon. Tell the user to start a new agent session
-   or reload integrations.
+7. Do not restart Orca or the Paseo daemon. Tell the user to start a new
+   agent session or reload integrations.
 
 The Paseobility URL is only the skill source. Never configure this repository
 as the artifact destination. Installation must remain side-effect free. On the

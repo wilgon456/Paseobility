@@ -5,25 +5,31 @@ checks pass. A compact run or ordinary request does not acquire a reviewer.
 
 ## Select and launch one reviewer
 
-Read Paseo's current profile list and every profile's notes. Prefer an available
-profile whose notes designate independent review, provided both its provider
-and its model family differ from the worker's. Compare actual model families:
-two provider adapters can serve the same family. If the worker is Codex, choose
-a different family rather than another GPT model on a different adapter.
+Use the [runtime rules](../SKILL.md#runtime) to select the launch path.
+Both the reviewer's provider and actual model family must differ from the
+worker's. Two provider adapters can serve the same family. If the worker is
+Codex, choose a different family rather than another GPT model on a different
+adapter.
 
-If no eligible review profile exists, use current provider/model discovery to
-choose an available different provider and family. Do not guess model IDs or
-require a machine-specific profile name. If none is available, say
+- **Orca.** Follow the bundled `orchestration` skill. Choose an available
+  different agent that meets the provider and model family requirement.
+  Give that worker a read-only review brief for the actual work path, without
+  permission to edit files. Use a supported read-only mode when available.
+- **Paseo.** Read the current profile list and every profile's notes. Prefer an
+  eligible profile whose notes designate independent review. If no such
+  profile exists, discover available providers and models. Use the installed
+  base Paseo skill or current tool schemas for launch details. Materialize the
+  chosen profile's provider/model and any mode, thinking and feature settings
+  into the agent call. Use a supported read-only mode when available and give
+  the reviewer the actual work path and a separate read-only role.
+
+Use discovered agent and model IDs. If no eligible reviewer is available, say
 "Independent review unavailable: no eligible different-provider/model-family reviewer."
 and finish with the worker's checks. Report a launch, quota or tool failure as
 unavailable review, not as no findings; do not retry it indefinitely.
 
-Use the installed base Paseo skill or current tool schemas for launch details.
-Materialize the chosen profile's provider/model and any mode, thinking and
-feature settings into the agent call; there is no assumed profile argument.
-Use a supported read-only mode when available. Give the reviewer the actual
-work path and a separate read-only role. Pause edits while it checks the files;
-another writer changing them invalidates the review's basis.
+Pause edits while the reviewer checks the files. Another writer changing them
+invalidates the review's basis.
 
 ## Reviewer brief
 
@@ -56,5 +62,6 @@ evidence. Never request a third round. Report findings still open after the
 second, and leave any unmet acceptance criterion unfinished. Record the actual
 reviewer agent/provider/model, review rounds, findings and dispositions in the
 existing RUN.md; the record helper needs no new metadata field. Include the
-review outcome and final verification in the handback. Archive only helpers
-this run owns when their work is complete.
+review outcome and final verification in the handback. In Orca, follow
+`orchestration` for worker completion and cleanup. In Paseo, archive only
+helpers this run owns when their work is complete.

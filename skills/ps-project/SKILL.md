@@ -1,15 +1,13 @@
 ---
 name: ps-project
 description: >-
-  Summarize a repository or prepare its development environment when the user
-  asks for a project brief, what a repo is or how to run it, initial repository
-  setup, repository environment repair, or .paseobility context generation.
-  Handing work to another Paseo agent belongs to paseo-handoff, and Paseo
-  product setup or troubleshooting belongs to paseo-help. Ordinary coding and
-  session resumption do not trigger this skill.
+  Summarize a repo, find how to run it, set up or repair its development
+  environment, or generate .paseobility context. In Orca, check native project
+  setup first. Use paseo-handoff for Paseo handoffs and paseo-help for Paseo
+  product help. Ordinary coding and session resumption do not trigger this skill.
 ---
 
-# Paseo Project
+# Paseobility Project
 
 This combines `/paseo-session-brief` and `/paseo-project-bootstrap`. Pick the
 mode from the requested outcome.
@@ -19,6 +17,19 @@ mode from the requested outcome.
 - Initial repository setup, environment repair, skill installation, or
   generated context: [setup mode](references/setup.md).
 
+## Runtime
+
+If the user names Paseo or this is a Paseo session, follow the Paseo path.
+Otherwise, in an Orca session with the CLI available and a reachable runtime
+reported by `orca status`, follow the Orca path. Otherwise proceed without
+harness features.
+
+The repository's applicable `AGENTS.md` (or `CLAUDE.md`) is canonical. In Orca,
+generate or refresh `.paseobility/` files only when the user asks. For environment
+setup, inspect `orca project setups` and any `orca.yaml` environment recipes
+before running generic setup steps. Use `orca-per-workspace-env` when the task
+involves authoring or repairing a recipe. Apply these Orca rules in both modes.
+
 ## Shared context
 
 Confirm the project root and git state. Reuse the conversation's verified
@@ -27,8 +38,9 @@ their date with recent commits and changed manifests). Read only missing or
 changed material: README, applicable agent instructions, overview/setup docs,
 command manifests. Do not resurvey a repository just because a session began.
 
-Keep `.paseobility/` context current: when it is missing or stale and you have
-just learned the project, write or refresh it so the next session can reuse it
+In Paseo and standalone sessions, keep `.paseobility/` context current. When
+it is missing or stale and you have just learned the project, write or refresh
+it so the next session can reuse it
 instead of resurveying. It is local state; if the repository does not already
 ignore `.paseobility/`, add it to the local exclude file resolved by
 `git rev-parse --git-path info/exclude` rather than `.gitignore`; `.git` can be
@@ -48,9 +60,9 @@ aliases/symlinks may differ. If `paseo script ls --cwd <path> --json` reports
 `--workspace <id>`; do not create a duplicate record. An empty script list is
 valid; never invent script names.
 
-Never restart the Paseo daemon (other agents depend on it). Preserve unrelated
-changes, running work and private state. Report secrets only as redacted
-metadata.
+Never restart Orca or the Paseo daemon. Other agents depend on them. Preserve
+unrelated changes, running work and private state. Report secrets only as
+redacted metadata.
 
 Return a concise result with actual evidence and limitations. A context file is
 not proof that the app works.

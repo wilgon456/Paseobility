@@ -1,16 +1,29 @@
 ---
 name: ps-share
 description: >-
-  Share Paseo files (up to 50 MiB each) through a private Git repository and
-  return preview/download links, onboarding the account's private paseo_share
-  repository on first use. Use to share a file or result, or to find, list,
-  preview or fetch shared files across Paseo computers or on mobile. Triggers
-  include "share this file", "show the file from my other computer", "latest
-  shared artifact", "공유해줘", "올려줘", "다른 컴퓨터 파일", and "공유한 파일
-  가져와".
+  Share, preview or fetch cross-device files (up to 50 MiB each) through a
+  private paseo_share Git repository. Use for binaries and cross-computer
+  downloads, or use Orca for explicitly requested public report links.
+  Triggers include "share this file", "show the file from my other computer",
+  "latest shared artifact", "공유해줘", "올려줘", "다른 컴퓨터 파일", and
+  "공유한 파일 가져와".
 ---
 
-# Paseo Share
+# Paseobility Share
+
+## Runtime
+
+If the user names Paseo or this is a Paseo session, follow the Paseo path.
+Otherwise, in an Orca session with the CLI available and a reachable runtime
+reported by `orca status`, follow the Orca path. Otherwise proceed without
+harness features.
+
+In Orca, `orca artifacts share` publishes a public link to an HTML or Markdown
+report. Use it when the user explicitly asks to publish through Orca and
+follow the artifact guidance in `orca-cli`. Use the private Git workflow
+below for binaries, large files within its limit, and files the user wants
+to fetch on another computer. In Paseo and standalone sessions, use the same
+Git workflow.
 
 A dedicated private Git repository is the user's file inbox across computers
 and phone. The bundled Node.js CLI does all Git work with plain

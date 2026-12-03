@@ -4,11 +4,11 @@
 
 # Paseobility
 
-프로젝트·브라우저·산출물·Paseo로 연결된 PC를 다루는 15개 스킬입니다.
+Orca와 Paseo에서 프로젝트·브라우저·산출물·연결된 PC를 다루는 15개 스킬입니다.
 
 [English](README.md) · **한국어**
 
-![project: skill pack](https://img.shields.io/badge/project-skill%20pack-a78bfa?style=flat-square) ![stack: Paseo](https://img.shields.io/badge/stack-Paseo-a78bfa?style=flat-square) [![License](https://img.shields.io/badge/license-MIT-a78bfa?style=flat-square)](LICENSE)
+![project: skill pack](https://img.shields.io/badge/project-skill%20pack-a78bfa?style=flat-square) ![runtimes: Orca and Paseo](https://img.shields.io/badge/runtimes-Orca%20and%20Paseo-a78bfa?style=flat-square) [![License](https://img.shields.io/badge/license-MIT-a78bfa?style=flat-square)](LICENSE)
 
 [설치](#설치) · [스킬](#들어있는-스킬) · [검증](#검증-상태)
 
@@ -22,7 +22,7 @@
 
 ## 시작 전에
 
-**현재 패키지: v3.0.2.** 기존 스킬 이름이 `paseo-<이름>`에서 `ps-<이름>`으로 바뀌고 카탈로그 `ps`, 명시 호출 기획·작성 스킬 `ps-plan`·`ps-write`가 추가되었습니다. 기존 설치본을 옮기는 방법은 [릴리스 이력](docs/release-history.ko.md)에 있습니다. 플러그인은 Paseo 0.12.x–0.15.x, 0.17.3과 개별 검증한 사전 버전을 지원합니다. 현재 허용 범위는 [플러그인 매니페스트](plugin/paseo-plugin.json), 검증 버전은 [호환성 정책](config/paseo-compatibility.json)에 있습니다. [새 버전 감시](docs/paseo-release-automation.md)는 검사를 통과한 뒤 호환 범위 변경 PR을 제안합니다. [0.15.2 확인](docs/compatibility-0.15.2.md)에 재현 결과, 컴파일러·SDK 버전별 검사, 실제 RPC·어댑터 실행과 UI 검증 한계를 기록했습니다. `/ps-multi`는 Paseo 0.11.2에서 Mac·Windows 조합을 검증했습니다. 전체 패키지의 기존 호환성 기준선은 0.10.2이며, 15개 스킬 전체가 0.11.2에서 검증된 것은 아닙니다. 0.12.0 보고서는 소스·CLI 정적 확인입니다. 0.13.0 보고서는 임시 0.12.0·0.13.0 데몬에서 플러그인 설치와 정리·multi 어댑터를 실제로 실행한 기록이며, 전체 스킬의 런타임 검증을 뜻하지 않습니다. [Multi 검증 기록](docs/paseo-multi-validation.md) · [전체 기준선 기록](docs/compatibility-0.10.2.md) · [0.12.0 정적 확인](docs/compatibility-0.12.0.md) · [0.13.0 확인](docs/compatibility-0.13.0.md).
+**현재 패키지: v3.1.0.** 기존 스킬 이름이 `paseo-<이름>`에서 `ps-<이름>`으로 바뀌고 카탈로그 `ps`, 명시 호출 기획·작성 스킬 `ps-plan`·`ps-write`가 추가되었습니다. 기존 설치본을 옮기는 방법은 [릴리스 이력](docs/release-history.ko.md)에 있습니다. 플러그인은 Paseo 0.12.x–0.15.x, 0.17.3과 개별 검증한 사전 버전을 지원합니다. 현재 허용 범위는 [플러그인 매니페스트](plugin/paseo-plugin.json), 검증 버전은 [호환성 정책](config/paseo-compatibility.json)에 있습니다. [새 버전 감시](docs/paseo-release-automation.md)는 검사를 통과한 뒤 호환 범위 변경 PR을 제안합니다. [0.15.2 확인](docs/compatibility-0.15.2.md)에 재현 결과, 컴파일러·SDK 버전별 검사, 실제 RPC·어댑터 실행과 UI 검증 한계를 기록했습니다. `/ps-multi`는 Paseo 0.11.2에서 Mac·Windows 조합을 검증했습니다. 전체 패키지의 기존 호환성 기준선은 0.10.2이며, 15개 스킬 전체가 0.11.2에서 검증된 것은 아닙니다. 0.12.0 보고서는 소스·CLI 정적 확인입니다. 0.13.0 보고서는 임시 0.12.0·0.13.0 데몬에서 플러그인 설치와 정리·multi 어댑터를 실제로 실행한 기록이며, 전체 스킬의 런타임 검증을 뜻하지 않습니다. [Multi 검증 기록](docs/paseo-multi-validation.md) · [전체 기준선 기록](docs/compatibility-0.10.2.md) · [0.12.0 정적 확인](docs/compatibility-0.12.0.md) · [0.13.0 확인](docs/compatibility-0.13.0.md).
 
 > **v2.x에서 올라오는 모든 설치본은 아래 작업을 한 번 해야 합니다.** v2
 > 플러그인의 업데이트 버튼으로는 v3를 설치할 수 없습니다. "Invalid skill
@@ -44,17 +44,38 @@
 
 ## 한 줄 요약
 
-Paseobility는 사용자가 이 GitHub repo URL을 Codex, Claude, Paseo agent에게 던져 설치하게 만든 **agent-installable Paseo 슬래쉬 스킬팩**입니다.
+Paseobility는 **Orca와 Paseo용 스킬팩**입니다. Codex, Claude 또는 두 실행 환경의 에이전트에 이 저장소 URL을 전달해 설치할 수 있습니다.
 
 설치되면 Paseo에서 자주 쓰는 browser use(웹 브라우저 조작), 멀티에이전트 오케스트레이션, 에이전트 토너먼트, 세션 브리프, 프로젝트 bootstrap, 설치 전 repo 보안 점검, 비활성 서브에이전트 정리와 기기 간 산출물 공유를 슬래쉬 명령처럼 꺼내 쓸 수 있습니다.
 
-기본 Paseo만으로도 내장 도구를 조합하면 비슷한 일을 할 수 있습니다. 다만 매번 에이전트가 그 조합을 새로 판단하게 두면 느리고 결과가 들쭉날쭉할 수 있어서, 자주 쓰는 패턴을 바로 꺼내 쓰기 쉽게 묶었습니다.
-
-이 repo는 **Paseo 내장 도구를 반복 가능하게 조합하기 위한 스킬 패키지**입니다. macOS/Linux용 bootstrap helper와 Windows PowerShell 설치 helper를 함께 제공합니다.
+macOS·Linux·Windows용 설치 스크립트를 제공합니다.
 
 ---
 
 `/ps <작업>`은 여러 에이전트 홈의 로컬 스킬 목록을 읽고 맞는 전문 스킬 하나를 골라 원본 `SKILL.md`를 읽습니다. `/ps list`는 목록만 보여줍니다. Node 20+가 필요하며, 캐시·사용 기록을 남기거나 스킬을 복사하지 않습니다.
+
+## Orca에서 쓰기
+
+Orca 작업 공간에서도 같은 [설치 스크립트](#설치)를 실행하세요. Orca와
+Paseo는 공용 폴더 `~/.agents/skills`(Windows는 `%USERPROFILE%\.agents\skills`)에서
+스킬을 읽습니다. 설치 뒤에는 새 에이전트 세션을 시작하세요.
+
+| 스킬 | Orca에서 쓰는 경로 |
+| --- | --- |
+| `ps-browser` | 로컬 개발 페이지와 Orca 미리보기는 `orca-cli` 내장 브라우저를 씁니다. 외부 사이트, 로그인, 콘솔, 장시간 자동화는 Ego Lite가 기본입니다. 사용자가 지정한 브라우저가 우선입니다. |
+| `ps-cua` | 네이티브 창은 `orca-computer-use`로 조작합니다. 사용자가 Cua를 지정했거나 Orca의 기능 확인에서 해당 조작을 지원하지 않을 때 Cua를 씁니다. |
+| `ps-god`, `ps-orchestration` | 독립 검토 워커와 일반 위임은 Orca의 `orchestration`으로 실행합니다. 요청받은 토너먼트나 토론에는 `ps-orchestration`의 비교 절차를 씁니다. |
+| `ps-design` | 워커에 브라우저 실행 제한이 있으면 Orca 조정자가 렌더링을 검사합니다. 화면은 `orca-cli`로 Orca 안에서 보여줄 수 있습니다. |
+| `ps-project`, `ps-research`, `ps` | Orca 프로젝트 설정과 환경 레시피를 먼저 확인합니다. Orca 제품 조사에는 내장 가이드와 CLI 스키마를 쓰고, 역할이 겹치는 카탈로그 항목은 사용 범위와 함께 표시합니다. |
+| `ps-share` | Orca로 게시해 달라는 요청이 있으면 HTML·Markdown 보고서를 공개 열람 링크로 공유할 수 있습니다. 바이너리와 다른 기기에서 내려받을 파일은 비공개 Git 저장소로 공유합니다. |
+| `ps-multi`, `ps-agent-cleanup` | `orca-cli`의 호스트·환경 기능과 Orca 자체 작업 공간 정리를 씁니다. 두 스킬의 원격 제어와 보관 어댑터는 Paseo 전용입니다. |
+
+Paseo 세션이거나 사용자가 Paseo를 지정하면 기존 경로를 따릅니다. Paseo 작업
+공간의 브라우저 탭에는 선택 사항인 `browser_*` 도구를 쓸 수 있습니다.
+
+저장소에서 `node scripts/orca-contract-check.mjs`를 실행하면 설치된 CLI에
+참조하는 명령·옵션·내장 스킬이 있는지 확인합니다. `--format`을 붙이면 CLI 없이
+계약 파일 형식과 스킬의 명령 참조를 검사합니다.
 
 ## 빠른 시작
 

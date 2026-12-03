@@ -1,4 +1,4 @@
-# Paseo God run
+# Paseobility God run
 
 - Run ID: {{RUN_ID}}
 - Project: {{PROJECT_ROOT}}
@@ -26,6 +26,9 @@ its requested deliverable.
 
 Record once and update when relevant guidance changes. Do not put these fields
 in run.json or claim that a recorded version enforces runtime pinning.
+
+For independent review, record the reviewer agent, provider and model,
+review rounds, findings and their dispositions in this file.
 
 ## Change class and checks
 

@@ -1,4 +1,4 @@
-# Paseo `browser_*` backend (optional)
+# Paseo-only `browser_*` backend
 
 Backend label: **Paseo `browser_*`**. Use when the task is specifically
 about Paseo workspace tabs. These are not the user's existing Chrome windows;

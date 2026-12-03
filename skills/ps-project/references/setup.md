@@ -5,6 +5,8 @@ generation. Do what the outcome needs: install dependencies with the declared
 manager, run builds/tests, and start servers to verify, then stop the ones you
 started. Skill installation alone does not require generating context.
 
+Apply [Runtime](../SKILL.md#runtime) before setup or context generation.
+
 ## Helpers in a Paseobility checkout
 
 The helpers below are repository-root files, not bundled scripts in the
@@ -29,10 +31,10 @@ lockfiles and emits no guessed install command when they conflict.
 
 Without a checkout, reach the same outcome with the target project's own tools:
 read README, agent instructions and manifests; run the project's declared
-install, build and test commands; inspect Paseo state with the read-only checks
-in [SKILL.md](../SKILL.md); and write `.paseobility/` context files directly
-from those sources. Report which helpers were unavailable and which checks you
-ran manually instead.
+install, build and test commands; inspect Paseo state when relevant with the
+read-only checks in [SKILL.md](../SKILL.md); and write any required
+`.paseobility/` context files directly from those sources. Report which helpers
+were unavailable and which checks you ran manually instead.
 
 Use the repository's declared package manager, runtime and lockfile; never
 generate a second lockfile. Report install, build, test and runtime results
@@ -49,13 +51,13 @@ separately; an install or a healthy daemon alone does not prove the repair.
 - For isolated validation use `--target-home <temporary-directory> --no-context
   --no-paseo-check` or `-TargetHome <temporary-directory> -NoPaseoCheck`.
 - Keep the backup path. Verify installed files; tell the user to start a new
-  agent session or reload integrations. Do not restart Paseo.
+  agent session or reload integrations. Do not restart Orca or Paseo.
 
 ## Platform boundaries
 
 On Windows use the PowerShell installer and `paseobility-doctor.ps1`; both
 wrap cross-platform code. The context script is Bash only: without a compatible
-shell, write the context files directly from README, agent instructions and
+shell, write any required context files directly from README, agent instructions and
 manifests. Do not claim a repair without evidence.
 
 Report what changed, generated artifacts, verified commands/runtime identity,

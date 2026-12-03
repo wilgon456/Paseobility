@@ -55,8 +55,8 @@ install the same skill into the Claude directory:
 
 After installation, verify the installed `SKILL.md` and
 `scripts/paseo-share.js` exist. When Node.js is available, run the installed
-`paseo-share.test.js`. Do not restart the Paseo daemon. Tell the user to open a
-new agent session or reload integrations, and give this first-use prompt:
+`paseo-share.test.js`. Do not restart Orca or the Paseo daemon. Tell the user
+to open a new agent session or reload integrations, and give this first-use prompt:
 
 ```text
 /ps-share 이 파일을 공유해줘.
@@ -64,9 +64,9 @@ GitHub 연결이 필요하면 먼저 알려주고, 연결되어 있으면 내 �
 private paseo_share 저장소를 안전하게 준비해서 사용해줘.
 ```
 
-Paseobility is a skill document package. Installation means copying every
-directory under `skills/` into the user's local skills directory. It does not
-require a package build.
+Paseobility supports Orca and Paseo through the same skill installation. Copy
+each directory under `skills/` into the user's local skills directory. No
+package build is required.
 
 ## Paseo Multi single-skill install
 
@@ -293,9 +293,9 @@ verified layers and UI limits. Refresh
 `docs/paseo-cli-surface.json` with `scripts/paseo-cli-surface.py` when a new
 Paseo release changes the CLI. When a CLI is found, run
 `paseo --version` and report the detected version; do not downgrade, update, or
-restart Paseo as part of skill installation. A future version is not by itself
-an install failure, but behavior-sensitive validation should use the tool names
-and schemas documented in the installed base `paseo` skill.
+restart Orca or Paseo as part of skill installation. A future version is not by
+itself an install failure, but behavior-sensitive validation should use the tool
+names and schemas documented in the installed base `paseo` skill.
 
 Check common locations:
 
@@ -305,8 +305,8 @@ Check common locations:
 - Windows per-user app bundle:
   `%LOCALAPPDATA%\Programs\Paseo\resources\bin\paseo.cmd`
 
-Do not restart the Paseo daemon unless the user explicitly asks. It can kill
-running agents.
+Do not restart Orca or the Paseo daemon unless the user explicitly asks.
+Restarting can terminate running agents.
 
 ## Project bootstrap
 

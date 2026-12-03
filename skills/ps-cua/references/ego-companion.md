@@ -1,9 +1,9 @@
 # Native desktop work alongside Ego Lite
 
-Ego owns web-page interaction and task-space lifecycle. Cua owns an explicitly
-identified native app/window when the user's task actually requires desktop GUI.
-Use CLI/API/file operations first when they reach the same native outcome.
-Neither tool's IDs or control grants are transferable to the other.
+Ego owns web-page interaction and task-space lifecycle. If the task requires
+desktop GUI, use [Runtime](../SKILL.md#runtime) to choose a controller for the
+native app or window. Use CLI/API/file operations first when they reach the
+same native outcome. IDs and control grants belong to their own tools.
 
 ## Carry the same task across surfaces
 
@@ -13,9 +13,10 @@ Neither tool's IDs or control grants are transferable to the other.
 2. Record the small handoff: space ID, Page label, intended native app, absolute
    artifact path, and expected result. Do not copy cookies, tokens, page content,
    or credentials into a shared handoff log.
-3. Discover the native app through filtered `list_windows` or an authorized
-   `launch_app`; bind exact PID/window ID. Read current `get_window_state`, then
-   use its tokens or coordinates. Follow installed `describe` schemas.
+3. With Orca, follow `orca-computer-use` for native window discovery and
+   observation. With Cua, use filtered `list_windows` or an authorized
+   `launch_app`. Bind the exact PID/window ID. Read current `get_window_state`,
+   then use its tokens or coordinates. Follow installed `describe` schemas.
 4. Verify the native result through a fresh tree/screenshot or the output file.
    If the task creates a new native document window, record its ownership.
    Existing windows and unsaved documents belong to the user.
@@ -34,7 +35,7 @@ Neither tool's IDs or control grants are transferable to the other.
   downloads stay with Ego's documented APIs. Native title bars or app menus are
   separate only when the requested task requires them and control is available.
 - Stop when Ego says user control, inactive, unassigned, or permission required.
-  Cua must not click through a browser permission prompt, device chooser, login
+  The native controller must not click through a browser permission prompt, device chooser, login
   approval, or user takeover on Ego's behalf. Hand control to the human.
 - A focus change stales assumptions. Observe again when returning to either
   surface; never reuse an Ego CSS coordinate as a Cua window-local coordinate or

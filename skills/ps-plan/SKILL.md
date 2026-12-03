@@ -7,7 +7,7 @@ description: >-
   planning inside a coding task does not trigger it.
 ---
 
-# Paseo Plan
+# Paseobility Plan
 
 Turn a goal into one Markdown plan a reader can decide on and execute.
 Planning does not authorize implementation, installation or external actions.

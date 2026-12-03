@@ -6,7 +6,7 @@ description: >-
   safety reviews; perform static inspection without executing target code.
 ---
 
-# Paseo Spyware Check
+# Paseobility Spyware Check
 
 Static review only: never run the target's install, build, test, lifecycle
 scripts, modules or binaries. That is the point of this skill. A static verdict
