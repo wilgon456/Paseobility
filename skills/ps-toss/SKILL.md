@@ -33,6 +33,20 @@ files, keeping their sibling paths intact.
 Natural-language requests select the same workflow. An ordinary documentation
 lookup uses official documentation directly; it need not run a project workflow.
 
+## In Orca
+
+For SDK 2.x, install and connect the official sandbox using Toss's instructions.
+Use `orca-emulator-android` to drive it on an Android emulator or `orca-emulator`
+to drive it on iOS Simulator. Sandbox sign-in still needs a phone running Toss
+for identity confirmation. [Toss sandbox guide](https://developers-apps-in-toss.toss.im/development/test/sandbox)
+
+For SDK 3.x WebView projects, use browser DevTools for local preview.
+[SDK 3.x test environment](https://developers-apps-in-toss.toss.im/documentation/integration/sdk-3.x#test-environment)
+
+Before requesting review, use `test-on-device` to verify the uploaded bundle
+in the Toss app on a physical phone.
+[Toss console test guide](https://developers-apps-in-toss.toss.im/guide/operation/console-workspace#test-in-toss-app)
+
 ## Adapt the original instructions
 
 Read [runtime.md](references/runtime.md) when checking integrations, starting a

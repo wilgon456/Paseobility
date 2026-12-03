@@ -62,7 +62,9 @@ Start a new agent session to load the skills.
 | --- | --- |
 | `ps-browser` | `orca-cli` for local dev pages and previews inside Orca. Ego Lite for external sites, logins, consoles, and long automation. An explicit browser choice takes precedence. |
 | `ps-cua` | `orca-computer-use` for native windows. Use Cua by request or when Orca's capabilities check shows the required surface is unsupported. |
-| `ps-god`, `ps-orchestration` | Orca's `orchestration` for independent review workers and general delegation. `ps-orchestration` supplies the comparison method for requested tournaments and debates. |
+| `ps-god` | Orca's `orchestration` runs independent review workers. |
+| `ps-orchestration` | Runs requested tournaments, debates and cross-provider comparisons using a shared rubric and a blind judge. Orca's `orchestration` handles all worker operations and general delegation. |
+| `ps-toss` | Orca's Android and iOS emulator skills can drive the SDK 2.x sandbox. Use browser DevTools for SDK 3.x WebView previews and the Toss app on a physical phone for final testing. |
 | `ps-design` | The Orca coordinator runs rendering checks when workers are restricted. Use `orca-cli` to show a page in Orca. |
 | `ps-project`, `ps-research`, `ps` | Check Orca project setup and recipes first, use the bundled guides and CLI schema for Orca research, and show overlapping catalog skills with their scope. |
 | `ps-share` | Share a view-only HTML or Markdown report through the user's Orca account on request. The private Git workflow supports binaries, large files, and cross-device downloads. |
@@ -517,6 +519,8 @@ Open a new tab -> page snapshot -> find input fields -> enter values
 
 ### Commanding several agents
 
+This example uses Paseo. For general delegation in Orca, use its bundled `orchestration` skill.
+
 ```text
 /ps-orchestration
 Split this feature into implementation, testing, and review, run them in parallel,
@@ -651,7 +655,9 @@ This skill gives the same problem independently to several agents, then a separa
 | Competing Plans | Compare several design/modification plans |
 | Competing Implementations | Compare implementation candidates in isolated workspaces |
 
-Key rules:
+In Orca, use [Orca comparison mode](skills/ps-orchestration/references/orca-comparison.md) with the bundled `orchestration` skill.
+
+In Paseo, follow these rules.
 
 - First read the notes from `list_profiles` and materialize the profile into `create_agent` arguments. If no profile fits, confirm with `list_providers`, `inspect_provider`, and, if needed, `list_models`.
 - Analysis-only work may use the same workspace.
@@ -815,7 +821,7 @@ Drives a native desktop GUI through the trycua Cua Driver (`cua-driver` CLI or M
 
 ## `/ps-orchestration`
 
-A pattern collection where one agent creates several agents, splits roles, and synthesizes results.
+In Paseo, one agent creates several agents, splits roles, and synthesizes results.
 
 | Pattern | Purpose |
 | --- | --- |
