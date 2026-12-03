@@ -6,8 +6,9 @@
   they fit. Ego Lite remains the default for external browser workflows.
 - Project setup checks Orca recipes first, research reads version-matched Orca
   guides and schemas, and the catalog identifies overlapping skills.
-- Orca can publish public links to view-only reports by request. The private
-  Git workflow retains the existing data paths for cross-device downloads.
+- View-only report links can be shared through the user's Orca account on
+  request. The private Git workflow retains the existing paths for cross-device
+  downloads.
 - The Orca contract checker verifies the direct command and bundled skill
   references. The Paseo plugin compatibility range stays the same.
 

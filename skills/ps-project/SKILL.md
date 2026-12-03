@@ -24,11 +24,13 @@ Otherwise, in an Orca session with the CLI available and a reachable runtime
 reported by `orca status`, follow the Orca path. Otherwise proceed without
 harness features.
 
-The repository's applicable `AGENTS.md` (or `CLAUDE.md`) is canonical. In Orca,
-generate or refresh `.paseobility/` files only when the user asks. For environment
-setup, inspect `orca project setups` and any `orca.yaml` environment recipes
-before running generic setup steps. Use `orca-per-workspace-env` when the task
-involves authoring or repairing a recipe. Apply these Orca rules in both modes.
+The repository's applicable `AGENTS.md` (or `CLAUDE.md`) is canonical in all modes.
+On the Orca path, generate or refresh `.paseobility/` files only when the user
+asks. For environment setup on that path, inspect `orca project setups` and
+any `orca.yaml` environment recipes before running generic setup steps. Use
+`orca-per-workspace-env` when authoring or repairing an Orca recipe.
+On the Paseo and standalone paths, use the existing `.paseobility/` refresh
+workflow below.
 
 ## Shared context
 

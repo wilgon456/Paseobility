@@ -65,7 +65,7 @@ Start a new agent session to load the skills.
 | `ps-god`, `ps-orchestration` | Orca's `orchestration` for independent review workers and general delegation. `ps-orchestration` supplies the comparison method for requested tournaments and debates. |
 | `ps-design` | The Orca coordinator runs rendering checks when workers are restricted. Use `orca-cli` to show a page in Orca. |
 | `ps-project`, `ps-research`, `ps` | Check Orca project setup and recipes first, use the bundled guides and CLI schema for Orca research, and show overlapping catalog skills with their scope. |
-| `ps-share` | Public view-only HTML or Markdown links when requested through Orca. The private Git workflow supports binaries and cross-device downloads. |
+| `ps-share` | Share a view-only HTML or Markdown report through the user's Orca account on request. The private Git workflow supports binaries, large files, and cross-device downloads. |
 | `ps-multi`, `ps-agent-cleanup` | Use Orca hosts and environments through `orca-cli` and native workspace cleanup. The skills' own transport and archival adapters are Paseo-only. |
 
 In a Paseo session or when Paseo is named, use the existing Paseo paths,
