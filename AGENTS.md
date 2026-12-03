@@ -53,7 +53,9 @@ install the same skill into the Claude directory:
 .\scripts\paseobility-install.ps1 -Skill ps-share -WithClaude
 ```
 
-After installation, verify the installed `SKILL.md` and
+After installation, check the receipt in `~/.paseobility/updates/installed.json`.
+A relative Claude skill link resolving to the canonical `.agents/skills/<skill>`
+directory is a valid installation. Verify the installed `SKILL.md` and
 `scripts/paseo-share.js` exist. When Node.js is available, run the installed
 `paseo-share.test.js`. Do not restart Orca or the Paseo daemon. Tell the user
 to open a new agent session or reload integrations, and give this first-use prompt:
@@ -207,28 +209,17 @@ Optional Claude Code install target:
 5. Before overwriting an existing same-name skill directory, record the backup
    path. The convenience installers back up by default.
 6. Prefer a temporary-home install test first when the user asks for validation.
-7. Create the target skills directory if it does not exist.
-8. Copy `skills/*` into the target skills directory.
-9. If the user also wants Claude Code support, copy the same `skills/*` into
-   the Claude skills directory.
+7. Use the platform installer below for the selected skills.
+8. For Claude support use `--with-claude` on Unix or `-WithClaude` on Windows.
+   Unix creates relative links. Use `--claude-copy` for independent copies.
+9. Inspect the receipt and run doctor against the same target home. Report
+   any changed files, refused links, and the paths of replacement backups.
 10. If Paseo CLI is available, start a fresh read-only test agent to verify that
     `/ps-project` is recognized, then archive the test agent.
 11. Tell the user to start a new agent session or reload integrations if the
    skills do not appear immediately.
 
 ## macOS/Linux commands
-
-```bash
-mkdir -p "$HOME/.agents/skills"
-cp -R skills/* "$HOME/.agents/skills/"
-```
-
-Optional Claude Code:
-
-```bash
-mkdir -p "$HOME/.claude/skills"
-cp -R skills/* "$HOME/.claude/skills/"
-```
 
 Convenience installer:
 
@@ -240,21 +231,9 @@ Convenience installer:
 
 Existing same-name skills are backed up to
 `~/.agents/skills-backups/Paseobility-<version>-<timestamp>/` unless
-`--no-backup` is passed.
+`--no-backup` is passed. Changed files retain a backup even with that flag.
 
 ## Windows PowerShell commands
-
-```powershell
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.agents\skills" | Out-Null
-Copy-Item -Recurse -Force ".\skills\*" "$env:USERPROFILE\.agents\skills\"
-```
-
-Optional Claude Code:
-
-```powershell
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills" | Out-Null
-Copy-Item -Recurse -Force ".\skills\*" "$env:USERPROFILE\.claude\skills\"
-```
 
 Convenience installer:
 
@@ -273,7 +252,7 @@ without touching the other installed skills.
 
 Existing same-name skills are backed up to
 `%USERPROFILE%\.agents\skills-backups\Paseobility-<version>-<timestamp>\`
-unless `-NoBackup` is passed.
+unless `-NoBackup` is passed. Changed files retain a backup even with that flag.
 
 ## Paseo CLI detection
 

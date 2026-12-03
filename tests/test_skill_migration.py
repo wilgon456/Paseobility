@@ -5,6 +5,8 @@ on Windows rather than faking POSIX symlink semantics. Native installer cases
 run separately when PowerShell is available.
 """
 import errno
+import hashlib
+import sys
 import base64
 import json
 import os
@@ -41,6 +43,27 @@ def assert_ps_write_vendor(test, home):
     for filename in ("LICENSE", "SOURCES.md", "quick-rules.md", "rewriting-playbook.md"):
         with test.subTest(filename=filename):
             test.assertEqual((installed / filename).read_bytes(), (source / filename).read_bytes())
+
+
+def doctor_receipt(home, details=True):
+    args = [sys.executable, str(ROOT / "scripts/paseobility-doctor.py"), "--json",
+            "--target-home", str(home), "--paseo", str(home / "absent"),
+            "--cua-bin", str(home / "absent")]
+    if details:
+        args.append("--file-details")
+    return json.loads(subprocess.check_output(args))["install_receipt"]
+
+
+def check_receipt(test, home, skill, owner):
+    receipt = json.loads((home / ".paseobility/updates/installed.json").read_bytes())
+    test.assertEqual(receipt["version"], (ROOT / "VERSION").read_text().strip())
+    test.assertEqual(receipt["sha"], subprocess.check_output(
+        ["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip())
+    root = (home / owner / "skills" / skill).resolve()
+    entry = next(item for item in receipt["files"] if Path(item["path"]) == root)
+    expected = {f.relative_to(root).as_posix(): hashlib.sha256(f.read_bytes()).hexdigest()
+                for f in root.rglob("*") if f.is_file()}
+    test.assertEqual(entry["hashes"], expected)
 
 
 @unittest.skipIf(os.name == "nt",
@@ -99,8 +122,74 @@ class SkillMigrationTests(unittest.TestCase):
         self.assert_success(self.install("--skill", "ps", "--migrate-skills"))
         self.assertTrue((self.home / ".agents/skills/ps/scripts/skill-catalog.js").is_file())
         self.assertEqual(old.read_text(), "---\nname: paseo-\n---\nkeep")
-        self.assertFalse((self.home / ".paseobility").exists())
+        self.assertTrue((self.home / ".paseobility/updates/installed.json").is_file())
         self.assertFalse((self.home / ".cua-driver").exists())
+
+    def test_link_receipt_and_reinstall_preserve_link(self):
+        args = ("--skill", "ps-project", "--with-claude")
+        self.assert_success(self.install(*args))
+        claude = self.home / ".claude/skills/ps-project"
+        self.assertEqual(os.readlink(claude), "../../.agents/skills/ps-project")
+        inode = claude.lstat().st_ino
+        check_receipt(self, self.home, "ps-project", ".agents")
+        self.assert_success(self.install(*args))
+        self.assertEqual(claude.lstat().st_ino, inode)
+        self.assertFalse((self.home / ".claude/skills-backups").exists())
+        self.assert_success(self.install("--skill", "ps"))
+        info = doctor_receipt(self.home)
+        self.assertEqual(info["status"], "ok")
+        self.assertEqual(info["skills"]["ps-project"]["claude_layout"], "correct_link")
+        self.assertEqual(info["skills"]["ps"]["claude_layout"], "missing")
+
+    def test_stale_copy_and_file_drift_are_reported_and_backed_up(self):
+        args = ("--skill", "ps-project")
+        self.assert_success(self.install(*args, "--claude-copy"))
+        canonical = self.home / ".agents/skills/ps-project"
+        claude = self.home / ".claude/skills/ps-project"
+        self.assertFalse(claude.is_symlink())
+        (canonical / "SKILL.md").write_text("hotpatch")
+        (canonical / "references/brief.md").unlink()
+        (canonical / "local-only").write_text("extra")
+        (claude / "local-claude").write_text("preserve this")
+        report = doctor_receipt(self.home)
+        info = report["skills"]["ps-project"]
+        self.assertEqual(report["status"], "drift")
+        self.assertEqual(info["agents"], {"modified": ["SKILL.md"], "extra": ["local-only"],
+                                          "missing": ["references/brief.md"]})
+        self.assertEqual(info["claude_layout"], "stale_copy")
+        self.assertNotIn("local-only", json.dumps(doctor_receipt(self.home, details=False)))
+        result = self.install(*args, "--with-claude", "--no-backup")
+        self.assert_success(result)
+        for name in ("SKILL.md", "references/brief.md", "local-only", "local-claude"):
+            self.assertIn(name, result.stderr)
+        self.assertTrue(claude.is_symlink())
+        self.assertEqual(next((self.home / ".agents/skills-backups").glob("*/ps-project/SKILL.md")).read_text(), "hotpatch")
+        self.assertEqual(next((self.home / ".claude/skills-backups").glob("*/ps-project/local-claude")).read_text(), "preserve this")
+        self.assert_success(self.install(*args, "--claude-copy"))
+        self.assertFalse(claude.is_symlink())
+        self.assertEqual(doctor_receipt(self.home)["skills"]["ps-project"]["claude_layout"], "copy")
+
+    def test_foreign_and_recognized_claude_links(self):
+        args = ("--skill", "ps-project", "--with-claude")
+        outside = self.home / "other"
+        outside.mkdir()
+        manifest = outside / "SKILL.md"
+        manifest.write_text("---\nname: ps-project\n---\nForeign skill")
+        claude = self.home / ".claude/skills/ps-project"
+        claude.parent.mkdir(parents=True)
+        claude.symlink_to(outside, target_is_directory=True)
+        for mode in ("--with-claude", "--claude-copy"):
+            result = self.install(*args, mode)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Refusing unrecognized Claude skill link", result.stderr)
+            self.assertEqual(claude.resolve(), outside.resolve())
+            self.assertFalse((self.home / ".agents/skills/ps-project").exists())
+        shutil.copyfile(ROOT / "skills/ps-project/SKILL.md", manifest)
+        (outside / "note").write_text("patch")
+        self.assert_success(self.install(*args))
+        self.assertEqual((outside / "note").read_text(), "patch")
+        self.assertEqual(os.readlink(claude), "../../.agents/skills/ps-project")
+        self.assertEqual(next((self.home / ".claude/skills-backups").glob("*/ps-project/note")).read_text(), "patch")
 
     def test_ps_write_install_copies_vendored_references(self):
         self.assert_success(self.install("--skill", "ps-write"))
@@ -243,7 +332,7 @@ class PowerShellSelectionTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.home = Path(self.temp.name) / "home [fixture] \ud55c\uae00"
 
-    def install(self, *skills):
+    def install(self, *skills, with_claude=False):
         def quote(value):
             return "'" + str(value).replace("'", "''") + "'"
         script = (
@@ -251,6 +340,7 @@ class PowerShellSelectionTests(unittest.TestCase):
             + quote(ROOT / "scripts/paseobility-install.ps1")
             + " -TargetHome " + quote(self.home)
             + " -Skill @(" + ",".join(quote(skill) for skill in skills) + ")"
+            + (" -WithClaude" if with_claude else "")
             + " -NoPaseoCheck -SkipCuaDriver"
         )
         encoded = base64.b64encode(script.encode("utf-16le")).decode("ascii")
@@ -262,8 +352,27 @@ class PowerShellSelectionTests(unittest.TestCase):
         result = self.install("ps")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue((self.home / ".agents/skills/ps/scripts/skill-catalog.js").is_file())
-        self.assertFalse((self.home / ".paseobility").exists())
+        self.assertTrue((self.home / ".paseobility/updates/installed.json").is_file())
         self.assertFalse((self.home / ".cua-driver").exists())
+
+    def test_windows_copy_receipt_and_drift(self):
+        result = self.install("ps-project", with_claude=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for owner in (".agents", ".claude"):
+            check_receipt(self, self.home, "ps-project", owner)
+        claude = self.home / ".claude/skills/ps-project"
+        self.assertFalse(claude.is_symlink())
+        (claude / "SKILL.md").write_text("local patch")
+        (claude / "references/brief.md").unlink()
+        report = doctor_receipt(self.home)["skills"]["ps-project"]
+        self.assertEqual(report["claude_layout"], "stale_copy")
+        self.assertEqual(report["claude"]["modified"], ["SKILL.md"])
+        self.assertEqual(report["claude"]["missing"], ["references/brief.md"])
+        result = self.install("ps-project", with_claude=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("modified SKILL.md", result.stdout)
+        self.assertIn("missing references/brief.md", result.stdout)
+        self.assertEqual(next((self.home / ".claude/skills-backups").glob("*/ps-project/SKILL.md")).read_text(), "local patch")
 
     def test_ps_write_install_copies_vendored_references(self):
         result = self.install("ps-write")

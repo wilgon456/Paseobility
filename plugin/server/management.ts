@@ -5,7 +5,7 @@ import * as fs from "node:fs/promises";
 import { PLUGIN_VERSION } from "../shared/management";
 import { MESSAGES } from "../shared/messages";
 import { resolvePaseoCli } from "./cli-path";
-import { treeDigest, run } from "./update-core.mjs";
+import { verifiedReceiptVersion, run } from "./update-core.mjs";
 const home = homedir();
 const stateDir = join(home, ".paseobility", "updates");
 async function command(args: string[]) {
@@ -76,19 +76,8 @@ function newer(a: string, b: string) {
 }
 export async function packageStatus({ hostId }: { hostId: string }) {
   await identity(hostId);
-  let installed: string | null = null;
   const receipt = await json(join(stateDir, "installed.json"));
-  if (receipt?.files?.length) {
-    try {
-      for (const item of receipt.files) {
-        if ((await treeDigest(item.path)) !== item.digest)
-          throw Error("changed");
-      }
-      installed = receipt.version;
-    } catch {
-      /* Report unknown if files changed after receipt. */
-    }
-  }
+  const installed = await verifiedReceiptVersion(receipt, home);
   let release = null,
     error = null;
   try {

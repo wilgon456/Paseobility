@@ -3,6 +3,7 @@ set -euo pipefail
 
 ROOT=""
 INSTALL_CLAUDE=0
+CLAUDE_MODE=none
 SKIP_CONTEXT=0
 FORCE_CONTEXT=0
 BACKUP_EXISTING=1
@@ -21,6 +22,8 @@ Usage:
   paseobility-init.sh --migrate-skills [--with-claude] --no-context
 
 Options:
+  --with-claude       Link Claude skills to the canonical copies under .agents
+  --claude-copy       Install independent Claude copies instead
   --migrate-skills    Move retired skill directories to backup after installing replacements
   --target-home PATH Install skills under this home (custom target; host runtime skipped by default)
   --no-paseo-check   Skip live Paseo CLI/daemon checks
@@ -55,6 +58,12 @@ while [ "$#" -gt 0 ]; do
       ;;
     --with-claude)
       INSTALL_CLAUDE=1
+      [ "$CLAUDE_MODE" = copy ] || CLAUDE_MODE=link
+      shift
+      ;;
+    --claude-copy)
+      INSTALL_CLAUDE=1
+      CLAUDE_MODE=copy
       shift
       ;;
     --no-context)
@@ -186,44 +195,115 @@ check_retired() {
 check_retired "$TARGET_HOME/.agents/skills"
 if [ "$INSTALL_CLAUDE" -eq 1 ]; then check_retired "$TARGET_HOME/.claude/skills"; fi
 
-copy_skills() {
-  local target="$1"
-  local backup_parent="$2"
-  local backup_root backup_count skill source dest copied=""
+# Keep the original selection for migration/runtime semantics (empty means all).
+install_names=()
+for source in "$REPO_ROOT"/skills/*; do
+  [ -f "$source/SKILL.md" ] || continue
+  name=${source##*/}
+  if selected_skill "$name"; then install_names+=("$name"); fi
+done
+mkdir -p "$TARGET_HOME"
+TARGET_HOME="$(cd "$TARGET_HOME" && pwd -P)"
+canonical_root="$TARGET_HOME/.agents/skills"
+claude_root="$TARGET_HOME/.claude/skills"
 
+correct_link() {
+  [ -L "$1" ] && { [ "$(readlink "$1")" = "../../.agents/skills/$2" ] ||
+    { [ -d "$canonical_root/$2" ] && [ "$1" -ef "$canonical_root/$2" ]; }; }
+}
+
+known_skill_link() {
+  local dest="$1" name="$2" blob
+  [ -f "$dest/SKILL.md" ] && [ ! -L "$dest/SKILL.md" ] || return 1
+  cmp -s "$dest/SKILL.md" "$REPO_ROOT/skills/$name/SKILL.md" && return 0
+  # A matching name alone cannot identify an unrelated user's skill. Require
+  # the linked manifest to be one shipped for this skill in the checkout history.
+  blob="$(git -C "$REPO_ROOT" hash-object --no-filters "$dest/SKILL.md")" || return 1
+  git -C "$REPO_ROOT" rev-list --objects HEAD -- "skills/$name/SKILL.md" |
+    grep -Fx "$blob skills/$name/SKILL.md" >/dev/null
+}
+
+state_dir="$TARGET_HOME/.paseobility/updates"
+mkdir -p "$state_dir"
+lock="$state_dir/update.lock"
+if ! (set -C; : > "$lock") 2>/dev/null; then
+  echo "Another install or update owns $lock; verify its status before retrying." >&2
+  exit 1
+fi
+stage=""
+cleanup_install() {
+  [ -z "$stage" ] || rm -rf "$stage"
+  rm -f "$lock"
+}
+trap cleanup_install EXIT
+stage="$(mktemp -d "$state_dir/.install-XXXXXX")"
+if [ "$INSTALL_CLAUDE" -eq 1 ]; then
+  mkdir -p "$canonical_root" "$claude_root"
+  if [ "$(cd "$canonical_root" && pwd -P)" != "$canonical_root" ] ||
+     [ "$(cd "$claude_root" && pwd -P)" != "$claude_root" ]; then
+    echo "Refusing linked skill roots; use the home containing the real skills directories." >&2
+    exit 1
+  fi
+fi
+for skill in "${install_names[@]}"; do
+  if [ -L "$canonical_root/$skill" ]; then
+    echo "Refusing linked canonical skill: $canonical_root/$skill" >&2
+    exit 1
+  fi
+  dest="$claude_root/$skill"
+  if [ "$INSTALL_CLAUDE" -eq 1 ] && [ -L "$dest" ] &&
+      ! correct_link "$dest" "$skill" && ! known_skill_link "$dest" "$skill"; then
+    echo "Refusing unrecognized Claude skill link: $dest" >&2
+    exit 1
+  fi
+done
+commit=""
+if [ "$(git -C "$REPO_ROOT" rev-parse --show-toplevel 2>/dev/null || true)" = "$REPO_ROOT" ]; then
+  commit="$(git -C "$REPO_ROOT" rev-parse HEAD)"
+fi
+if [ "$MIGRATE_SKILLS" -eq 1 ]; then
+  while IFS=: read -r old replacement; do
+    selected_skill "$replacement" || continue
+    printf '%s\n' "$old" >> "$stage/retired"
+  done < <(retired_entries)
+fi
+perl "$SCRIPT_DIR/install-receipt.pl" "$REPO_ROOT" "$TARGET_HOME" "$stage" \
+  "$VERSION" "$commit" "$CLAUDE_MODE" "${install_names[@]}"
+
+copy_skills() {
+  local target="$1" backup_parent="$2" owner="$3"
+  local backup_root backup_count=0 skill source dest
   mkdir -p "$target"
   backup_root="$backup_parent/Paseobility-${VERSION}-$(date -u +"%Y%m%dT%H%M%SZ")-$$"
-  backup_count=0
-
-  if [ "${#SKILLS[@]}" -eq 0 ]; then
-    while IFS= read -r source; do
-      skill="$(basename "$source")"
-      dest="$target/$skill"
-      if [ -e "$dest" ] && [ "$BACKUP_EXISTING" -eq 1 ]; then
+  for skill in "${install_names[@]}"; do
+    source="$REPO_ROOT/skills/$skill"
+    dest="$target/$skill"
+    if [ "$owner" = claude ] && [ "$CLAUDE_MODE" = link ] && correct_link "$dest" "$skill"; then
+      continue
+    fi
+    if [ -e "$dest" ] || [ -L "$dest" ]; then
+      if [ "$BACKUP_EXISTING" -eq 1 ] || [ -e "$stage/$owner-$skill" ]; then
         mkdir -p "$backup_root"
-        cp -R "$dest" "$backup_root/"
+        if [ -L "$dest" ] && [ -d "$dest" ]; then
+          # A relative link would point somewhere else inside skills-backups.
+          cp -RH "$dest" "$backup_root/$skill"
+          rm "$dest"
+        else
+          mv "$dest" "$backup_root/$skill"
+        fi
         backup_count=$((backup_count + 1))
+      else
+        rm -rf "$dest"
       fi
-      rm -rf "$dest"
-      cp -R "$source" "$target/"
+    fi
+    if [ "$owner" = claude ] && [ "$CLAUDE_MODE" = link ]; then
+      ln -s "../../.agents/skills/$skill" "$dest"
+      printf '[install] linked %s to %s\n' "$dest" "$canonical_root/$skill"
+    else
+      cp -R "$source" "$dest"
       printf '[install] copied %s to %s\n' "$skill" "$target"
-    done < <(find "$REPO_ROOT/skills" -mindepth 1 -maxdepth 1 -type d | sort)
-  else
-    for skill in "${SKILLS[@]}"; do
-      case " $copied " in *" $skill "*) continue ;; esac
-      copied="$copied $skill"
-      source="$REPO_ROOT/skills/$skill"
-      dest="$target/$skill"
-      if [ -e "$dest" ] && [ "$BACKUP_EXISTING" -eq 1 ]; then
-        mkdir -p "$backup_root"
-        cp -R "$dest" "$backup_root/"
-        backup_count=$((backup_count + 1))
-      fi
-      rm -rf "$dest"
-      cp -R "$source" "$target/"
-      printf '[install] copied %s to %s\n' "$skill" "$target"
-    done
-  fi
+    fi
+  done
 
   if [ "$MIGRATE_SKILLS" -eq 1 ]; then
     local old replacement retired
@@ -258,10 +338,10 @@ copy_skills() {
   fi
 }
 
-copy_skills "$TARGET_HOME/.agents/skills" "$TARGET_HOME/.agents/skills-backups"
+copy_skills "$TARGET_HOME/.agents/skills" "$TARGET_HOME/.agents/skills-backups" agents
 
 if [ "$INSTALL_CLAUDE" -eq 1 ]; then
-  copy_skills "$TARGET_HOME/.claude/skills" "$TARGET_HOME/.claude/skills-backups"
+  copy_skills "$TARGET_HOME/.claude/skills" "$TARGET_HOME/.claude/skills-backups" claude
 else
   printf '[skip] ~/.claude/skills not touched. Pass --with-claude to install there.\n'
 fi
@@ -294,17 +374,6 @@ else
   fi
 fi
 
-printf '\n'
-if [ "$CHECK_PASEO" -eq 1 ]; then
-  # Diagnostics are optional and must never fail an otherwise successful skill
-  # install (for example on a host without Python 3).
-  if ! "$SCRIPT_DIR/paseobility-doctor.sh" --root "$ROOT" --target-home "$TARGET_HOME"; then
-    printf '[warn] diagnostics unavailable (paseobility-doctor.sh exited non-zero); skills were still copied.\n' >&2
-  fi
-else
-  printf '[skip] live Paseo checks skipped.\n'
-fi
-
 if [ "$SKIP_CONTEXT" -eq 0 ]; then
   printf '\n'
   if [ "$FORCE_CONTEXT" -eq 1 ]; then
@@ -324,6 +393,20 @@ Installation may be incomplete (partial files possible). Resolve the error above
 re-run, or pass --skip-cua-driver to install skills only.
 EOF
   exit 1
+fi
+
+mv "$stage/installed.json" "$state_dir/installed.json"
+printf '[receipt] %s\n' "$state_dir/installed.json"
+
+printf '\n'
+if [ "$CHECK_PASEO" -eq 1 ]; then
+  # Diagnostics are optional and must never fail an otherwise successful skill
+  # install (for example on a host without Python 3).
+  if ! "$SCRIPT_DIR/paseobility-doctor.sh" --root "$ROOT" --target-home "$TARGET_HOME"; then
+    printf '[warn] diagnostics unavailable (paseobility-doctor.sh exited non-zero); skills were still copied.\n' >&2
+  fi
+else
+  printf '[skip] live Paseo checks skipped.\n'
 fi
 
 cat <<'EOF'

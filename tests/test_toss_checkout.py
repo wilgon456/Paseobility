@@ -124,7 +124,9 @@ class TossCheckoutTests(unittest.TestCase):
                 errors, _ = VERIFY.verify(home / provider / 'skills/ps-toss')
                 self.assertEqual(errors, [])
                 backups = list((home / provider / 'skills-backups').glob('*/ps-toss'))
-                self.assertEqual(len(backups), cycle)
+                linked = os.name != 'nt' and provider == '.claude'
+                self.assertEqual((home / provider / 'skills/ps-toss').is_symlink(), linked)
+                self.assertEqual(len(backups), 0 if linked else cycle)
                 for backup in backups:
                     self.assertEqual(VERIFY.verify(backup)[0], [])
             self.assertEqual(marker.read_bytes(), b'preserve unrelated data')

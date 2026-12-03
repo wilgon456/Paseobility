@@ -30,6 +30,7 @@ Exit code: 0 means "a report was generated", not "everything is ready".
 """
 
 import argparse
+import hashlib
 import json
 import os
 import platform
@@ -38,6 +39,7 @@ import re
 import shutil
 import subprocess
 import sys
+import stat
 import threading
 import time
 
@@ -290,7 +292,7 @@ def check_skill_source(source_root, manifest):
     }
 
 
-def _tree_files(root):
+def _tree_files(root, *, include_generated=False):
     """Relative-path -> absolute-path map for a shipped tree.
 
     Generated artifacts (``__pycache__``, ``*.pyc``, ``.DS_Store``) are skipped
@@ -303,10 +305,15 @@ def _tree_files(root):
         raise error
 
     for dirpath, dirs, names in os.walk(root, onerror=_raise):
-        dirs[:] = sorted(
-            name for name in dirs if name not in TREE_SKIP_DIR_NAMES)
+        directories = []
+        for name in dirs:
+            if os.path.islink(os.path.join(dirpath, name)):
+                names.append(name)
+            elif include_generated or name not in TREE_SKIP_DIR_NAMES:
+                directories.append(name)
+        dirs[:] = sorted(directories)
         for name in names:
-            if name in TREE_SKIP_FILE_NAMES or name.endswith(TREE_SKIP_FILE_SUFFIXES):
+            if not include_generated and (name in TREE_SKIP_FILE_NAMES or name.endswith(TREE_SKIP_FILE_SUFFIXES)):
                 continue
             full = os.path.join(dirpath, name)
             rel = os.path.relpath(full, root).replace(os.sep, "/")
@@ -315,6 +322,8 @@ def _tree_files(root):
 
 
 def _same_file(left, right):
+    if not all(stat.S_ISREG(os.lstat(path).st_mode) for path in (left, right)):
+        return False
     with open(left, "rb") as handle:
         left_bytes = handle.read()
     with open(right, "rb") as handle:
@@ -372,6 +381,11 @@ def check_skill_install(target_dir, source_dir, optional, source_status):
             if not os.path.isfile(os.path.join(src_skill, "SKILL.md")):
                 continue
             tgt_skill = os.path.join(target_dir, name)
+            if os.path.islink(tgt_skill):
+                canonical = os.path.join(os.path.dirname(os.path.dirname(target_dir)), ".agents", "skills", name)
+                if not optional or os.path.islink(canonical) or os.path.realpath(tgt_skill) != os.path.realpath(canonical):
+                    modified.append(name)
+                    continue
             if not os.path.isdir(tgt_skill):
                 missing.append(name)
                 continue
@@ -899,6 +913,96 @@ def resolve_project_root(root_arg):
     return os.getcwd()
 
 
+def receipt_tree(root):
+    if os.path.islink(root):
+        raise ValueError("linked skill root")
+    if not os.path.exists(root):
+        return {}
+    hashes = {}
+    for rel, path in _tree_files(root, include_generated=True).items():
+        if stat.S_ISREG(os.lstat(path).st_mode):
+            digest = hashlib.sha256()
+            with open(path, "rb") as handle:
+                for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            hashes[rel] = digest.hexdigest()
+        else:
+            hashes[rel] = None
+    return hashes
+
+
+def receipt_diff(actual, expected):
+    return {
+        "modified": sorted(p for p in actual.keys() & expected.keys() if actual[p] != expected[p]),
+        "missing": sorted(expected.keys() - actual.keys()),
+        "extra": sorted(actual.keys() - expected.keys()),
+    }
+
+
+def check_receipt(target_home):
+    target_home = os.path.realpath(target_home)
+    path = os.path.join(target_home, ".paseobility", "updates", "installed.json")
+    result = {"status": "absent", "version": None, "skills": {}}
+    entries = {}
+    try:
+        with open(path, encoding="utf-8-sig") as handle:
+            receipt = json.load(handle)
+        # Never take a filesystem path to inspect from the receipt.
+        entries = {os.path.normcase(item["path"]): item for item in receipt["files"]}
+        allowed = {os.path.normcase(os.path.join(target_home, owner, "skills", name))
+                   for owner in (".agents", ".claude") for name in KNOWN_SKILLS}
+        if not entries or not entries.keys() <= allowed or len(entries) != len(receipt["files"]):
+            raise ValueError("unrecognized receipt entries")
+        result["version"] = extract_semver(receipt.get("version"))
+        result["status"] = "ok" if any("hashes" in item for item in entries.values()) else "legacy"
+    except FileNotFoundError:
+        pass
+    except (OSError, TypeError, KeyError, ValueError):
+        entries = {}
+        result["status"] = "invalid"
+    for skill in KNOWN_SKILLS:
+        canonical = os.path.join(target_home, ".agents", "skills", skill)
+        claude = os.path.join(target_home, ".claude", "skills", skill)
+        agent_entry = entries.get(os.path.normcase(canonical), {})
+        claude_entry = entries.get(os.path.normcase(claude), {})
+        if not (agent_entry or claude_entry or os.path.lexists(canonical) or os.path.lexists(claude)):
+            continue
+        info = result["skills"][skill] = {"claude_layout": "missing"}
+        try:
+            actual = receipt_tree(canonical)
+            copies = [("agents", actual, agent_entry)]
+            if os.path.islink(claude):
+                correct = os.path.isdir(canonical) and os.path.realpath(claude) == canonical
+                info["claude_layout"] = "correct_link" if correct else "foreign_link"
+            else:
+                other = receipt_tree(claude)
+                if os.path.isdir(claude):
+                    info["claude_layout"] = ("copy" if not claude_entry.get("link") and
+                                             actual == other else "stale_copy")
+                baseline = agent_entry if claude_entry.get("link") else claude_entry
+                if other or claude_entry:
+                    copies.append(("claude", other, baseline))
+            for owner, files, entry in copies:
+                if "hashes" in entry:
+                    hashes = entry["hashes"]
+                    if not isinstance(hashes, dict) or not hashes or not all(
+                        isinstance(h, str) and re.fullmatch(r"[0-9a-f]{64}", h) for h in hashes.values()
+                    ):
+                        raise ValueError("invalid receipt hashes")
+                    info[owner] = receipt_diff(files, hashes)
+                    if any(info[owner].values()):
+                        result["status"] = "drift"
+                        if owner == "claude" and info["claude_layout"] == "copy":
+                            info["claude_layout"] = "stale_copy"
+            if claude_entry and (info["claude_layout"] in ("missing", "foreign_link", "stale_copy") or
+                                 (not claude_entry.get("link") and info["claude_layout"] == "correct_link")):
+                result["status"] = "drift"
+        except (OSError, ValueError):
+            info["status"] = "unknown"
+            result["status"] = "unknown"
+    return result
+
+
 def build_report(args):
     script_dir = os.path.dirname(os.path.abspath(__file__))
     source_root = os.path.abspath(os.path.expanduser(
@@ -932,6 +1036,7 @@ def build_report(args):
         "tool_version": _read_tool_version(script_dir),
         "platform": {"os": _os_token(), "arch": _arch_token()},
         "skill_source": source_info,
+        "install_receipt": check_receipt(target_home),
         "skill_install": {
             name: check_skill_install(target, source_dir, optional,
                                       source_info["status"])
@@ -984,6 +1089,16 @@ def render_text(report, project_root, source_root, target_home):
             add("    hint: %s" % info["hint"])
 
     add("")
+    receipt = report["install_receipt"]
+    add("== Install receipt ==")
+    add("status: %s" % receipt["status"])
+    for skill, info in sorted(receipt["skills"].items()):
+        add("%s: Claude %s" % (skill, info["claude_layout"]))
+        for owner in ("agents", "claude"):
+            for kind, paths in info.get(owner, {}).items():
+                for path in paths:
+                    add("    %s %s %s" % (owner, kind, json.dumps(path, ensure_ascii=False)))
+    add("")
     add("== Paseo ==")
     paseo = report["paseo"]
     add("cli: %s" % paseo["cli"])
@@ -1035,6 +1150,8 @@ def build_parser():
                         help="home containing installed skills (default: ~)")
     parser.add_argument("--json", action="store_true",
                         help="emit deterministic shareable JSON (allow-listed)")
+    parser.add_argument("--file-details", action="store_true",
+                        help="include relative drift filenames in JSON (local report)")
     parser.add_argument("--check-mcp", action="store_true",
                         help="probe the Cua MCP server (needs a running daemon)")
     parser.add_argument("--paseo", default=None, help="explicit paseo CLI path")
@@ -1060,6 +1177,11 @@ def main(argv=None):
         return 2
 
     if args.json:
+        if not args.file_details:
+            for info in report["install_receipt"]["skills"].values():
+                for owner in ("agents", "claude"):
+                    if owner in info:
+                        info[owner] = {kind: len(paths) for kind, paths in info[owner].items()}
         print(json.dumps(report, indent=2, sort_keys=True))
     else:
         print(render_text(report, project_root, source_root, target_home))

@@ -1,9 +1,9 @@
 // Detached because replacing the plugin ends its RPC process. No daemon restart.
 import * as fs from "node:fs/promises";
 import { spawn } from "node:child_process";
-import { join } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { createHash } from "node:crypto";
-export async function treeDigest(root) {
+export async function treeDigest(root, hashes) {
   if ((await fs.lstat(root)).isSymbolicLink())
     throw Error("Symbolic link root is not supported.");
   const hash = createHash("sha256");
@@ -18,13 +18,53 @@ export async function treeDigest(root) {
       if (item.isDirectory()) await walk(path, name + "/");
       else if (item.isFile()) {
         hash.update(name + "\0");
-        hash.update(await fs.readFile(path));
+        const contents = await fs.readFile(path);
+        hash.update(contents);
+        if (hashes) hashes[name] = createHash("sha256").update(contents).digest("hex");
         hash.update("\0");
       } else throw Error("Unsupported file in update tree.");
     }
   }
   await walk(root);
   return hash.digest("hex");
+}
+async function canonicalClaudeLink(path, home, id) {
+  const canonical = join(home, ".agents", "skills", id);
+  return path === join(home, ".claude", "skills", id) &&
+    (await fs.lstat(canonical)).isDirectory() &&
+    resolve(await fs.realpath(path)) === resolve(await fs.realpath(canonical));
+}
+
+// Original plugin receipts have a tree digest. CLI installs record individual
+// file hashes so the doctor can locate a patch even after the checkout changes.
+export async function verifiedReceiptVersion(receipt, home) {
+  if (!receipt?.version || !Array.isArray(receipt.files) || !receipt.files.length) return null;
+  try {
+    const realHome = await fs.realpath(home);
+    for (const item of receipt.files) {
+      const id = basename(item.path);
+      if (!/^(?:ps|(?:ps|paseo)-[a-z0-9-]+)$/.test(id)) return null;
+      const root = [home, realHome].find(h => [".agents", ".claude"].some(
+        owner => item.path === join(h, owner, "skills", id)));
+      if (!root) return null;
+      if (item.link === true) {
+        if (!(await fs.lstat(item.path)).isSymbolicLink() ||
+            !await canonicalClaudeLink(item.path, root, id) ||
+            !receipt.files.some(x => x.path === join(root, ".agents", "skills", id))) return null;
+      } else if (item.hashes) {
+        if (item.version && item.version !== receipt.version) return null;
+        const hashes = Object.create(null);
+        await treeDigest(item.path, hashes);
+        if (!hashes["SKILL.md"] || Object.keys(hashes).length !== Object.keys(item.hashes).length ||
+            Object.keys(hashes).some(key => hashes[key] !== item.hashes[key])) return null;
+      } else if (await treeDigest(item.path) !== item.digest) {
+        return null;
+      }
+    }
+    return receipt.version;
+  } catch {
+    return null;
+  }
 }
 export function invocation(command, args, platform = process.platform) {
   if (platform !== "win32") return { command, args };
@@ -92,11 +132,17 @@ export async function installSkills(source, home, backup, ids) {
         const from = join(source, "skills", id),
           target = join(root, id),
           saved = join(backup, owner, id);
-        const digest = await treeDigest(from);
+        const hashes = Object.create(null);
+        const digest = await treeDigest(from, hashes);
         await fs.access(join(from, "SKILL.md"));
         const exists = await fs.lstat(target).catch(() => null);
-        if (exists?.isSymbolicLink())
+        if (exists?.isSymbolicLink()) {
+          if (owner === ".claude" && await canonicalClaudeLink(target, home, id)) {
+            changes.push({ target, link: true });
+            continue;
+          }
           throw Error("A skill uses a symbolic link; update it manually.");
+        }
         await fs.mkdir(join(backup, owner), { recursive: true });
         const stageRoot = await fs.mkdtemp(join(root, `.${id}.paseobility-stage-`));
         const stage = join(stageRoot, "skill");
@@ -113,7 +159,7 @@ export async function installSkills(source, home, backup, ids) {
             target,
             saved,
             existed: !!exists,
-            digest,
+            digest, hashes,
             installed: false,
           };
           changes.push(change);

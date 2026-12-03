@@ -10,6 +10,7 @@ param(
   [string]$SourceRoot,
   [string]$TargetHome,
   [switch]$Json,
+  [switch]$FileDetails,
   [switch]$CheckMcp,
   [string]$Paseo,
   [string]$CuaBin,
@@ -58,6 +59,7 @@ $arguments = @($prefix) + @($Helper, "--timeout", "$Timeout")
 if ($Root) { $arguments += @("--root", $Root) }
 if ($SourceRoot) { $arguments += @("--source-root", $SourceRoot) }
 if ($TargetHome) { $arguments += @("--target-home", $TargetHome) }
+if ($FileDetails) { $arguments += "--file-details" }
 if ($Json) { $arguments += "--json" }
 if ($CheckMcp) { $arguments += "--check-mcp" }
 if ($Paseo) { $arguments += @("--paseo", $Paseo) }
