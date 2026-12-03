@@ -1,5 +1,7 @@
 # Connections and runtime
 
+Use only the targets listed by `hosts` for the selected backend.
+
 ## Orca connections
 
 Run `hosts.py [--via orca] hosts` to discover target IDs. Each action first

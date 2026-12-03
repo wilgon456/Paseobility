@@ -10,6 +10,21 @@ description: >-
 
 Use the installed skill’s `scripts/hosts.py` from the controller. Select a computer by its exact name or target ID.
 
+## Registered computers only
+
+Work only on computers listed by `hosts`: Orca targets (local, saved SSH,
+paired servers) or hosts in the private Paseo registry. “My computers,” “all”
+and “every PC” mean exactly that list.
+
+Do not discover or contact other machines, even read-only. Do not scan
+Tailscale, the LAN or mDNS, or SSH to hosts taken from `~/.ssh/config`,
+`known_hosts`, shell history, memory notes or earlier output.
+
+If the user names a computer outside the list, say it is not registered and
+continue with the listed computers. Tell the user to save the SSH host or
+pair the server in Orca, or follow [connections.md](references/connections.md#paseo-connections)
+for Paseo. Use it only after the user registers it.
+
 ## In Orca
 
 In a Paseo session or when the user names Paseo, pass `--via paseo` before
@@ -27,7 +42,7 @@ python3 scripts/hosts.py capture RUN_ID
 python3 scripts/hosts.py cleanup TARGET
 ```
 
-Orca discovers local, saved SSH and paired server targets. Use a paired server
+Orca lists local, saved SSH and paired server targets. Use a paired server
 when the user identifies it, or its connected SSH target with an existing
 workspace on that machine. Ambiguous labels require a qualified target from
 `hosts`. `status all` and `health all` check targets concurrently and report
@@ -47,13 +62,13 @@ managed temp files using the existing tiers. See [connections.md](references/con
 
 Resolve this skill's installed directory and run `python3 <skill-dir>/scripts/hosts.py hosts` (Windows: `python` or `py -3`). Relative examples below assume the skill directory. It lists the private registry at `~/.config/paseo-multi/hosts.json` (names, aliases, platform, expected server ID). The registry is a snapshot; add new connections from a trusted pairing offer or saved-host export, see [connections.md](references/connections.md).
 
-Names resolve exactly against labels or aliases. "All" or "every PC" means every registered host: run them in parallel, skip offline ones and report them. If a spoken name could mean two computers, ask while doing the rest of the work. Never substitute the local computer for an unreachable remote host.
+Names resolve exactly against labels or aliases. For `all`, follow [Registered computers only](#registered-computers-only). Run checks in parallel, skip offline hosts and report them. If a spoken name could mean two computers, ask while doing the rest of the work. Never substitute the local computer for an unreachable remote host.
 
 Every remote command checks the live server ID against the registry, so no separate `status` call is needed before working.
 
 ## Native connected hosts (Paseo 0.13+)
 
-When the controller daemon is 0.13+ and the user wants agents on another computer, prefer the native path: MCP `list_hosts`, then `create_agent` or `send_agent_prompt` with `serverId`, a destination workspace and explicit `provider`/`model`. Saving a host grants no reverse access; credentials stay in the controller daemon's `hosts.json`, never printed. `paseo --host <controller> host add <endpoint> --label NAME` and `paseo --host <controller> host ls` are user-run setup ([CLI reference](https://paseo.sh/docs/cli.md)); do not print an endpoint that carries a password.
+When the controller daemon is 0.13+ and the user wants agents on a computer listed by `hosts`, prefer the native path: use MCP `list_hosts` to match the registered server ID, then `create_agent` or `send_agent_prompt` with `serverId`, a destination workspace and explicit `provider`/`model`. Saving a host grants no reverse access; credentials stay in the controller daemon's `hosts.json`, never printed. `paseo --host <controller> host add <endpoint> --label NAME` and `paseo --host <controller> host ls` are user-run setup ([CLI reference](https://paseo.sh/docs/cli.md)); do not print an endpoint that carries a password.
 
 Keep this adapter for what native hosts do not cover: shell execution, terminal capture, daemon restart and update, per-computer status, and hosts saved only in `~/.config/paseo-multi/hosts.json`.
 
