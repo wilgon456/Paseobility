@@ -98,6 +98,12 @@ jobs:
       - name: Catalog and skill frontmatter
         run: python scripts/validate-skills.py
 
+      - name: Orca contract format and skill references
+        run: node scripts/orca-contract-check.mjs --format
+
+      - name: Orca contract fixtures
+        run: node --test scripts/orca-contract-check.test.mjs
+
       - name: Verify pinned Toss Harness resources
         run: python skills/ps-toss/scripts/verify.py
 
@@ -215,6 +221,12 @@ jobs:
 
       - name: Catalog and skill frontmatter
         run: python scripts/validate-skills.py
+
+      - name: Orca contract format and skill references
+        run: node scripts/orca-contract-check.mjs --format
+
+      - name: Orca contract fixtures
+        run: node --test scripts/orca-contract-check.test.mjs
 
       - name: Verify pinned Toss Harness resources
         run: python skills/ps-toss/scripts/verify.py

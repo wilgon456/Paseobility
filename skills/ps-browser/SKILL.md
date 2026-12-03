@@ -1,22 +1,33 @@
 ---
 name: ps-browser
 description: >-
-  Use Ego Lite by default for websites, with one reusable TaskSpace and
-  task tab, then verify completion cleanup; it reads the installed ego-browser
-  guide for Ego runtime details, so that skill is not a separate task. Use for
-  web navigation, reading, clicking, forms, screenshots and browser debugging.
-  Chrome requires an explicit user choice; missing Ego or CLI errors never
-  select Chrome automatically. Also supports requested isolated backends.
+  Navigate, fill forms, capture screenshots and debug websites with Ego Lite,
+  following ego-browser for one reusable TaskSpace and verified cleanup.
+  In Orca, use orca-cli's embedded browser for local dev pages and in-app
+  previews, Ego Lite for external sites, logins, consoles and long automation.
+  Chrome and other alternatives require explicit selection.
 ---
 
-# Paseo Browser
+# Paseobility Browser
 
 Preserve the user's browser, login session and pre-existing tabs. Select the
-backend once per task and keep it across rounds and recoverable failures:
+backend once per task and keep it across rounds and recoverable failures.
+
+## Runtime
+
+If the user names Paseo or this is a Paseo session, follow the Paseo path.
+Otherwise, in an Orca session with the CLI available and a reachable runtime
+reported by `orca status`, follow the Orca path. Otherwise proceed without
+harness features.
 
 - When the user names a browser, honor that choice. For Ego Lite, follow the
   Ego workflow below; for personal Chrome, use the existing-window lifecycle.
-- For ordinary web work without an explicit browser, use **Ego Lite**. An
+- In Orca, use the embedded browser through `orca-cli` to inspect local dev
+  pages or show a page in Orca. Use Ego Lite for external sites, logins,
+  consoles and long automation unless the user requests the embedded browser.
+  This skill selects Ego Lite for those tasks under `orca-cli`'s browser
+  precedence rule. Follow the bundled skill for Orca tab ownership and cleanup.
+- For web work on the Ego path, use **Ego Lite**. An
   available Chrome tool, an open Chrome window, or a Chrome login is not a
   browser choice. Read the installed `ego-browser` skill. On macOS, check
   the execution boundary before invoking any Ego command, including `skill`:
@@ -84,8 +95,9 @@ Use snapshots for semantic pages, screenshots for visual surfaces, and batch
 known actions with an expected-state wait. An action receipt alone is not proof
 of application success; never replay uncertain submissions automatically.
 
-If a task crosses into a native app, keep the Ego space ID and Page label, then
-follow `ps-cua`'s Ego companion workflow for the exact native PID/window.
+If a task crosses into a native app, keep the Ego space ID and Page label.
+Use `ps-cua`'s runtime guidance to select the native controller, then follow
+its Ego companion workflow for the handoff to the exact native PID/window.
 Return to the same Ego Page with a fresh observation. Ego CSS coordinates and
 Cua window coordinates/tokens are not interchangeable. Do not use Cua to bypass
 Ego's user-control or permission stops, or attach a second browser controller.
@@ -118,7 +130,7 @@ corresponding reference and name the backend:
 
 - [CloakBrowser](references/cloakbrowser.md): isolated Playwright API and agent
   profiles. Its `launch()` creates another browser, not a tab in personal Chrome.
-- [Paseo browser tools](references/paseo.md): Paseo workspace tabs, not personal
+- [Paseo-only browser tools](references/paseo.md): Paseo workspace tabs, not personal
   Chrome. A tool named “new tab” does not prove native window placement.
 - [Playwright CLI](references/playwright.md): separate, named CLI sessions.
 

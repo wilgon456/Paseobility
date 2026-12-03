@@ -1,11 +1,21 @@
 ---
 name: ps-multi
-description: Operate selected computers connected through Paseo, including remote status checks, agent inspection, shell commands, and coordinated software updates, across several hosts in parallel. Use when a request names multiple PCs, "all my computers", or a specific remote Paseo host.
+description: >-
+  Run parallel status checks, agent inspection, shell commands and coordinated
+  updates on selected Paseo hosts or all registered PCs. In Orca, use native
+  hosts and environments.
 ---
 
 # Paseo Multi
 
 Use the existing Paseo connection to operate the computers the user selected. A desktop client and its remote daemon are different machines; local MCP tools usually address only the current daemon.
+
+## In Orca
+
+Follow the Paseo path here when the user names Paseo or this is a Paseo session.
+In an Orca session with a reachable runtime reported by `orca status`, use
+Orca hosts and environments through `orca-cli`. An Orca backend for this skill
+is planned for a later release.
 
 ## Select the target
 

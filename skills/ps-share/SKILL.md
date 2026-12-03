@@ -1,16 +1,28 @@
 ---
 name: ps-share
 description: >-
-  Share Paseo files (up to 50 MiB each) through a private Git repository and
-  return preview/download links, onboarding the account's private paseo_share
-  repository on first use. Use to share a file or result, or to find, list,
-  preview or fetch shared files across Paseo computers or on mobile. Triggers
-  include "share this file", "show the file from my other computer", "latest
-  shared artifact", "공유해줘", "올려줘", "다른 컴퓨터 파일", and "공유한 파일
-  가져와".
+  Share, preview or fetch cross-device files (up to 50 MiB each) through a
+  private paseo_share Git repository. Use for binaries and cross-computer
+  downloads. Share view-only reports through the user's Orca account on request.
+  Triggers include "share this file", "show the file from my other computer",
+  "latest shared artifact", "공유해줘", "올려줘", "다른 컴퓨터 파일", and
+  "공유한 파일 가져와".
 ---
 
-# Paseo Share
+# Paseobility Share
+
+## Runtime
+
+If the user names Paseo or this is a Paseo session, follow the Paseo path.
+Otherwise, in an Orca session with the CLI available and a reachable runtime
+reported by `orca status`, follow the Orca path. Otherwise proceed without
+harness features.
+
+When the user asks to share a view-only HTML or Markdown report through Orca,
+use `orca artifacts share` to create a link through their Orca account. The
+user chooses the audience in Orca. Use the private Git workflow below for
+binaries, large files within its limit, and files the user wants to fetch on
+another computer. In Paseo and standalone sessions, use the same Git workflow.
 
 A dedicated private Git repository is the user's file inbox across computers
 and phone. The bundled Node.js CLI does all Git work with plain
@@ -111,7 +123,7 @@ to retry, which would create a second ID.
 
 ## Safety
 
-- Publish only to the configured private repository, never to a public
-  location. If the user wants a public link, say this skill does not do that.
+- In the Git workflow, publish only to the configured private repository.
+  That workflow returns links for collaborators with repository access.
 - Never print repository credentials or secret file contents.
 - Grant write access only to the same user or fully trusted collaborators.

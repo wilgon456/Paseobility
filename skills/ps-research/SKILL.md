@@ -1,19 +1,30 @@
 ---
 name: ps-research
 description: >-
-  Answer a question that needs evidence: how part of a codebase works, why it
-  was built that way, what a tool, API or Paseo version actually does, or
-  whether two things are compatible. Reads primary sources first and leaves one
-  cited Markdown answer. Triggers include "research", "investigate", "how does X
-  work", "why is X like this", "compare A and B", "조사해줘", "알아봐줘". Not for a
-  project overview or Paseo product help.
+  Investigate code behavior, design history, tool or API behavior and
+  compatibility through primary sources. Write one cited Markdown answer.
+  Triggers include "research", "investigate", "how does X work", "why is X
+  like this", "compare A and B", "조사해줘", "알아봐줘". Use ps-project for
+  project overviews and paseo-help for Paseo product help.
 ---
 
-# Paseo Research
+# Paseobility Research
 
 Answer with evidence a reader can check later, not with what seems likely. A
 repository overview belongs to `ps-project`; Paseo product questions to
 `paseo-help`; a change to make belongs to the task itself.
+
+## Runtime
+
+If the user names Paseo or this is a Paseo session, follow the Paseo path.
+Otherwise, in an Orca session with the CLI available and a reachable runtime
+reported by `orca status`, follow the Orca path. Otherwise proceed without
+harness features.
+
+For Orca product and behavior questions, read the version-matched guide using
+`orca skills get <skill>` and the command schema from
+`orca agent-context --json` alongside Orca's official documentation.
+For Paseo product questions, use `paseo-help`.
 
 ## 1. Pin the question
 
@@ -85,7 +96,8 @@ another computer or a phone. Reply with the short answer and the file path.
 
 Most questions need one agent. When the sources are large and independent
 (several repositories or versions), one helper may read part of them; a larger
-fan-out belongs to `ps-orchestration` when the user asks for it.
+fan-out uses `orchestration` in Orca or `ps-orchestration` in Paseo when the
+user asks for it.
 
 The method adapts ideas from mattpocock/skills `research` and pstack `how`/`why`
-(both MIT), rewritten for Paseo.
+(both MIT), adapted for Paseobility.

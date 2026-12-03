@@ -1,16 +1,21 @@
 ---
 name: ps-agent-cleanup
 description: >-
-  Safely inspect and archive explicitly selected or clearly disposable Paseo
-  agents and test workspaces. Use when the user asks to preview cleanup
-  candidates, reduce agent-list clutter, or archive explicit test, validation,
-  fixture, or temporary sessions. Ordinary idle agents are resumable and are
-  never auto-archived based on status alone. Bare invocation is dry-run; active
-  agents and unapproved workspaces remain protected, and delete, stop, kill,
-  restart, history, timeline, and resume are never used for cleanup.
+  Preview cleanup or archive explicitly selected or clearly disposable Paseo
+  agents and test workspaces. Bare invocation is dry-run; ordinary idle
+  agents are resumable and active agents and unapproved workspaces stay
+  protected. In Orca, use native workspace cleanup.
 ---
 
 # Paseo Agent Cleanup
+
+## In Orca
+
+Follow the Paseo path below when the user names Paseo or this is a Paseo
+session. In an Orca session with a reachable runtime reported by `orca status`,
+use `orca workspace cleanup preview` and, after approval,
+`orca workspace cleanup run`. Use `orchestration` for finished workers.
+An Orca backend for this skill is planned for a later release.
 
 Archive agents the user selected or that are clearly disposable. Agent archive
 is a soft delete: the record stays in Paseo (`paseo agent ls -a`). Run the

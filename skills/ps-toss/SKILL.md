@@ -3,7 +3,7 @@ name: ps-toss
 description: Build Apps in Toss mini-apps using Toss's Apps-in-Toss Harness workflows, from planning and scaffolding to browser debugging, phone testing and pre-launch review. Use for 앱인토스 or 토스 미니앱 development and /ps-toss requests.
 ---
 
-# Paseo Toss
+# Paseobility Toss
 
 Use the official Toss Harness through one Paseo-compatible skill. Read only the
 workflow needed for the user's current task. This bundle contains the official

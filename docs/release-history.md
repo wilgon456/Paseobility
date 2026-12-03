@@ -1,5 +1,17 @@
 # Release history
 
+## 2026-12-03 · Orca-aware skills and Paseo compatibility (v3.1.0)
+
+- Orca sessions use the bundled browser, native GUI and worker skills where
+  they fit. Ego Lite remains the default for external browser workflows.
+- Project setup checks Orca recipes first, research reads version-matched Orca
+  guides and schemas, and the catalog identifies overlapping skills.
+- View-only report links can be shared through the user's Orca account on
+  request. The private Git workflow retains the existing paths for cross-device
+  downloads.
+- The Orca contract checker verifies the direct command and bundled skill
+  references. The Paseo plugin compatibility range stays the same.
+
 ## 2026-12-03 · Protect Orca from multi-host cleanup (v3.0.2)
 
 `ps-multi` excludes the Orca app, its terminal host and their descendants from

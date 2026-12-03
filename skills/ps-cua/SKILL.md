@@ -1,19 +1,31 @@
 ---
 name: ps-cua
 description: >-
-  Drive native desktop GUI applications with the installed trycua Cua Driver
-  (`cua-driver` CLI or MCP): launch apps, read windows, click, type, use menus,
-  move/resize windows, and verify results. Use when the user asks to operate,
-  automate, or inspect a native app, or when a task can only be done through a
-  desktop app's GUI. Do not use for ordinary web page tasks (use ps-browser)
-  or when a CLI, API, or file edit gets the same result.
+  Operate or inspect native desktop GUIs with trycua Cua Driver when a CLI,
+  API or file edit cannot do the job. In Orca, prefer orca-computer-use unless
+  the user selects Cua or Orca lacks the needed capability. Use ps-browser
+  for ordinary web pages.
 ---
 
-# Paseo Cua Driver
+# Paseobility Cua Driver
 
 trycua Cua Driver controls native app windows on macOS, Windows, and Linux.
 Web pages belong to `ps-browser`. If a CLI, API, AppleScript/`osascript`, or
 file edit reaches the same outcome more reliably, use that and say so.
+
+## Runtime
+
+If the user names Paseo or this is a Paseo session, follow the Paseo path.
+Otherwise, in an Orca session with the CLI available and a reachable runtime
+reported by `orca status`, follow the Orca path. Otherwise proceed without
+harness features.
+
+In Orca, follow `orca-computer-use` for native GUI work. Use Cua if the user
+explicitly selects it or if the capabilities check in that skill
+(`orca computer capabilities`) shows the needed surface is unsupported.
+Check the current platform before choosing a controller and use one controller
+per window throughout the task. In Paseo and standalone sessions, use the Cua
+workflow below.
 
 ## Ego Lite companion mode
 

@@ -1,13 +1,24 @@
 ---
 name: ps-god
 description: >-
-  Use only when the user explicitly invokes /ps-god or requests Paseo God
-  mode (갓모드). Carry a bounded task through acceptance criteria, selective
+  Use only for an explicit /ps-god or Paseobility or Paseo God mode (갓모드)
+  request. Carry a bounded task through acceptance criteria, selective
   debugging/review/spike guidance, evidence-based verification and a resumable
   run record. Ordinary coding, planning and session resumption do not trigger it.
 ---
 
-# Paseo God
+# Paseobility God
+
+## Runtime
+
+If the user names Paseo or this is a Paseo session, follow the Paseo path.
+Otherwise, in an Orca session with the CLI available and a reachable runtime
+reported by `orca status`, follow the Orca path. Otherwise proceed without
+harness features.
+
+For durable-run independent review, use a separate read-only worker through
+Orca's `orchestration` skill in Orca, or the existing Paseo agent path in
+Paseo. Standalone runs keep the local run record and checks.
 
 ## Start or resume one run
 
@@ -171,9 +182,9 @@ skip it; ordinary requests never start it. It costs a full extra agent run,
 which is why it is limited to explicit durable runs.
 
 After your own verification passes and before reporting completion, obtain one
-independent review through a separate Paseo agent on a different provider and
-model family. Follow [independent review](references/independent-review.md) for
-profile selection, the read-only brief and handling findings. Reproduce each
+independent review from a separate agent with a different provider and model
+family. Follow [independent review](references/independent-review.md) for
+reviewer selection, the read-only brief and handling findings. Reproduce each
 finding before changing code, fix confirmed defects and re-run verification.
 Use at most two review rounds with the same reviewer; report remaining findings
 as open instead of looping. Record the reviewer identity, findings, confirmed

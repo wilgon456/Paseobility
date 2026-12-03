@@ -4,11 +4,11 @@
 
 # Paseobility
 
-Fifteen reusable skills for projects, browsers, artifacts and computers connected through Paseo.
+Fifteen reusable skills for projects, browsers, artifacts and connected computers in Orca and Paseo.
 
 **English** · [한국어](README.ko.md)
 
-![project: skill pack](https://img.shields.io/badge/project-skill%20pack-a78bfa?style=flat-square) ![stack: Paseo](https://img.shields.io/badge/stack-Paseo-a78bfa?style=flat-square) [![License](https://img.shields.io/badge/license-MIT-a78bfa?style=flat-square)](LICENSE)
+![project: skill pack](https://img.shields.io/badge/project-skill%20pack-a78bfa?style=flat-square) ![runtimes: Orca and Paseo](https://img.shields.io/badge/runtimes-Orca%20and%20Paseo-a78bfa?style=flat-square) [![License](https://img.shields.io/badge/license-MIT-a78bfa?style=flat-square)](LICENSE)
 
 [Install](#install) · [Skills](#included-skills) · [Verification](#verification-status)
 
@@ -22,7 +22,7 @@ The resident Paseo bot and its console are maintained as a separate project. Pas
 
 ## At a glance
 
-**Current package: v3.0.2.** Existing skills are now named `ps-<name>` instead of `paseo-<name>`, with `ps` added as the catalog and explicit `ps-plan`/`ps-write` harnesses; [release history](docs/release-history.md) explains how to move an existing installation. The plugin supports Paseo 0.12.x–0.15.x, 0.17.3 and explicitly checked prereleases; the [plugin manifest](plugin/paseo-plugin.json) declares the current range and the [compatibility policy](config/paseo-compatibility.json) lists verified versions. [Release monitoring](docs/paseo-release-automation.md) checks new versions before proposing a range update. The [0.15.2 check](docs/compatibility-0.15.2.md) records the reproduction, compiler/SDK matrix, live RPC and adapter results, and remaining UI limits. `/ps-multi` was exercised with Paseo 0.11.2 on the listed Mac/Windows combinations. The existing package compatibility baseline is 0.10.2; this is not a claim that all fifteen skills were verified on 0.11.2. The 0.12.0 report is a static source/CLI check. The 0.13.0 report adds live runs of the plugin install and the cleanup/multi adapters against throwaway 0.12.0 and 0.13.0 daemons, not a package-wide runtime certification. [Multi validation](docs/paseo-multi-validation.md) · [Package baseline](docs/compatibility-0.10.2.md) · [0.12.0 static check](docs/compatibility-0.12.0.md) · [0.13.0 check](docs/compatibility-0.13.0.md).
+**Current package: v3.1.0.** Existing skills are now named `ps-<name>` instead of `paseo-<name>`, with `ps` added as the catalog and explicit `ps-plan`/`ps-write` harnesses; [release history](docs/release-history.md) explains how to move an existing installation. The plugin supports Paseo 0.12.x–0.15.x, 0.17.3 and explicitly checked prereleases; the [plugin manifest](plugin/paseo-plugin.json) declares the current range and the [compatibility policy](config/paseo-compatibility.json) lists verified versions. [Release monitoring](docs/paseo-release-automation.md) checks new versions before proposing a range update. The [0.15.2 check](docs/compatibility-0.15.2.md) records the reproduction, compiler/SDK matrix, live RPC and adapter results, and remaining UI limits. `/ps-multi` was exercised with Paseo 0.11.2 on the listed Mac/Windows combinations. The existing package compatibility baseline is 0.10.2; this is not a claim that all fifteen skills were verified on 0.11.2. The 0.12.0 report is a static source/CLI check. The 0.13.0 report adds live runs of the plugin install and the cleanup/multi adapters against throwaway 0.12.0 and 0.13.0 daemons, not a package-wide runtime certification. [Multi validation](docs/paseo-multi-validation.md) · [Package baseline](docs/compatibility-0.10.2.md) · [0.12.0 static check](docs/compatibility-0.12.0.md) · [0.13.0 check](docs/compatibility-0.13.0.md).
 
 > **Upgrading from v2.x — every installation needs this once.** The update
 > button in a v2 plugin cannot install v3: it stops with "Invalid skill
@@ -44,17 +44,36 @@ The resident Paseo bot and its console are maintained as a separate project. Pas
 
 ## One-line summary
 
-Paseobility is an **agent-installable Paseo slash-skill pack**: you hand this GitHub repo URL to Codex, Claude, or a Paseo agent and have it install.
+Paseobility is an **agent-installable slash-skill pack for Orca and Paseo**. Give this repository URL to Codex, Claude, or an agent in either runtime to install it.
 
-Once installed, you can pull frequently used Paseo patterns out like slash commands: browser use (web browser manipulation), multi-agent orchestration, agent tournaments, session briefs, project bootstrap, pre-install repo security checks, archiving inactive subagents, and cross-device artifact sharing.
-
-With base Paseo alone you can combine built-in tools to do similar work. But letting the agent re-decide that combination every time is slow and produces inconsistent results, so the pack bundles frequently used patterns for immediate reuse.
-
-This repo is a **skill package for reproducibly composing Paseo's built-in tools**. It ships a macOS/Linux bootstrap helper and a Windows PowerShell install helper.
+Use the skills for browser work, agent coordination and comparisons, project setup and briefs, pre-install security reviews, agent cleanup, and cross-device sharing. The package ships installers for macOS, Linux, and Windows.
 
 ---
 
 `/ps <task>` reads the local skill catalog across agent homes, chooses a fitting specialist and reads its original `SKILL.md`. `/ps list` only shows the list. Requires Node 20+; it creates no cache or usage log and copies no skills.
+
+## Use with Orca
+
+Run the same [installer](#install) in an Orca workspace. Orca and Paseo read
+the shared `~/.agents/skills` directory (on Windows, `%USERPROFILE%\.agents\skills`).
+Start a new agent session to load the skills.
+
+| Skill | Orca route |
+| --- | --- |
+| `ps-browser` | `orca-cli` for local dev pages and previews inside Orca. Ego Lite for external sites, logins, consoles, and long automation. An explicit browser choice takes precedence. |
+| `ps-cua` | `orca-computer-use` for native windows. Use Cua by request or when Orca's capabilities check shows the required surface is unsupported. |
+| `ps-god`, `ps-orchestration` | Orca's `orchestration` for independent review workers and general delegation. `ps-orchestration` supplies the comparison method for requested tournaments and debates. |
+| `ps-design` | The Orca coordinator runs rendering checks when workers are restricted. Use `orca-cli` to show a page in Orca. |
+| `ps-project`, `ps-research`, `ps` | Check Orca project setup and recipes first, use the bundled guides and CLI schema for Orca research, and show overlapping catalog skills with their scope. |
+| `ps-share` | Share a view-only HTML or Markdown report through the user's Orca account on request. The private Git workflow supports binaries, large files, and cross-device downloads. |
+| `ps-multi`, `ps-agent-cleanup` | Use Orca hosts and environments through `orca-cli` and native workspace cleanup. The skills' own transport and archival adapters are Paseo-only. |
+
+In a Paseo session or when Paseo is named, use the existing Paseo paths,
+including the optional `browser_*` backend for Paseo workspace tabs.
+
+Run `node scripts/orca-contract-check.mjs` from the checkout to check the
+referenced commands, flags, and bundled skill names against the installed CLI.
+Use `--format` for the offline contract and skill-reference check.
 
 ## Quick start
 

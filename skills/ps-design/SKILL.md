@@ -20,6 +20,17 @@ expression matters when the brief calls for it; quiet, familiar precision can
 be the right result for a working tool. A list of avoided styles or a clean
 checker report is not evidence of good design.
 
+## Runtime
+
+If the user names Paseo or this is a Paseo session, follow the Paseo path.
+Otherwise, in an Orca session with the CLI available and a reachable runtime
+reported by `orca status`, follow the Orca path. Otherwise proceed without
+harness features.
+
+In Orca, the authorized `orchestration` coordinator owns rendering and
+passes file workers the no-browser constraint below. Show pages or local
+reports in Orca's embedded browser via `orca-cli`.
+
 Paths are relative to this skill's directory. When your working directory is the project, prefix them with the skill's absolute location (Claude Code: `~/.claude/skills/ps-design/`; Codex and OpenCode: `~/.agents/skills/ps-design/`). Windows PowerShell passes `~` to `node` literally, so there write `$HOME\.claude\skills\ps-design\` or `$HOME\.agents\skills\ps-design\` instead. Scripts need Node 20+ and, for step 4, an installed Chromium-family browser. `design-check` prefers Ego Lite on macOS, then Chrome, then other supported Chromium builds or an existing Playwright download; Microsoft Edge is never auto-selected. On Windows Ego Lite is never auto-selected, because every separate Ego launch, even headless, opens the system Default apps settings window and an agent repeating the check would raise one window per run; there, run `npx playwright install chromium` once when Chrome is absent. Ego Lite's standard paths are `/Applications/ego lite.app` on macOS and `C:\Program Files\Citro Labs\ego lite\Application\ego.exe` on Windows. `DESIGN_CHECK_BROWSER` (or `CHROME_PATH`) selects an explicit executable. Nothing is installed by this skill.
 
 Before rendering on macOS, check the current worker's execution boundary.

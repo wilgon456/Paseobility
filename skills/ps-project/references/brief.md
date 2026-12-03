@@ -22,6 +22,7 @@
    secrets. A handoff saved as a file goes to the system temporary folder
    (`$TMPDIR` or `/tmp`; `$env:TEMP` on Windows), not into the repository.
 
-When `.paseobility/` context is missing or stale, refresh it from what you just
-read (context helper with `--force`, or edit the files directly). Skip
-dependency installs and long-running servers; those belong to setup mode.
+Follow [Runtime](../SKILL.md#runtime) when deciding whether to refresh missing
+or stale `.paseobility/` context. Use the context helper with `--force` or
+edit the files directly. Leave dependency installs and long-running servers
+to setup mode.
