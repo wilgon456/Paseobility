@@ -1,5 +1,20 @@
 # Release history
 
+## 2026-12-03 · Protect Orca from multi-host cleanup (v3.0.2)
+
+`ps-multi` excludes the Orca app, its terminal host and their descendants from
+cleanup candidates on POSIX and Windows. On Windows, selecting `Orca.exe`
+could terminate the entire Orca process tree through `taskkill /T`.
+
+Node CLI entry points now run when invoked through symlinks (#71).
+`design-check` warns when text touches panel edges and when a panel contains
+large blank areas (#72). It stops before launching a headless browser under
+Codex Seatbelt on macOS and explains why rendering is unavailable (#74).
+
+The plugin allows the verified Paseo 0.17.3 release (#68). Live compatibility
+probes resolve Paseo through its package exports (#70), and dispatched full CI
+reports its result on the automation PR commit it tested (#73).
+
 ## 2026-11-14 · Public v3.0.1 release
 
 The resident bot, Discord gateway, optional console and their tests/docs are
