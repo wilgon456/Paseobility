@@ -20,6 +20,12 @@ on:
 permissions:
   contents: read
 
+env:
+  NPM_CONFIG_FETCH_RETRIES: '3'
+  NPM_CONFIG_FETCH_RETRY_MINTIMEOUT: '2000'
+  NPM_CONFIG_FETCH_RETRY_MAXTIMEOUT: '10000'
+  NPM_CONFIG_FETCH_TIMEOUT: '45000'
+
 concurrency:
   group: paseo-release-compatibility
   cancel-in-progress: false
@@ -38,14 +44,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci --prefix plugin --ignore-scripts
+          cache: npm
+          cache-dependency-path: plugin/package-lock.json
+      - run: node scripts/ci-retry.mjs npm ci --prefix plugin --ignore-scripts
       - id: detect
         env:
           FORCE: ${{ inputs.force || github.event_name == 'pull_request' }}
         run: |
           args=()
           if [ "$FORCE" = true ]; then args+=(--force); fi
-          node scripts/paseo-compatibility.mjs detect "${args[@]}"
+          node scripts/ci-retry.mjs node scripts/paseo-compatibility.mjs detect "${args[@]}"
 
   verify:
     needs: detect
@@ -64,7 +72,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci --prefix plugin --ignore-scripts
+          cache: npm
+          cache-dependency-path: plugin/package-lock.json
+      - run: node scripts/ci-retry.mjs npm ci --prefix plugin --ignore-scripts
       - name: Prepare an uncommitted candidate requirement
         env:
           VERSION: ${{ matrix.version }}
@@ -74,8 +84,8 @@ jobs:
           VERSION: ${{ matrix.version }}
           BASELINE: ${{ needs.detect.outputs.baseline }}
         run: |
-          npm install --prefix "$RUNNER_TEMP/candidate" --no-audit --no-fund --ignore-scripts "@getpaseo/cli@$VERSION" "@getpaseo/plugin@$VERSION"
-          npm install --prefix "$RUNNER_TEMP/baseline" --no-audit --no-fund --ignore-scripts "@getpaseo/cli@$BASELINE" "@getpaseo/plugin@$BASELINE"
+          node scripts/ci-retry.mjs npm install --prefix "$RUNNER_TEMP/candidate" --no-audit --no-fund --ignore-scripts "@getpaseo/cli@$VERSION" "@getpaseo/plugin@$VERSION"
+          node scripts/ci-retry.mjs npm install --prefix "$RUNNER_TEMP/baseline" --no-audit --no-fund --ignore-scripts "@getpaseo/cli@$BASELINE" "@getpaseo/plugin@$BASELINE"
       - name: Verify types, regression, both runtime pairings and isolated live RPCs
         env:
           VERSION: ${{ matrix.version }}
@@ -106,7 +116,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci --prefix plugin --ignore-scripts
+          cache: npm
+          cache-dependency-path: plugin/package-lock.json
+      - run: node scripts/ci-retry.mjs npm ci --prefix plugin --ignore-scripts
       - uses: actions/download-artifact@v4
         with:
           pattern: paseo-proof-*
