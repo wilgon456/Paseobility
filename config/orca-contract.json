@@ -17,6 +17,8 @@
   "skills": [
     "orca-cli",
     "orca-computer-use",
+    "orca-emulator",
+    "orca-emulator-android",
     "orca-per-workspace-env",
     "orchestration"
   ]

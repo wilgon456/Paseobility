@@ -64,7 +64,9 @@ Paseo는 공용 폴더 `~/.agents/skills`(Windows는 `%USERPROFILE%\.agents\skil
 | --- | --- |
 | `ps-browser` | 로컬 개발 페이지와 Orca 미리보기는 `orca-cli` 내장 브라우저를 씁니다. 외부 사이트, 로그인, 콘솔, 장시간 자동화는 Ego Lite가 기본입니다. 사용자가 지정한 브라우저가 우선입니다. |
 | `ps-cua` | 네이티브 창은 `orca-computer-use`로 조작합니다. 사용자가 Cua를 지정했거나 Orca의 기능 확인에서 해당 조작을 지원하지 않을 때 Cua를 씁니다. |
-| `ps-god`, `ps-orchestration` | 독립 검토 워커와 일반 위임은 Orca의 `orchestration`으로 실행합니다. 요청받은 토너먼트나 토론에는 `ps-orchestration`의 비교 절차를 씁니다. |
+| `ps-god` | Orca의 `orchestration`으로 독립 검토 워커를 실행합니다. |
+| `ps-orchestration` | 요청받은 토너먼트, 토론, 모델 제공사 간 비교에 공통 평가 기준과 익명 심사를 적용합니다. 워커 실행과 일반 위임은 Orca의 `orchestration`에서 처리합니다. |
+| `ps-toss` | SDK 2.x 샌드박스는 Orca의 Android 에뮬레이터와 iOS 시뮬레이터 스킬로 조작할 수 있습니다. SDK 3.x WebView는 브라우저 DevTools로 미리 보고, 최종 테스트는 실기기의 토스 앱에서 진행합니다. |
 | `ps-design` | 워커에 브라우저 실행 제한이 있으면 Orca 조정자가 렌더링을 검사합니다. 화면은 `orca-cli`로 Orca 안에서 보여줄 수 있습니다. |
 | `ps-project`, `ps-research`, `ps` | Orca 프로젝트 설정과 환경 레시피를 먼저 확인합니다. Orca 제품 조사에는 내장 가이드와 CLI 스키마를 쓰고, 역할이 겹치는 카탈로그 항목은 사용 범위와 함께 표시합니다. |
 | `ps-share` | 요청하면 사용자의 Orca 계정으로 열람용 HTML·Markdown 보고서 링크를 공유합니다. 바이너리, 대용량 파일, 다른 기기에서 내려받을 파일은 비공개 Git 저장소로 공유합니다. |
@@ -520,6 +522,8 @@ https://example.com 로그인 페이지 열고, 폼 구조 확인한 다음,
 
 ### 여러 에이전트를 지휘하기
 
+아래 예시는 Paseo용입니다. Orca의 일반 위임은 내장 `orchestration` 스킬을 사용합니다.
+
 ```text
 /ps-orchestration
 이 기능을 구현, 테스트, 리뷰로 나눠서 병렬로 진행하고
@@ -655,7 +659,9 @@ Artifact는 `artifacts/<machine>/<year>/<month>/<artifact-id>/` 아래 저장됩
 | Competing Plans | 여러 설계/수정 계획을 비교 |
 | Competing Implementations | 격리 workspace에서 구현 후보를 비교 |
 
-핵심 규칙:
+Orca에서는 내장 `orchestration` 스킬과 함께 [Orca 비교 절차](skills/ps-orchestration/references/orca-comparison.md)를 따릅니다.
+
+Paseo에서는 아래 규칙을 따릅니다.
 
 - 먼저 `list_profiles`의 notes를 읽고 profile을 `create_agent` 인자로
   materialize합니다. 맞는 profile이 없으면 `list_providers`,
@@ -820,7 +826,7 @@ trycua Cua Driver(`cua-driver` CLI 또는 MCP)로 네이티브 데스크톱 GUI�
 
 ## `/ps-orchestration`
 
-한 에이전트가 여러 에이전트를 만들고, 역할을 나누고, 결과를 합성하는 패턴 모음입니다.
+Paseo에서는 한 에이전트가 여러 에이전트를 만들고, 역할을 나누고, 결과를 합성합니다.
 
 | 패턴 | 용도 |
 | --- | --- |
