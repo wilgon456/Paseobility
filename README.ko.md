@@ -264,7 +264,9 @@ macOS·Linux에서 `--with-claude`로 설치하면 Claude 경로가 공용 스�
 `-Json -FileDetails`)를 사용하세요. 설치기는 교체 전 영수증과 달라진 파일을 출력하며,
 파일 해시가 없는 이전 설치는 새 설치 원본과 비교합니다. 변경된 사본은 `--no-backup`이나
 `-NoBackup`을 사용해도 백업합니다. Unix 설치기는 영수증 작성에 Perl과 기본 모듈
-JSON::PP, Digest::SHA를 사용합니다.
+JSON::PP, Digest::SHA, Encode를 사용합니다. Perl이나 모듈이 없으면 영수증 작성과
+변경 검사를 건너뛰고 기존 영수증을 유지합니다. 이때는 `--no-backup`을 지정해도
+교체하는 스킬을 모두 백업합니다.
 
 ### Cua Driver 런타임
 

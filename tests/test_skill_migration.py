@@ -81,12 +81,12 @@ class SkillMigrationTests(unittest.TestCase):
             (dest / "SKILL.md").write_text(f"---\nname: {name}\n---\n")
             (dest / "local-note.txt").write_text(f"preserve {name}")
 
-    def install(self, *args):
+    def install(self, *args, env=None):
         return subprocess.run(
             ["bash", str(ROOT / "scripts/paseobility-init.sh"),
              "--target-home", str(self.home), "--root", str(ROOT),
              "--no-context", "--no-paseo-check", *args],
-            capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=30)
+            capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=30, env=env)
 
     def assert_success(self, result):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -140,6 +140,33 @@ class SkillMigrationTests(unittest.TestCase):
         self.assertEqual(info["status"], "ok")
         self.assertEqual(info["skills"]["ps-project"]["claude_layout"], "correct_link")
         self.assertEqual(info["skills"]["ps"]["claude_layout"], "missing")
+
+    def test_missing_perl_modules_force_backups_and_preserve_receipt(self):
+        self.assert_success(self.install("--skill", "ps-project", "--claude-copy"))
+        receipt = self.home / ".paseobility/updates/installed.json"
+        previous = receipt.read_bytes()
+        canonical = self.home / ".agents/skills/ps-project/SKILL.md"
+        original = canonical.read_bytes()
+        canonical.write_bytes(b"local patch")
+        shim_dir = self.home / "bin"
+        shim_dir.mkdir()
+        shim = shim_dir / "perl"
+        shim.write_text("#!/bin/sh\nexit 1\n")
+        shim.chmod(0o755)
+        env = dict(os.environ, PATH=str(shim_dir) + os.pathsep + os.environ["PATH"])
+
+        result = self.install("--skill", "ps-project", "--skill", "ps",
+                              "--with-claude", "--no-backup", env=env)
+        self.assert_success(result)
+        self.assertIn("Skipping the receipt and drift check", result.stderr)
+        self.assertIn("backed up even with --no-backup", result.stderr)
+        self.assertIn("doctor requires Python 3", result.stderr)
+        self.assertEqual(receipt.read_bytes(), previous)
+        self.assertEqual(canonical.read_bytes(), original)
+        self.assertTrue((self.home / ".claude/skills/ps").is_symlink())
+        for owner, contents in ((".agents", b"local patch"), (".claude", original)):
+            backups = (self.home / owner / "skills-backups").glob("*/ps-project/SKILL.md")
+            self.assertEqual([p.read_bytes() for p in backups], [contents])
 
     def test_stale_copy_and_file_drift_are_reported_and_backed_up(self):
         args = ("--skill", "ps-project")

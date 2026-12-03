@@ -267,8 +267,15 @@ if [ "$MIGRATE_SKILLS" -eq 1 ]; then
     printf '%s\n' "$old" >> "$stage/retired"
   done < <(retired_entries)
 fi
-perl "$SCRIPT_DIR/install-receipt.pl" "$REPO_ROOT" "$TARGET_HOME" "$stage" \
-  "$VERSION" "$commit" "$CLAUDE_MODE" "${install_names[@]}"
+if perl -MJSON::PP -MDigest::SHA -MEncode -e 1 >/dev/null 2>&1; then
+  perl "$SCRIPT_DIR/install-receipt.pl" "$REPO_ROOT" "$TARGET_HOME" "$stage" \
+    "$VERSION" "$commit" "$CLAUDE_MODE" "${install_names[@]}"
+else
+  BACKUP_EXISTING=1
+  printf '%s\n' \
+    '[warn] Perl with JSON::PP, Digest::SHA and Encode is unavailable. Skipping the receipt and drift check.' \
+    '[warn] All replaced skills will be backed up even with --no-backup. Running doctor requires Python 3.' >&2
+fi
 
 copy_skills() {
   local target="$1" backup_parent="$2" owner="$3"
@@ -395,8 +402,10 @@ EOF
   exit 1
 fi
 
-mv "$stage/installed.json" "$state_dir/installed.json"
-printf '[receipt] %s\n' "$state_dir/installed.json"
+if [ -f "$stage/installed.json" ]; then
+  mv "$stage/installed.json" "$state_dir/installed.json"
+  printf '[receipt] %s\n' "$state_dir/installed.json"
+fi
 
 printf '\n'
 if [ "$CHECK_PASEO" -eq 1 ]; then

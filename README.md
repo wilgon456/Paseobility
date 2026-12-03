@@ -264,7 +264,9 @@ modified, missing and extra files per skill and the Claude layout. Default
 installer prints differences from the receipt, or from the incoming skill
 when upgrading an older install without file hashes. Changed copies retain a
 backup even with `--no-backup` or `-NoBackup`. Unix receipt generation uses
-Perl with its core JSON::PP and Digest::SHA modules.
+Perl with JSON::PP, Digest::SHA and Encode. If these are unavailable, the Unix
+installer skips receipt generation and drift checking, preserves any existing
+receipt, and backs up every replaced skill even with `--no-backup`.
 
 ### Cua Driver runtime
 
