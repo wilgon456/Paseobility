@@ -69,7 +69,7 @@ Start a new agent session to load the skills.
 | `ps-project`, `ps-research`, `ps` | Check Orca project setup and recipes first, use the bundled guides and CLI schema for Orca research, and show overlapping catalog skills with their scope. |
 | `ps-share` | Share a view-only HTML or Markdown report through the user's Orca account on request. The private Git workflow supports binaries, large files, and cross-device downloads. |
 | `ps-multi` | Check Orca computers in parallel, run shell commands with verified receipts and clean owned terminals or managed temp files. Select Paseo explicitly for its private registry. |
-| `ps-agent-cleanup` | Use native workspace cleanup. The archival adapter operates on Paseo agents. |
+| `ps-agent-cleanup` | Preview native workspace decisions and supervised workers together. Release explicitly approved, still-reclaimable worker terminals. Workspace apply stays in Orca because its sweep can delete chat history and cannot target an approved set. |
 
 In a Paseo session or when Paseo is named, use the existing Paseo paths,
 including the optional `browser_*` backend for Paseo workspace tabs.
@@ -755,7 +755,11 @@ skills/ps-spyware-check/scripts/install-scanners.sh --dry-run
 
 ## `/ps-agent-cleanup`
 
-Safely cleans up Paseo's inactive agents and test workspaces.
+In Orca, this skill previews native workspace cleanup rules and supervised
+worker terminals. It releases only explicitly approved worker terminals
+confirmed as still reclaimable. Workspace inspection is read-only.
+
+In Paseo, it cleans up inactive agents and test workspaces.
 
 What it checks:
 

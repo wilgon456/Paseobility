@@ -5,6 +5,7 @@
 const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
+const { cleanupOrca, printOrca, selectBackend } = require("./orca-cleanup.js");
 
 const ACTIVE_STATUS_PATTERN = /(^|[\s_-])(running|initializing|working|active|starting|queued|pending|busy|executing|in[\s_-]?progress)([\s_-]|$)/i;
 const INACTIVE_STATUSES = new Set(["idle", "error", "closed"]);
@@ -18,6 +19,8 @@ function usage() {
   agent-cleanup.js --agent <id> [--agent <id>] --archive
   agent-cleanup.js --pattern <regex> --archive
   agent-cleanup.js --workspace <id> [--workspace <id>] --archive --yes
+  agent-cleanup.js [--backend orca] [--json]
+  agent-cleanup.js [--backend orca] --preview-file <file> --release-worker <dispatch-id> --yes
 
 Options:
   --auto                 Archive inactive agents selected by an explicit ID,
@@ -29,6 +32,10 @@ Options:
   --agent <id>           Explicit agent ID to consider.
   --workspace <id>       Explicit workspace ID to consider.
   --include-workspaces   Preview marked or pattern-matched workspaces in dry-run mode.
+  --backend <orca|paseo> Override Orca session detection.
+  --preview-file <file>  Orca JSON preview already shown to the user.
+  --release-worker <id>  Orca dispatch explicitly approved for release (repeatable).
+  --apply-workspaces     Request Orca workspace apply (currently blocked).
   --json                 Output a machine-readable JSON summary.
 `);
 }
@@ -36,6 +43,7 @@ Options:
 function parseArgs(argv) {
   const opts = {
     dryRun: true,
+    explicitDryRun: false,
     archive: false,
     auto: false,
     yes: false,
@@ -45,12 +53,17 @@ function parseArgs(argv) {
     workspaceIds: [],
     includeWorkspaces: false,
     json: false,
+    backend: null,
+    previewFile: null,
+    workerIds: [],
+    applyWorkspaces: false,
   };
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--dry-run") {
       opts.dryRun = true;
+      opts.explicitDryRun = true;
       opts.archive = false;
       opts.auto = false;
     } else if (arg === "--auto") {
@@ -81,6 +94,24 @@ function parseArgs(argv) {
       opts.workspaceIds.push(argv[++i]);
     } else if (arg === "--include-workspaces") {
       opts.includeWorkspaces = true;
+    } else if (["--backend", "--preview-file", "--release-worker"].includes(arg)) {
+      if (i + 1 >= argv.length || !argv[i + 1] || argv[i + 1].startsWith("--")) {
+        throw new Error(`${arg} requires a value`);
+      }
+      const value = argv[++i];
+      if (arg === "--backend") {
+        if (opts.backend || !["orca", "paseo"].includes(value)) {
+          throw new Error("--backend accepts orca or paseo and can only be set once");
+        }
+        opts.backend = value;
+      } else if (arg === "--preview-file") {
+        if (opts.previewFile) throw new Error("--preview-file can only be set once");
+        opts.previewFile = value;
+      } else {
+        opts.workerIds.push(value);
+      }
+    } else if (arg === "--apply-workspaces") {
+      opts.applyWorkspaces = true;
     } else if (arg === "--json") {
       opts.json = true;
     } else if (arg === "-h" || arg === "--help") {
@@ -517,11 +548,20 @@ function printHuman(result) {
   console.log(`\nresult: ${summary.status}`);
 }
 
-function main(argv = process.argv.slice(2)) {
+function main(argv = process.argv.slice(2), runtime) {
   const opts = parseArgs(argv);
   if (opts.help) {
     usage();
     return 0;
+  }
+  if (selectBackend(opts.backend, runtime?.env) === "orca") {
+    const { summary, exitCode } = cleanupOrca(opts, runtime);
+    if (opts.json) console.log(JSON.stringify(summary, null, 2));
+    else printOrca(summary);
+    return exitCode;
+  }
+  if (opts.previewFile || opts.workerIds.length || opts.applyWorkspaces) {
+    throw new Error("Orca cleanup options require --backend orca or an Orca session");
   }
   const result = execute(opts);
   if (opts.json) {
@@ -554,6 +594,7 @@ module.exports = {
   archiveAcknowledgement,
   execute,
   isActive,
+  main,
   parseArgs,
   printHuman,
   selectAgents,

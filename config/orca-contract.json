@@ -19,6 +19,18 @@
       "--environment",
       "--json"
     ],
+    "orchestration worker-list": [
+      "--cursor",
+      "--full",
+      "--json",
+      "--limit",
+      "--terminal-state"
+    ],
+    "orchestration worker-release": [
+      "--dispatch",
+      "--full",
+      "--json"
+    ],
     "project setups": [],
     "skills get": [],
     "skills list": [
@@ -61,7 +73,9 @@
       "--json",
       "--terminal"
     ],
-    "workspace cleanup preview": [],
+    "workspace cleanup preview": [
+      "--json"
+    ],
     "workspace cleanup run": [],
     "worktree list": [
       "--environment",

@@ -71,7 +71,7 @@ Paseo는 공용 폴더 `~/.agents/skills`(Windows는 `%USERPROFILE%\.agents\skil
 | `ps-project`, `ps-research`, `ps` | Orca 프로젝트 설정과 환경 레시피를 먼저 확인합니다. Orca 제품 조사에는 내장 가이드와 CLI 스키마를 쓰고, 역할이 겹치는 카탈로그 항목은 사용 범위와 함께 표시합니다. |
 | `ps-share` | 요청하면 사용자의 Orca 계정으로 열람용 HTML·Markdown 보고서 링크를 공유합니다. 바이너리, 대용량 파일, 다른 기기에서 내려받을 파일은 비공개 Git 저장소로 공유합니다. |
 | `ps-multi` | Orca에 연결된 컴퓨터의 상태를 병렬로 확인하고 셸 실행 결과를 저장·검증합니다. 소유한 터미널과 관리 대상 임시 파일을 정리하며, Paseo를 지정하면 기존 비공개 호스트 목록을 씁니다. |
-| `ps-agent-cleanup` | Orca 자체 작업 공간 정리를 씁니다. 에이전트 보관 어댑터는 Paseo에서 동작합니다. |
+| `ps-agent-cleanup` | Orca의 작업 공간 정리 판단과 감독 워커를 함께 미리 봅니다. 명시적으로 승인된 터미널이 여전히 회수 가능한 경우에만 회수합니다. 작업 공간 정리는 승인 항목만 지정할 수 없고 채팅 기록을 삭제할 수 있어 사용자가 Orca에서 직접 실행합니다. |
 
 Paseo 세션이거나 사용자가 Paseo를 지정하면 기존 경로를 따릅니다. Paseo 작업
 공간의 브라우저 탭에는 선택 사항인 `browser_*` 도구를 쓸 수 있습니다.
@@ -760,7 +760,11 @@ skills/ps-spyware-check/scripts/install-scanners.sh --dry-run
 
 ## `/ps-agent-cleanup`
 
-Paseo의 비활성 agent와 테스트 workspace를 안전하게 정리합니다.
+Orca에서는 작업 공간 정리 규칙과 감독 워커 터미널을 미리 봅니다.
+명시적으로 승인된 워커가 여전히 회수 가능할 때만 터미널을 회수합니다.
+작업 공간은 읽기 전용으로 확인합니다.
+
+Paseo에서는 비활성 에이전트와 테스트 작업 공간을 정리합니다.
 
 확인하는 것:
 

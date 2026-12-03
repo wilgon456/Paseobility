@@ -9,10 +9,12 @@ const test = require("node:test");
 
 const {
   execute,
+  main,
   npmClientModule,
   parseArgs,
   printHuman,
 } = require("./agent-cleanup.js");
+const { allowedCommand, cleanupOrca, parseWorkspacePreview, selectBackend } = require("./orca-cleanup.js");
 
 const idleAgent = {
   id: "agent-idle",
@@ -468,7 +470,7 @@ test("a changed installed client interface surfaces instead of a generic error",
   try {
     const clientModule = path.join(root, "client.js");
     fs.writeFileSync(clientModule, "export const connect = () => {};");
-    const result = spawnSync(process.execPath, [path.join(__dirname, "agent-cleanup.js"), "--json"], {
+    const result = spawnSync(process.execPath, [path.join(__dirname, "agent-cleanup.js"), "--backend", "paseo", "--json"], {
       encoding: "utf8",
       env: {...process.env, PASEO_CLEANUP_CLIENT_MODULE: clientModule, PASEO_CLEANUP_NODE: process.execPath},
     });
@@ -514,5 +516,293 @@ test("finds the client of a Windows npm shim and a POSIX prefix install", () => 
     assert.equal(npmClientModule(launcher), posixModule);
   } finally {
     fs.rmSync(root, {recursive: true, force: true});
+  }
+});
+
+const orcaSchema = {
+  schemaVersion: 1,
+  commands: [
+    { path: ["agent-context"], flags: ["json"] },
+    { path: ["status"], flags: ["json"] },
+    { path: ["workspace", "cleanup", "preview"], flags: ["json"] },
+    { path: ["orchestration", "worker-list"], flags: ["json", "full", "limit", "terminal-state", "cursor"] },
+    { path: ["orchestration", "worker-release"], flags: ["json", "full", "dispatch"] },
+  ],
+};
+
+const orcaWorkspaceRows = [
+  {
+    worktreeId: "workspace-merged",
+    displayName: "Merged branch",
+    repoName: "fixture-project",
+    evaluation: { action: "delete", reason: "merged" },
+  },
+  {
+    worktreeId: "workspace-active",
+    displayName: "Active branch",
+    repoName: "fixture-project",
+    evaluation: { action: "keep", cause: "agent-running", reason: "inactive" },
+  },
+  {
+    worktreeId: "workspace-waiting",
+    branch: "untouched",
+    evaluation: { action: "keep", cause: "waiting", waiting: { afterDays: 10, elapsedDays: 2 } },
+  },
+];
+
+function worker(id, workerState = "succeeded", terminalState = "reclaimable") {
+  return { dispatchId: id, workerState, terminalState };
+}
+
+function createOrcaFixture(options = {}) {
+  const calls = [];
+  const runtimeId = options.runtimeId ?? "fixture-runtime";
+  const scope = options.scope ?? { source: "bound", run: "fixture-run" };
+  const lists = {
+    reclaimable: [worker("dispatch-approved"), worker("dispatch-stale", "failed"), worker("dispatch-other")],
+    retained: [worker("dispatch-kept", "ready", "retained")],
+    ...options.lists,
+  };
+  const response = (result, status = 0, id = runtimeId) => ({
+    status,
+    stdout: JSON.stringify({ id: "fixture-request", ok: true, result, _meta: { runtimeId: id } }),
+  });
+  const runtime = {
+    platform: "linux",
+    env: { ORCA_CLI_COMMAND: "/fixture/Orca CLI", ORCA_AGENT_SESSION_ID: "fixture-session" },
+    spawn(executable, args, { env }) {
+      assert.equal(executable, runtime.env.ORCA_CLI_COMMAND);
+      assert.equal(env, runtime.env);
+      allowedCommand(args);
+      calls.push([...args]);
+      const key = args.slice(0, args.indexOf("--json")).join(" ");
+      if (key === "agent-context") return { status: 0, stdout: JSON.stringify(options.schema ?? orcaSchema) };
+      if (key === "status") {
+        return response({
+          target: { kind: "local" },
+          runtime: { reachable: true, runtimeId },
+          caller: { orcaSessionId: "fixture-session", live: true },
+        });
+      }
+      if (key === "workspace cleanup preview") {
+        return response({ evaluatedAt: 1000, rows: options.workspaces ?? orcaWorkspaceRows });
+      }
+      if (key === "orchestration worker-list") {
+        const state = args[7];
+        const current = typeof lists[state] === "function" ? lists[state]() : lists[state];
+        const cursor = args[9];
+        const start = cursor ? Number(cursor.slice("page-".length)) : 0;
+        const size = options.pageSize ?? 100;
+        const end = start + size;
+        const hasMore = end < current.length;
+        return response({
+          scope,
+          workers: current.slice(start, end),
+          page: { limit: 100, total: current.length, hasMore, nextCursor: hasMore ? `page-${end}` : null },
+        }, 0, options.listRuntimeId);
+      }
+      if (key === "orchestration worker-release") {
+        assert.ok(options.release, "Fixture must explicitly allow an Orca release");
+        const id = args[5];
+        const result = options.release(id);
+        return response({ dispatchId: id, ...result }, result.state === "release_unknown" ? 1 : 0);
+      }
+      return assert.fail(`Unexpected fixture command: ${key}`);
+    },
+  };
+  return {
+    runtime,
+    calls,
+    releases: () => calls.filter(args => args[1] === "worker-release").map(args => args[5]),
+  };
+}
+
+function fixtureApproval(t, preview, encoding = "utf8") {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "orca-cleanup-fixture-"));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const file = path.join(directory, "preview.json");
+  const bom = encoding === "utf16le" ? "\uFEFF" : "";
+  fs.writeFileSync(file, bom + JSON.stringify(preview), encoding);
+  return file;
+}
+
+function orcaReleaseArgs(file, ...ids) {
+  return ["--backend", "orca", "--yes", "--preview-file", file, ...ids.flatMap(id => ["--release-worker", id])];
+}
+
+test("Orca workspace preview reads native actions, reasons and wait times", () => {
+  const rows = parseWorkspacePreview({ rows: orcaWorkspaceRows });
+  assert.deepEqual(rows.map(({ id, name, action, reason, rule, waiting }) =>
+    [id, name, action, reason, rule, waiting]), [
+    ["workspace-merged", "Merged branch", "delete", "merged", undefined, undefined],
+    ["workspace-active", "Active branch", "keep", "agent-running", "inactive", undefined],
+    ["workspace-waiting", "untouched", "keep", "waiting", undefined, { afterDays: 10, elapsedDays: 2 }],
+  ]);
+  assert.throws(() => parseWorkspacePreview({ rows: [{ worktreeId: "fixture", evaluation: { action: "new-action" } }] }),
+    /invalid workspace decision/i);
+  assert.throws(() => parseWorkspacePreview({}), /invalid Orca workspace preview/i);
+});
+
+test("the real cleanup entry point auto-selects Orca and combines paginated read-only results", () => {
+  const fixture = createOrcaFixture({ pageSize: 1 });
+  const lines = [];
+  const original = console.log;
+  console.log = line => lines.push(line);
+  try {
+    assert.equal(main(["--json"], fixture.runtime), 0);
+    assert.equal(main([], fixture.runtime), 0);
+  } finally {
+    console.log = original;
+  }
+  const preview = JSON.parse(lines[0]);
+  assert.equal(preview.backend, "orca");
+  assert.equal(preview.status, "preview");
+  assert.deepEqual(preview.workspaces.map(row => row.action), ["delete", "keep", "keep"]);
+  assert.deepEqual(preview.workers.reclaimable.map(row => row.id), ["dispatch-approved", "dispatch-stale", "dispatch-other"]);
+  assert.deepEqual(preview.workers.retained.map(row => row.id), ["dispatch-kept"]);
+  assert.match(lines.slice(1).join("\n"), /agent-running[\s\S]+dispatch-approved[\s\S]+dispatch-kept/);
+  assert.deepEqual(fixture.calls.filter(args => args[8] === "--cursor").map(args => args[9]),
+    ["page-1", "page-2", "page-1", "page-2"]);
+  assert.deepEqual(fixture.releases(), []);
+});
+
+test("backend override honors Paseo and Linux outside Orca never invokes the screen reader", () => {
+  assert.equal(selectBackend(null, {}), "paseo");
+  assert.equal(selectBackend(null, { ORCA_TERMINAL_HANDLE: "fixture-terminal" }), "orca");
+  assert.equal(selectBackend("paseo", { ORCA_AGENT_SESSION_ID: "fixture-session" }), "paseo");
+  assert.equal(selectBackend("orca", {}), "orca");
+  assert.throws(() => main(["--backend", "orca"], {
+    platform: "linux", env: {}, spawn: () => assert.fail("Spawned bare orca"),
+  }), /Set ORCA_CLI_COMMAND/);
+});
+
+test("an unknown CLI command or flag, incompatible inventory, or changed runtime fails closed", () => {
+  const incompleteSchema = {
+    ...orcaSchema,
+    commands: orcaSchema.commands.map(row => row.path.at(-1) === "worker-list"
+      ? { ...row, flags: row.flags.filter(flag => flag !== "cursor") }
+      : row),
+  };
+  const unsupported = createOrcaFixture({ schema: incompleteSchema, pageSize: 1 });
+  assert.throws(() => cleanupOrca(parseArgs([]), unsupported.runtime), /does not advertise orchestration worker-list --cursor/);
+  assert.equal(unsupported.calls.some(args => args.includes("--cursor")), false);
+
+  const missingCommand = createOrcaFixture({
+    schema: { ...orcaSchema, commands: orcaSchema.commands.filter(row => row.path.at(-1) !== "preview") },
+  });
+  assert.throws(() => cleanupOrca(parseArgs([]), missingCommand.runtime), /does not advertise workspace cleanup preview/);
+  assert.equal(missingCommand.calls.some(args => args[0] === "workspace"), false);
+
+  const active = createOrcaFixture({ lists: { reclaimable: [worker("dispatch-active", "running")] } });
+  assert.throws(() => cleanupOrca(parseArgs([]), active.runtime), /unverified worker/);
+  const wrongRuntime = createOrcaFixture({ listRuntimeId: "different-runtime" });
+  assert.throws(() => cleanupOrca(parseArgs([]), wrongRuntime.runtime), /identity changed/);
+});
+
+test("Orca workspace apply always refuses, including with approval or mixed with worker release", () => {
+  const fixture = createOrcaFixture();
+  for (const args of [
+    ["--apply-workspaces"],
+    ["--apply-workspaces", "--yes"],
+    ["--workspace", "workspace-merged", "--archive", "--yes"],
+    ["--apply-workspaces", ...orcaReleaseArgs("preview.json", "dispatch-approved")],
+  ]) {
+    assert.throws(() => main(args, fixture.runtime), /lacks history preservation and an approved-set precondition/);
+  }
+  assert.deepEqual(fixture.calls, []);
+});
+
+test("worker release requires a shown preview, explicit approval, and IDs present in the preview", t => {
+  const preview = cleanupOrca(parseArgs([]), createOrcaFixture().runtime).summary;
+  const file = fixtureApproval(t, preview);
+  const fixture = createOrcaFixture();
+  assert.throws(() => main(["--yes", "--release-worker", "dispatch-approved"], fixture.runtime), /requires --preview-file/);
+  assert.throws(() => main(["--preview-file", file, "--release-worker", "dispatch-approved"], fixture.runtime), /requires --preview-file/);
+  assert.throws(() => main(["--dry-run", ...orcaReleaseArgs(file, "dispatch-approved")], fixture.runtime), /requires --preview-file/);
+  assert.throws(() => main(orcaReleaseArgs(file, "dispatch-approved", "dispatch-kept"), fixture.runtime), /shown preview/);
+  assert.throws(() => main(orcaReleaseArgs(file, "dispatch-approved", "dispatch-new"), fixture.runtime), /shown preview/);
+  assert.deepEqual(fixture.calls, []);
+});
+
+test("only approved, still-reclaimable worker dispatches are released and rechecked individually", t => {
+  const preview = cleanupOrca(parseArgs([]), createOrcaFixture().runtime).summary;
+  const file = fixtureApproval(t, preview, "utf16le");
+  let reads = 0;
+  const fixture = createOrcaFixture({
+    lists: {
+      reclaimable: () => {
+        const unchanged = [worker("dispatch-new"), worker("dispatch-other")];
+        ++reads;
+        return reads === 1 ? [...unchanged, worker("dispatch-approved"), worker("dispatch-stale")] : unchanged;
+      },
+    },
+    release: () => ({ state: "released" }),
+  });
+  const applied = cleanupOrca(parseArgs(orcaReleaseArgs(file, "dispatch-approved", "dispatch-stale")), fixture.runtime);
+  assert.equal(applied.exitCode, 0);
+  assert.equal(reads, 2);
+  assert.deepEqual(fixture.releases(), ["dispatch-approved"]);
+  assert.deepEqual(applied.summary.actions.map(({ id, outcome }) => [id, outcome]),
+    [["dispatch-approved", "released"], ["dispatch-stale", "kept"]]);
+  assert.equal(fixture.calls.some(args => args[0] === "workspace"), false);
+});
+
+test("changed Run or runtime and an unsupported release flag prevent all worker release", t => {
+  const preview = cleanupOrca(parseArgs([]), createOrcaFixture().runtime).summary;
+  const file = fixtureApproval(t, preview);
+  const opts = parseArgs(orcaReleaseArgs(file, "dispatch-approved"));
+  const changedScope = createOrcaFixture({ scope: { source: "all" } });
+  const result = cleanupOrca(opts, changedScope.runtime);
+  assert.equal(result.exitCode, 1);
+  assert.match(result.summary.actions[0].reason, /Run scope changed/);
+  assert.deepEqual(changedScope.releases(), []);
+  const changedRuntime = createOrcaFixture({ runtimeId: "new-runtime" });
+  assert.throws(() => cleanupOrca(opts, changedRuntime.runtime), /runtime or caller changed/);
+  assert.deepEqual(changedRuntime.releases(), []);
+  const unsupported = createOrcaFixture({
+    schema: {
+      ...orcaSchema,
+      commands: orcaSchema.commands.map(row => row.path.at(-1) === "worker-release"
+        ? { ...row, flags: row.flags.filter(flag => flag !== "dispatch") }
+        : row),
+    },
+  });
+  assert.throws(() => cleanupOrca(opts, unsupported.runtime), /does not advertise orchestration worker-release --dispatch/);
+  assert.deepEqual(unsupported.releases(), []);
+});
+
+test("Orca receipts distinguish retained and already released from unconfirmed", t => {
+  const preview = cleanupOrca(parseArgs([]), createOrcaFixture().runtime).summary;
+  const opts = parseArgs(orcaReleaseArgs(fixtureApproval(t, preview), "dispatch-approved", "dispatch-other"));
+  for (const state of ["retained", "already_released", "release_pending", "release_unknown"]) {
+    const fixture = createOrcaFixture({ release: () => ({ state, reason: "Fixture outcome" }) });
+    const result = cleanupOrca(opts, fixture.runtime);
+    const kept = ["retained", "already_released"].includes(state);
+    assert.equal(result.exitCode, kept ? 0 : 1);
+    assert.equal(result.summary.actions[0].outcome, kept ? "kept" : "unconfirmed");
+    assert.equal(result.summary.actions[0].state, state);
+    assert.deepEqual(fixture.releases(), kept ? ["dispatch-approved", "dispatch-other"] : ["dispatch-approved"]);
+  }
+  const partiallyReleased = createOrcaFixture({
+    release: id => ({ state: id === "dispatch-approved" ? "released" : "release_pending" }),
+  });
+  const result = cleanupOrca(opts, partiallyReleased.runtime);
+  assert.equal(result.summary.status, "partial-failure");
+  assert.equal(result.exitCode, 1);
+});
+
+test("the Orca guard refuses workspace run, stop, close, history and added flags", () => {
+  const forbidden = [
+    "workspace cleanup run --json",
+    "worktree rm fixture --json",
+    "orchestration worker-stop --dispatch fixture",
+    "terminal close --terminal fixture",
+    "chat delete --id fixture",
+    ...["stop", "kill", "restart", "history", "timeline", "resume"].map(verb => `agent ${verb} --json`),
+    "orchestration worker-release --json --full --dispatch --help",
+    "orchestration worker-release --json --full --dispatch fixture --environment other",
+  ];
+  for (const command of forbidden) {
+    assert.throws(() => allowedCommand(command.split(" ")), /unsupported Orca cleanup command/i, command);
   }
 });

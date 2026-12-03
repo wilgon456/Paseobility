@@ -28,6 +28,8 @@ jobs:
       - run: npm ci --prefix plugin --ignore-scripts
       - id: matrix
         run: node scripts/paseo-compatibility.mjs matrix
+      - name: Linux cleanup fixtures
+        run: node --test skills/ps-agent-cleanup/scripts/agent-cleanup.test.js skills/ps-agent-cleanup/scripts/snapshot.test.mjs
 
   plugin-compatibility:
     name: Plugin on Paseo ${{ matrix.paseo }}
