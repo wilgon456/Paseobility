@@ -14,6 +14,12 @@ on:
 permissions:
   contents: read
 
+env:
+  NPM_CONFIG_FETCH_RETRIES: '3'
+  NPM_CONFIG_FETCH_RETRY_MINTIMEOUT: '2000'
+  NPM_CONFIG_FETCH_RETRY_MAXTIMEOUT: '10000'
+  NPM_CONFIG_FETCH_TIMEOUT: '45000'
+
 jobs:
   compatibility-policy:
     name: Compatibility policy
@@ -25,7 +31,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: npm ci --prefix plugin --ignore-scripts
+          cache: npm
+          cache-dependency-path: plugin/package-lock.json
+      - run: node scripts/ci-retry.mjs npm ci --prefix plugin --ignore-scripts
+      - name: CI retry helper fixtures
+        run: node --test scripts/ci-retry.test.mjs
       - id: matrix
         run: node scripts/paseo-compatibility.mjs matrix
       - name: Linux cleanup fixtures
@@ -45,15 +55,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: npm ci --prefix plugin
+          cache: npm
+          cache-dependency-path: plugin/package-lock.json
+      - run: node scripts/ci-retry.mjs npm ci --prefix plugin
       - name: Install published host compiler and SDK
-        run: npm install --prefix "$RUNNER_TEMP/paseo-runtime" --no-audit --no-fund @getpaseo/cli@${{ matrix.paseo }} @getpaseo/plugin@${{ matrix.paseo }}
+        run: node scripts/ci-retry.mjs npm install --prefix "$RUNNER_TEMP/paseo-runtime" --no-audit --no-fund @getpaseo/cli@${{ matrix.paseo }} @getpaseo/plugin@${{ matrix.paseo }}
       - name: Compile and exercise client contributions
         run: node scripts/check-plugin-runtime.mjs "$RUNNER_TEMP/paseo-runtime"
       - name: Older remote daemon with newer controller
         if: matrix.paseo == '0.13.2'
         run: |
-          npm install --prefix "$RUNNER_TEMP/paseo-client" --no-audit --no-fund @getpaseo/cli@0.15.2 @getpaseo/plugin@0.15.2
+          node scripts/ci-retry.mjs npm install --prefix "$RUNNER_TEMP/paseo-client" --no-audit --no-fund @getpaseo/cli@0.15.2 @getpaseo/plugin@0.15.2
           PASEO_PLUGIN_CLIENT_RUNTIME="$RUNNER_TEMP/paseo-client" node scripts/check-plugin-runtime.mjs "$RUNNER_TEMP/paseo-runtime"
 
   posix:
@@ -70,9 +82,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
+          cache-dependency-path: plugin/package-lock.json
 
       - name: Plugin dependencies
-        run: npm ci --prefix plugin
+        run: node scripts/ci-retry.mjs npm ci --prefix plugin
 
       - name: Plugin types, drafts and update safety
         run: |
@@ -166,9 +180,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
+          cache-dependency-path: plugin/package-lock.json
 
       - name: Plugin dependencies
-        run: npm ci --prefix plugin
+        run: node scripts/ci-retry.mjs npm ci --prefix plugin
+
+      - name: CI retry helper fixtures
+        run: node --test scripts/ci-retry.test.mjs
 
       - name: Plugin types, drafts and update safety
         run: |
