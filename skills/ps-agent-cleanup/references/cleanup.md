@@ -1,4 +1,24 @@
-# Cleanup evidence and MCP fallback
+# Cleanup evidence
+
+## Orca receipts
+
+The helper checks the installed Orca CLI schema before using native cleanup
+preview and supervised worker commands. Workspace decisions and reasons come
+from Orca. The worker inventory follows pagination and checks the runtime and
+Run scope on every page. Keep the JSON preview on the machine that produced
+it and use it unchanged when releasing the dispatches the user approved.
+
+`released` confirms the approved worker terminal was released.
+`already_released` and `retained` mean the command made no release. Pending,
+unknown, or unreadable receipts halt further release in this invocation.
+Consult fresh Orca state before acting again. Orca can automatically release
+settled workers during the approval window.
+
+Workspace apply is unavailable in the helper because the native sweep can
+delete chat history and has no approved-set precondition. Orca's workspace
+preview still shows what its current rules would do.
+
+## Paseo snapshots
 
 The helper reads complete snapshots through the installed
 [Paseo client](https://github.com/getpaseo/paseo/blob/v0.11.2/packages/cli/src/utils/client.ts)
