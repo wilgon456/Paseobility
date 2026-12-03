@@ -1,5 +1,21 @@
 # Release history
 
+## 2026-12-03 · Orca backends, linked installs, and receipts (v3.2.0)
+
+- `ps-multi` uses Orca to resolve hosts, run shell commands with recorded
+  results, and inspect host health with guarded cleanup. (#80)
+- `ps-agent-cleanup` previews Orca workspace cleanup and releases workers
+  with approval. It refuses workspace cleanup apply because it can delete
+  chat history. (#79)
+- `ps-orchestration` compares approaches with Orca workers, and `ps-toss`
+  includes Orca emulator guidance. (#77)
+- On macOS and Linux, `--with-claude` backs up old copies and links Claude
+  skills to the canonical `~/.agents/skills` directories. Use
+  `--claude-copy` to keep independent copies. Windows still uses copies. (#78)
+- The installer reports drift before replacement and records per-file SHA-256
+  hashes in `~/.paseobility/updates/installed.json`. Doctor checks hashes and
+  Claude link targets. The Unix installer supports a Perl fallback. (#78)
+
 ## 2026-12-03 · Orca-aware skills and Paseo compatibility (v3.1.0)
 
 - Orca sessions use the bundled browser, native GUI and worker skills where
