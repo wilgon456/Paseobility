@@ -56,7 +56,15 @@ function Get-SkillHashes([string]$Root) {
       } elseif ($item.PSIsContainer) {
         $dirs.Push($item.FullName)
       } else {
-        $hashes[$relative] = (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+        $stream = [IO.File]::OpenRead($item.FullName)
+        $hasher = [Security.Cryptography.SHA256]::Create()
+        try {
+          $digest = $hasher.ComputeHash($stream)
+          $hashes[$relative] = [BitConverter]::ToString($digest).Replace('-', '').ToLowerInvariant()
+        } finally {
+          $stream.Dispose()
+          $hasher.Dispose()
+        }
       }
     }
   }

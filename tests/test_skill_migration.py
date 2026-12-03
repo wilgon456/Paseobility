@@ -60,7 +60,7 @@ def check_receipt(test, home, skill, owner):
     test.assertEqual(receipt["sha"], subprocess.check_output(
         ["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip())
     root = (home / owner / "skills" / skill).resolve()
-    entry = next(item for item in receipt["files"] if Path(item["path"]) == root)
+    entry = next(item for item in receipt["files"] if Path(item["path"]).resolve() == root)
     expected = {f.relative_to(root).as_posix(): hashlib.sha256(f.read_bytes()).hexdigest()
                 for f in root.rglob("*") if f.is_file()}
     test.assertEqual(entry["hashes"], expected)

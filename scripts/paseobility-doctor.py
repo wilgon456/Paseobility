@@ -940,7 +940,7 @@ def receipt_diff(actual, expected):
 
 
 def check_receipt(target_home):
-    target_home = os.path.realpath(target_home)
+    physical_home = os.path.realpath(target_home)
     path = os.path.join(target_home, ".paseobility", "updates", "installed.json")
     result = {"status": "absent", "version": None, "skills": {}}
     entries = {}
@@ -948,11 +948,14 @@ def check_receipt(target_home):
         with open(path, encoding="utf-8-sig") as handle:
             receipt = json.load(handle)
         # Never take a filesystem path to inspect from the receipt.
-        entries = {os.path.normcase(item["path"]): item for item in receipt["files"]}
-        allowed = {os.path.normcase(os.path.join(target_home, owner, "skills", name))
-                   for owner in (".agents", ".claude") for name in KNOWN_SKILLS}
-        if not entries or not entries.keys() <= allowed or len(entries) != len(receipt["files"]):
-            raise ValueError("unrecognized receipt entries")
+        allowed = {
+            os.path.normcase(os.path.join(base, owner, "skills", name)): (owner, name)
+            for base in (target_home, physical_home)
+            for owner in (".agents", ".claude") for name in KNOWN_SKILLS
+        }
+        entries = {allowed[os.path.normcase(item["path"])]: item for item in receipt["files"]}
+        if not entries or len(entries) != len(receipt["files"]):
+            raise ValueError("invalid receipt entries")
         result["version"] = extract_semver(receipt.get("version"))
         result["status"] = "ok" if any("hashes" in item for item in entries.values()) else "legacy"
     except FileNotFoundError:
@@ -963,8 +966,8 @@ def check_receipt(target_home):
     for skill in KNOWN_SKILLS:
         canonical = os.path.join(target_home, ".agents", "skills", skill)
         claude = os.path.join(target_home, ".claude", "skills", skill)
-        agent_entry = entries.get(os.path.normcase(canonical), {})
-        claude_entry = entries.get(os.path.normcase(claude), {})
+        agent_entry = entries.get((".agents", skill), {})
+        claude_entry = entries.get((".claude", skill), {})
         if not (agent_entry or claude_entry or os.path.lexists(canonical) or os.path.lexists(claude)):
             continue
         info = result["skills"][skill] = {"claude_layout": "missing"}
@@ -972,7 +975,7 @@ def check_receipt(target_home):
             actual = receipt_tree(canonical)
             copies = [("agents", actual, agent_entry)]
             if os.path.islink(claude):
-                correct = os.path.isdir(canonical) and os.path.realpath(claude) == canonical
+                correct = os.path.isdir(canonical) and os.path.realpath(claude) == os.path.realpath(canonical)
                 info["claude_layout"] = "correct_link" if correct else "foreign_link"
             else:
                 other = receipt_tree(claude)
