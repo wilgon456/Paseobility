@@ -658,6 +658,39 @@ class HealthPolicyTests(unittest.TestCase):
             rows=[self.row(pid=10,name='codex'),self.row(pid=11,ppid=10),self.row(pid=12,ppid=11)]
             self.assertEqual(remote_health.candidates(rows,999,[]),[])
 
+    def test_posix_orca_runtime_tree_is_never_a_candidate(self):
+        # Orca hosts its own agents and terminals; ps-multi never owns them.
+        def proc(pid, ppid, name, **kw):
+            return self.row(pid=pid, ppid=ppid, pgid=kw.pop('pgid', pid), name=name, ports=kw.pop('ports', []),
+                            parentDead=kw.pop('parentDead', False), **kw)
+        rows=[proc(200,1,'Orca',ports=[6768],parentDead=True),
+              *[proc(p,200,'Orca Helper',pgid=200) for p in (201,202,203)],
+              proc(204,201,'orca-computer-use-macos',pgid=200),
+              *[proc(p,200,'sh',pgid=200) for p in (205,206,207)],
+              proc(210,1,'Orca Agents',parentDead=True),
+              *[proc(p,210,'zsh') for p in (211,212,213)],
+              proc(214,210,'orca-provider-exec'),
+              proc(300,1,'Slack',parentDead=True),
+              *[proc(p,300,'Slack Helper',pgid=300) for p in (301,302,303)]]
+        with patch.object(remote_health.os,'getuid',create=True,return_value=501):
+            names=[c['name'] for c in remote_health.candidates(rows,999,[])]
+        self.assertEqual(names,['Slack Helper']*3)
+
+    @unittest.skipUnless(os.name == 'nt', 'Windows PowerShell policy')
+    def test_windows_orca_runtime_tree_is_never_a_candidate(self):
+        import base64
+        source=Path(remote_health.__file__).with_name('remote_health.ps1').read_text(encoding='utf-8')
+        functions=source.split('$snap=Snapshot',1)[0]
+        fixture=functions+"""
+function Row($id,$parent,$name){ @{sessionId=1;pid=$id;ppid=$parent;owner=$multiUser;name=$name;started='s';ageSeconds=99999;rssBytes=1;session=$null;ports=@();parentDead=$false;cause='';protected=$false} }
+$rows=@((Row 100 1 'explorer.exe'),(Row 200 100 'Orca.exe'),(Row 201 200 'Orca.exe'),(Row 202 200 'Orca.exe'),(Row 203 200 'Orca.exe'),(Row 210 203 'powershell.exe'),(Row 211 203 'powershell.exe'),(Row 212 203 'powershell.exe'),(Row 213 203 'OpenConsole.exe'),(Row 300 100 'Slack.exe'),(Row 301 300 'Slack.exe'),(Row 302 300 'Slack.exe'))
+ConvertTo-Json -Compress -InputObject @(Candidates $rows 999 | ForEach-Object { $_.name })
+"""
+        result=subprocess.run(['powershell.exe','-NoProfile','-EncodedCommand',base64.b64encode(fixture.encode('utf-16le')).decode()],
+                              capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=120)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertEqual(json.loads(result.stdout.strip().splitlines()[-1]),['Slack.exe']*3)
+
 
     def test_successful_isolated_group_uses_term_then_kill_and_verifies(self):
         import signal

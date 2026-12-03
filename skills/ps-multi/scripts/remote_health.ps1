@@ -40,14 +40,15 @@ function Snapshot {
         $age=if ($p.CreationDate) { ((Get-Date)-$p.CreationDate).TotalSeconds } else { 0 }
         $cause='parent '+$p.ParentProcessId+' ('+$parent.Name+')'
         $scheduled=@($tasks[$p.Name.ToLowerInvariant()] | Where-Object {$_}); if ($scheduled.Count) { $cause+='; scheduled task: '+($scheduled -join ', ') }
-        @{sessionId=[int]$p.SessionId;pid=[int]$p.ProcessId;ppid=[int]$p.ParentProcessId;owner=$owner;name=$p.Name;started=$started;ageSeconds=$age;rssBytes=[long]$p.WorkingSetSize;session=$null;ports=@($ports[[int]$p.ProcessId] | Where-Object {$_});parentDead=(!$parent -or ($parent.CreationDate -gt $p.CreationDate));cause=$cause;protected=($p.CommandLine -match '(\bpaseo\b|\bsshd?\b|\bcodex\b|\bclaude\b|\bopencode\b)')}
+        @{sessionId=[int]$p.SessionId;pid=[int]$p.ProcessId;ppid=[int]$p.ParentProcessId;owner=$owner;name=$p.Name;started=$started;ageSeconds=$age;rssBytes=[long]$p.WorkingSetSize;session=$null;ports=@($ports[[int]$p.ProcessId] | Where-Object {$_});parentDead=(!$parent -or ($parent.CreationDate -gt $p.CreationDate));cause=$cause;protected=($p.CommandLine -match '(\bpaseo\b|\borca\b|\bsshd?\b|\bcodex\b|\bclaude\b|\bopencode\b)')}
     })
     @{rows=$rows;portsKnown=$portsKnown}
 }
 function Denied($rows, $daemonPid) {
     $deny=@{}; $roots=@{}
+    # Orca is a peer agent runtime; its app, terminal host and terminals are a protected tree.
     foreach ($p in $rows) {
-        if (!$p.owner -or $p.owner -match '^S-1-5-(18|19|20|80|82)(-|$)' -or $p.sessionId -eq 0 -or $p.owner -ne $multiUser -or $p.pid -le 4 -or $p.protected -or $p.name -match '(paseo|sshd?|mosh|codex|claude|opencode|services|svchost|wininit|csrss|lsass|taskhost|winlogon|conhost)') { $deny[$p.pid]=$true; if ($p.pid -ne $daemonPid -and ($p.name -match '(ssh|mosh|codex|claude|opencode)' -or $p.protected)) { $roots[$p.pid]=$true } }
+        if (!$p.owner -or $p.owner -match '^S-1-5-(18|19|20|80|82)(-|$)' -or $p.sessionId -eq 0 -or $p.owner -ne $multiUser -or $p.pid -le 4 -or $p.protected -or $p.name -match '(paseo|\borca\b|sshd?|mosh|codex|claude|opencode|services|svchost|wininit|csrss|lsass|taskhost|winlogon|conhost)') { $deny[$p.pid]=$true; if ($p.pid -ne $daemonPid -and ($p.name -match '(ssh|mosh|codex|claude|opencode|\borca\b)' -or $p.protected)) { $roots[$p.pid]=$true } }
     }
     $deny[[int]$daemonPid]=$true
     do { $changed=$false; foreach ($p in $rows) { if ($roots.ContainsKey($p.ppid) -and !$roots.ContainsKey($p.pid)) { $roots[$p.pid]=$true;$deny[$p.pid]=$true;$changed=$true } } } while ($changed)
