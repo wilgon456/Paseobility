@@ -1,5 +1,12 @@
 # Release history
 
+## 2026-12-03 · Registered computers only in ps-multi (v3.2.1)
+
+`ps-multi` limits “my computers,” “all” and “every PC” to the targets listed
+by `hosts` in Orca or the private Paseo registry. The rule also applies to
+read-only checks. If a named computer is missing, the skill explains how to
+register it and continues with the listed computers.
+
 ## 2026-12-03 · Orca backends, linked installs, and receipts (v3.2.0)
 
 - `ps-multi` uses Orca to resolve hosts, run shell commands with recorded

@@ -109,6 +109,26 @@ export const connectToDaemon = mode==='missing-connect' ? undefined : async (opt
 
 
 @unittest.skipUnless(shutil.which('node'), 'Node required for offline adapter tests')
+class SkillDocumentationTests(unittest.TestCase):
+    def test_only_registered_computers_are_in_scope(self):
+        skill = SCRIPT.parent.parent / 'SKILL.md'
+        intro, _, _ = skill.read_text(encoding='utf-8').partition('## In Orca')
+        _, heading, section = intro.partition('## Registered computers only')
+        self.assertTrue(heading)
+        rule = ' '.join(section.split())
+        for guidance in (
+            'Work only on computers listed by `hosts`',
+            '“My computers,” “all” and “every PC” mean exactly that list',
+            'Do not discover or contact other machines, even read-only',
+            'Tailscale, the LAN or mDNS',
+            '`~/.ssh/config`, `known_hosts`, shell history, memory notes or earlier output',
+            'continue with the listed computers',
+            'Use it only after the user registers it',
+        ):
+            with self.subTest(guidance=guidance):
+                self.assertIn(guidance, rule)
+
+
 class AdapterTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
