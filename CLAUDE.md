@@ -22,11 +22,15 @@ Read `AGENTS.md` for the complete safety and platform rules. For the common
    ```
 
 4. Preserve the installer's backup path if it replaced an existing copy.
-5. Verify both installed copies contain `SKILL.md` and
+5. Verify both skill paths resolve and contain `SKILL.md` and
    `scripts/paseo-share.js`:
    - Orca/Paseo/Codex: `~/.agents/skills/ps-share`
    - Claude Code: `~/.claude/skills/ps-share`
-   - On Windows, resolve both paths under `%USERPROFILE%`.
+   - On macOS/Linux, the default Claude path is a relative link to the canonical
+     skill. Use `--claude-copy` for an independent copy. On Windows both are
+     directories under `%USERPROFILE%`.
+   - Check `~/.paseobility/updates/installed.json` and run doctor with the same
+     target home to inspect the Claude layout and changes since installation.
 6. If Node.js is available, run the installed `paseo-share.test.js` once.
 7. Do not restart Orca or the Paseo daemon. Tell the user to start a new
    agent session or reload integrations.

@@ -134,7 +134,8 @@ export async function updatePackage(options, execute = run) {
         sha,
         files: changes
           .filter((x) => !x.retired)
-          .map((x) => ({ path: x.target, digest: x.digest })),
+          .map(x => x.link ? { path: x.target, link: true }
+            : { path: x.target, digest: x.digest, hashes: x.hashes, version, sha }),
       }),
     );
     await state(

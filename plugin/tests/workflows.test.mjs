@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { appendSkill } from "../shared/workflows.ts";
-import { treeDigest, installSkills, rollback } from "../server/update-core.mjs";
+import { treeDigest, installSkills, rollback, verifiedReceiptVersion } from "../server/update-core.mjs";
 test("preserves the complete draft, whitespace and other skill references", () => {
   const draft = "  기존 질문\n두 번째 줄  ";
   assert.equal(
@@ -239,6 +239,41 @@ test(
       await assert.rejects(treeDigest(join(dir, "tree")));
     }),
 );
+
+test("version screen checks CLI file hashes and legacy plugin digests", () =>
+  fixture(async (home) => {
+    const path = join(home, ".agents", "skills", "ps");
+    await mkdir(path, { recursive: true });
+    await writeFile(join(path, "SKILL.md"), "skill");
+    const hashes = {};
+    const digest = await treeDigest(path, hashes);
+    for (const entry of [{path, digest}, {path, hashes}]) {
+      const receipt = { version: "3.1.0", files: [entry] };
+      assert.equal(await verifiedReceiptVersion(receipt, home), receipt.version);
+      await writeFile(join(path, "extra"), "patch");
+      assert.equal(await verifiedReceiptVersion(receipt, home), null);
+      await rm(join(path, "extra"));
+    }
+  }));
+
+test("plugin updates and rollback preserve a canonical Claude link",
+  { skip: process.platform === "win32" }, () => fixture(async (home) => {
+    const source = join(home, "source");
+    const path = join(home, ".agents/skills/ps");
+    const link = join(home, ".claude/skills/ps");
+    for (const dir of [path, join(home, ".claude/skills"), join(source, "skills/ps")]) {
+      await mkdir(dir, { recursive: true });
+    }
+    await writeFile(join(path, "SKILL.md"), "original");
+    await writeFile(join(source, "skills/ps/SKILL.md"), "update");
+    await symlink("../../.agents/skills/ps", link);
+    const changes = await installSkills(source, home, join(home, "backup"), ["ps"]);
+    const files = [{path, hashes: changes[0].hashes}, {path: link, link: true}];
+    assert.equal(await verifiedReceiptVersion({version: "3.1.0", files}, home), "3.1.0");
+    assert.equal(await readFile(join(link, "SKILL.md"), "utf8"), "update");
+    await rollback(changes);
+    assert.equal(await readFile(join(link, "SKILL.md"), "utf8"), "original");
+  }));
 
 test("Windows CLI arguments stay data, including Unicode and shell characters", async () => {
   const { invocation } = await import("../server/update-core.mjs");

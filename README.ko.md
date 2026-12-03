@@ -204,7 +204,7 @@ https://github.com/wilgon456/Paseobility
 ```text
 https://github.com/wilgon456/Paseobility
 이 repo를 읽고 내 로컬 Paseo skills 디렉터리에 설치해줘.
-Windows/Mac 환경에 맞춰 skills/*를 복사하고, 설치 후 필요한 reload 방법을 알려줘.
+Windows/Mac 환경에 맞는 설치 스크립트를 실행하고, 설치 후 필요한 reload 방법을 알려줘.
 ```
 
 에이전트는 Codex/Paseo에서는 [AGENTS.md](./AGENTS.md), Claude Code에서는 [CLAUDE.md](./CLAUDE.md)를 기준으로 Mac/Windows의 skills 경로를 확인해 설치합니다. `ps-share` 요청은 전체 스킬팩 대신 해당 스킬만 설치합니다.
@@ -250,6 +250,24 @@ cd Paseobility
 # Claude Code에서도 같이 쓰고 싶다면
 .\scripts\paseobility-install.ps1 -WithClaude
 ```
+
+macOS·Linux에서 `--with-claude`로 설치하면 Claude 경로가 공용 스킬을 상대 링크로
+가리킵니다. 예를 들어 `~/.claude/skills/ps-share -> ../../.agents/skills/ps-share`입니다.
+재설치 시 올바른 링크는 유지하고 기존 디렉터리는 백업한 뒤 링크로 바꿉니다.
+다른 곳을 가리키는 링크는 Paseobility에서 배포한 스킬 문서로 확인될 때만 교체합니다.
+독립 사본을 원하면 `--claude-copy`를 사용하세요. Windows의 `-WithClaude`는 사본을 설치합니다.
+
+설치 영수증은 지정한 홈의 `.paseobility/updates/installed.json`에 저장합니다.
+버전, 확인 가능한 Git 커밋, 설치한 파일별 SHA-256을 기록하며 한 스킬만 설치해도
+다른 스킬의 기록은 유지합니다. Paseo 버전 화면은 영수증을 검증합니다. doctor는
+스킬별 수정·누락·추가 파일과 Claude 링크·사본 상태를 보여줍니다. 기본 JSON에는
+개수만 담습니다. 로컬 파일 이름까지 보려면 `--json --file-details`(PowerShell
+`-Json -FileDetails`)를 사용하세요. 설치기는 교체 전 영수증과 달라진 파일을 출력하며,
+파일 해시가 없는 이전 설치는 새 설치 원본과 비교합니다. 변경된 사본은 `--no-backup`이나
+`-NoBackup`을 사용해도 백업합니다. Unix 설치기는 영수증 작성에 Perl과 기본 모듈
+JSON::PP, Digest::SHA, Encode를 사용합니다. Perl이나 모듈이 없으면 영수증 작성과
+변경 검사를 건너뛰고 기존 영수증을 유지합니다. 이때는 `--no-backup`을 지정해도
+교체하는 스킬을 모두 백업합니다.
 
 ### Cua Driver 런타임
 

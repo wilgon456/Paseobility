@@ -201,7 +201,7 @@ The recommended install method is to give an AI agent this repository URL and le
 ```text
 https://github.com/wilgon456/Paseobility
 Read this repo and install into my local Paseo skills directory.
-Copy skills/* for my Windows/Mac environment and tell me how to reload afterward.
+Use the installer for my Windows/Mac environment and tell me how to reload afterward.
 ```
 
 The agent checks the Mac/Windows skills paths based on [AGENTS.md](./AGENTS.md) in Codex/Paseo and [CLAUDE.md](./CLAUDE.md) in Claude Code. A `ps-share` request installs only that skill instead of the full pack.
@@ -247,6 +247,27 @@ cd Paseobility
 # Also install for Claude Code
 .\scripts\paseobility-install.ps1 -WithClaude
 ```
+
+On macOS and Linux, `--with-claude` creates a relative link for each selected
+skill, for example `~/.claude/skills/ps-share -> ../../.agents/skills/ps-share`.
+Reinstalling keeps a correct link. Existing Claude directories are backed up
+before conversion. A link elsewhere must point to a skill with a recognized
+Paseobility manifest. Use `--claude-copy` for an independent copy. Windows
+`-WithClaude` installs independent copies.
+
+The installers save `~/.paseobility/updates/installed.json` under the selected
+target home. It records the version, Git commit when available, and SHA-256
+hash of each file in every installed copy. A single-skill install preserves
+other entries. The Paseo version screen verifies the receipt. Doctor lists
+modified, missing and extra files per skill and the Claude layout. Default
+`--json` shows counts. Use `--json --file-details` (PowerShell
+`-Json -FileDetails`) to include local filenames. Before replacement, the
+installer prints differences from the receipt, or from the incoming skill
+when upgrading an older install without file hashes. Changed copies retain a
+backup even with `--no-backup` or `-NoBackup`. Unix receipt generation uses
+Perl with JSON::PP, Digest::SHA and Encode. If these are unavailable, the Unix
+installer skips receipt generation and drift checking, preserves any existing
+receipt, and backs up every replaced skill even with `--no-backup`.
 
 ### Cua Driver runtime
 
