@@ -27,11 +27,12 @@ jobs:
     outputs:
       versions: ${{ steps.matrix.outputs.versions }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
+          package-manager-cache: false
           cache-dependency-path: plugin/package-lock.json
       - run: node scripts/ci-retry.mjs npm ci --prefix plugin --ignore-scripts
       - name: CI retry helper fixtures
@@ -51,11 +52,12 @@ jobs:
       matrix:
         paseo: ${{ fromJSON(needs.compatibility-policy.outputs.versions) }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
+          package-manager-cache: false
           cache-dependency-path: plugin/package-lock.json
       - run: node scripts/ci-retry.mjs npm ci --prefix plugin
       - name: Install published host compiler and SDK
@@ -73,16 +75,17 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
+          package-manager-cache: false
           cache-dependency-path: plugin/package-lock.json
 
       - name: Plugin dependencies
@@ -171,16 +174,17 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
+          package-manager-cache: false
           cache-dependency-path: plugin/package-lock.json
 
       - name: Plugin dependencies
