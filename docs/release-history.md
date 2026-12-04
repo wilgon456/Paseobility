@@ -1,5 +1,14 @@
 # Release history
 
+## 2026-12-04 · Paseo 0.19 compatibility and dependency updates (v3.2.2)
+
+- The plugin supports Paseo 0.19.0 and 0.19.1. Both releases passed the
+  published compiler and SDK checks, mixed-version runtime checks, and live
+  RPCs against an isolated daemon. (#69)
+- GitHub Actions now use Node 24 action releases while the test jobs continue
+  to use Node 22. The plugin development lockfile updates React Query, Node 22
+  types, and semver, and resolves the audit findings for ws and terser. (#84)
+
 ## 2026-12-03 · Registered computers only in ps-multi (v3.2.1)
 
 `ps-multi` limits “my computers,” “all” and “every PC” to the targets listed
