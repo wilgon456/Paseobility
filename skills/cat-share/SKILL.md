@@ -9,12 +9,11 @@ description: >-
   "공유한 파일 가져와".
 ---
 
-# Paseobility Share
+# cat-share
 
 ## Runtime
 
-If the user names Paseo or this is a Paseo session, follow the Paseo path.
-Otherwise, in an Orca session with the CLI available and a reachable runtime
+In an Orca session with the CLI available and a reachable runtime
 reported by `orca status`, follow the Orca path. Otherwise proceed without
 harness features.
 
@@ -22,12 +21,12 @@ When the user asks to share a view-only HTML or Markdown report through Orca,
 use `orca artifacts share` to create a link through their Orca account. The
 user chooses the audience in Orca. Use the private Git workflow below for
 binaries, large files within its limit, and files the user wants to fetch on
-another computer. In Paseo and standalone sessions, use the same Git workflow.
+another computer. In standalone sessions, use the same Git workflow.
 
 A dedicated private Git repository is the user's file inbox across computers
 and phone. The bundled Node.js CLI does all Git work with plain
-`fetch`/`rebase`/`commit`/`push`; no daemon, no GitHub Actions, and no
-dependency on Paseo's daemon or MCP tools.
+`fetch`/`rebase`/`commit`/`push`; no daemon, no GitHub Actions and no MCP
+tools.
 
 Needs `node` and `git` on every computer, and GitHub CLI (`gh`) for automatic
 onboarding. Custom remotes (Forgejo etc.) use `setup <repo-url>` with SSH or

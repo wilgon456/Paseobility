@@ -1,4 +1,4 @@
 interface:
-  display_name: "Paseo Share"
-  short_description: "Share Paseo files across computers and mobile"
+  display_name: "cat-share"
+  short_description: "Share files across computers and mobile"
   default_prompt: "Use $cat-share to safely onboard my private GitHub share repository, then publish, find, preview, or fetch an artifact."

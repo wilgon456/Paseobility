@@ -1,5 +1,20 @@
 # Release history
 
+## 2026-12-10 · Skill cleanup and smaller cat-design (v4.0.1)
+
+- Skill titles now match the skill names (`# cat-god` instead of
+  `# Paseobility God`). `cat-god` is called by `/cat-god` or 갓모드.
+- `cat-design`, `cat-god`, `cat-research` and `cat-share` no longer have a
+  Paseo branch in their Runtime section; they use Orca or run without harness
+  features. `cat-god`'s independent review lost its Paseo launch path.
+- `cat-research` no longer points to `paseo-help`, and `cat-god` no longer
+  points to `paseo-advisor` or `paseo-committee`.
+- `cat-design` keeps only the vendored files it reads. Removed: the
+  `ui-ux-pro-max` upstream tests, data validator and four JSON catalog files,
+  the `web-design-guidelines` guide (its pinned `command.md` stays), and two
+  unused Hermes files. The skill went from 4.7 MB in 157 files to 3.1 MB in 123.
+  CI no longer runs the removed vendored tests.
+
 ## 2026-12-10 · Six skills, Paseo frozen at 0.19.1 (v4.0.0)
 
 - Skills were renamed from `ps-<name>` to `cat-<name>` (`/ps-god` is now

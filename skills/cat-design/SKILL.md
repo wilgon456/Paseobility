@@ -22,8 +22,7 @@ checker report is not evidence of good design.
 
 ## Runtime
 
-If the user names Paseo or this is a Paseo session, follow the Paseo path.
-Otherwise, in an Orca session with the CLI available and a reachable runtime
+In an Orca session with the CLI available and a reachable runtime
 reported by `orca status`, follow the Orca path. Otherwise proceed without
 harness features.
 

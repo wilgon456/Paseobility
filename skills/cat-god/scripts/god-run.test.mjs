@@ -18,7 +18,7 @@ function test(name, run) {
   });
 }
 async function fixture(t) {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'paseo-god-test-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'cat-god-test-'));
   fixtures.get(t).push(root);
   return root;
 }

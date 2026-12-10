@@ -23,7 +23,7 @@ Made by [Tuchi](https://tuchiz.kr).
 icatdoit (formerly Paseobility) is a set of slash skills for agents in Orca and
 Paseo. Orca, Paseo, Codex and Claude Code read the skills from
 `~/.agents/skills` (Claude Code from `~/.claude/skills`). **Current package:
-v4.0.0.** Paseo support is frozen at 0.19.1.
+v4.0.1.** Paseo support is frozen at 0.19.1.
 
 ## Install
 
@@ -137,8 +137,7 @@ this set, and why nine skills were removed in v4.0.0, is in
 ## Use with Orca
 
 Orca agents read the same `~/.agents/skills` directory. Inside Orca, `cat-god`
-uses Orca `orchestration` for independent review workers. In a Paseo session,
-or when you name Paseo, it uses the Paseo path.
+uses Orca `orchestration` for independent review workers.
 
 `node scripts/orca-contract-check.mjs` checks the Orca commands, flags and
 bundled skill names that the skills reference against the installed Orca CLI;
