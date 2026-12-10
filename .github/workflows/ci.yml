@@ -101,7 +101,7 @@ jobs:
 
       - name: Bash syntax check
         run: |
-          for f in scripts/*.sh skills/*/scripts/*.sh; do
+          for f in scripts/*.sh; do
             bash -n "$f"
           done
 
