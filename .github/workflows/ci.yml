@@ -114,12 +114,6 @@ jobs:
       - name: Orca contract fixtures
         run: node --test scripts/orca-contract-check.test.mjs
 
-      - name: Vendored design data
-        run: python skills/cat-design/vendor/ui-ux-pro-max/scripts/validate_data.py
-
-      - name: Vendored design runtime tests
-        run: python -m unittest discover -s skills/cat-design/vendor/ui-ux-pro-max/scripts/tests -p "test_*.py"
-
       - name: God run records
         run: node --test skills/cat-god/scripts/god-run.test.mjs
 
@@ -211,12 +205,6 @@ jobs:
 
       - name: Orca contract fixtures
         run: node --test scripts/orca-contract-check.test.mjs
-
-      - name: Vendored design data
-        run: python skills/cat-design/vendor/ui-ux-pro-max/scripts/validate_data.py
-
-      - name: Vendored design runtime tests
-        run: python -m unittest discover -s skills/cat-design/vendor/ui-ux-pro-max/scripts/tests -p "test_*.py"
 
       - name: God run records
         run: node --test skills/cat-god/scripts/god-run.test.mjs

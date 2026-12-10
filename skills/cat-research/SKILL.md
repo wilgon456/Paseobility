@@ -4,27 +4,23 @@ description: >-
   Investigate code behavior, design history, tool or API behavior and
   compatibility through primary sources. Write one cited Markdown answer.
   Triggers include "research", "investigate", "how does X work", "why is X
-  like this", "compare A and B", "조사해줘", "알아봐줘". Use paseo-help for
-  Paseo product help.
+  like this", "compare A and B", "조사해줘", "알아봐줘".
 ---
 
-# Paseobility Research
+# cat-research
 
-Answer with evidence a reader can check later, not with what seems likely. Paseo
-product questions belong to `paseo-help`; a change to make belongs to the task
-itself.
+Answer with evidence a reader can check later, not with what seems likely. A
+change to make belongs to the task itself.
 
 ## Runtime
 
-If the user names Paseo or this is a Paseo session, follow the Paseo path.
-Otherwise, in an Orca session with the CLI available and a reachable runtime
+In an Orca session with the CLI available and a reachable runtime
 reported by `orca status`, follow the Orca path. Otherwise proceed without
 harness features.
 
 For Orca product and behavior questions, read the version-matched guide using
 `orca skills get <skill>` and the command schema from
 `orca agent-context --json` alongside Orca's official documentation.
-For Paseo product questions, use `paseo-help`.
 
 ## 1. Pin the question
 
@@ -90,4 +86,4 @@ Most questions need one agent. When the sources are large and independent
 fan-out uses `orchestration` in Orca when the user asks for it.
 
 The method adapts ideas from mattpocock/skills `research` and pstack `how`/`why`
-(both MIT), adapted for Paseobility.
+(both MIT).

@@ -1,18 +1,16 @@
 ---
 name: cat-god
 description: >-
-  Use only for an explicit /cat-god or Paseobility or Paseo God mode (갓모드)
-  request. Carry a bounded task through acceptance criteria, selective
+  Use only for an explicit /cat-god or 갓모드 (God mode) request. Carry a bounded task through acceptance criteria, selective
   debugging/review/spike guidance, evidence-based verification and a resumable
   run record. Ordinary coding, planning and session resumption do not trigger it.
 ---
 
-# Paseobility God
+# cat-god
 
 ## Runtime
 
-If the user names Paseo or this is a Paseo session, follow the Paseo path.
-Otherwise, in an Orca session with the CLI available and a reachable runtime
+In an Orca session with the CLI available and a reachable runtime
 reported by `orca status`, follow the Orca path. Otherwise proceed without
 harness features.
 
@@ -120,9 +118,7 @@ Per-task overhead repeats on every small change, so size it to the change.
   than assuming them. Batch independent steps.
 - Spawn a helper agent (second opinion, independent review, parallel spike)
   when it clearly saves time or catches risk worth its token cost, and say so.
-  When the installed base skills are present, use `paseo-advisor` for a second
-  opinion and `paseo-committee` when planning is stuck; otherwise keep this
-  behavior. Large fan-outs belong to Orca `orchestration`.
+  Large fan-outs belong to Orca `orchestration`.
 - Preserve unrelated work. Update the TODO after meaningful outcomes. Record
   decisions, changed paths, check results and the next step; no secrets or raw
   transcripts.

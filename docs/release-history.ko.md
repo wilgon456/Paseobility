@@ -1,5 +1,20 @@
 # 릴리스 이력
 
+## 2026-12-10 · 스킬 옛 흔적 정리, cat-design 크기 줄임 (v4.0.1)
+
+- 스킬 본문 제목을 스킬 이름에 맞췄습니다(`# Paseobility God` 대신 `# cat-god`).
+  `cat-god`은 `/cat-god`이나 갓모드로 부릅니다.
+- `cat-design`, `cat-god`, `cat-research`, `cat-share`의 Runtime 절에서 Paseo
+  분기를 뺐습니다. Orca를 쓰거나 하네스 기능 없이 진행합니다. `cat-god`의 독립
+  리뷰에서도 Paseo 실행 경로를 뺐습니다.
+- `cat-research`는 `paseo-help`를, `cat-god`은 `paseo-advisor`와
+  `paseo-committee`를 더 가리키지 않습니다.
+- `cat-design`은 실제로 읽는 외부 자료만 남겼습니다. `ui-ux-pro-max`의 원본
+  테스트, 데이터 검사 스크립트, JSON 목록 파일 4개와 `web-design-guidelines`
+  안내 문서(고정한 `command.md`는 남김), 쓰지 않는 Hermes 파일 2개를 뺐습니다.
+  스킬 크기는 4.7MB·157개 파일에서 3.1MB·123개 파일로 줄었습니다. CI도 뺀
+  외부 테스트를 더 돌리지 않습니다.
+
 ## 2026-12-10 · 스킬 6개로 정리, Paseo는 0.19.1에서 동결 (v4.0.0)
 
 - 스킬 이름이 `ps-<이름>`에서 `cat-<이름>`으로 바뀌었습니다(`/ps-god`은 이제
