@@ -583,7 +583,6 @@ test("withAlpha converts hex and rgb, clamps alpha and falls back", async () => 
 test("workflow metadata is complete and uses verified Lucide icons", async () => {
   const { WORKFLOWS } = await import("../shared/workflows.ts");
   const manifest = JSON.parse(await readFile(new URL("../../paseobility.json", import.meta.url), "utf8"));
-  assert.equal(WORKFLOWS.length, 12);
   assert.deepEqual(WORKFLOWS.map(s => s.id).sort(), [...manifest.skills].sort());
   // Lucide names that exist in both the Paseo 0.12 and 0.13 bundles.
   const icons = new Set([

@@ -19,22 +19,15 @@ Name the reader and what they should be able to decide or do after reading.
 Infer routine details; ask only when blocked by something that cannot be found
 or sensibly defaulted. Keep the requested format, length and factual scope.
 
-Check for a specialist only when the task needs domain knowledge, a procedure
-or a tool you lack. Skip this check for ordinary work you already know how to do
-or when an installed skill already covers the task. If needed, pick from the
-installed skills your session lists and read at most one specialist in place,
-or report that none fits.
-Never install or copy skills; retain this harness's verification.
-
 Instruction order, highest first: what the user said in this conversation;
-project instructions; this harness; the specialist's domain guidance.
+project instructions; this harness.
 
 Write in the language the reader uses. For Korean output only, read
 [references/korean-style.md](references/korean-style.md) before drafting.
-For Word, HWP/HWPX, PDF or slides, choose a format specialist in the same
-single specialist check. If none is available, prepare supported text
-and report the format/rendering gap; do not reimplement a file-format tool or
-claim that a plain-text draft is the requested formatted deliverable.
+For Word, HWP/HWPX, PDF or slides without an available format tool, prepare
+supported text and report the format/rendering gap; do not reimplement a
+file-format tool or claim that a plain-text draft is the requested formatted
+deliverable.
 
 ## 2. Gather facts, then outline
 
@@ -83,7 +76,7 @@ Run these checks on the actual final draft and revise what they reveal:
   the reader needs to act, and cut passages that add no usable information.
 - **Language and format:** for Korean output, run the Korean style and rulebook
   self-checks on the final draft. Record unresolved items in the `ps-write`
-  report. Use the chosen specialist's rendering checks for a formatted artifact.
+  report. Use the format tool's rendering checks for a formatted artifact.
 
 Keep brief review evidence beside the artifact or in the reply, as appropriate
 to its format. A missing check stays **unverified**, not done. Do not equate

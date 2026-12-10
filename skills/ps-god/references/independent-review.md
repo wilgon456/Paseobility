@@ -2,10 +2,16 @@
 
 Use only for an explicitly invoked ps-god durable run, after the worker's own
 checks pass. A compact run or ordinary request does not acquire a reviewer.
+It costs a full extra agent run, which is why it is limited to explicit durable
+runs. Before reporting completion, obtain one independent review from a
+separate agent with a different provider and model family.
 
 ## Select and launch one reviewer
 
-Use the [runtime rules](../SKILL.md#runtime) to select the launch path.
+Use the [runtime rules](../SKILL.md#runtime) to select the launch path: a
+separate read-only worker through Orca's `orchestration` skill in Orca, or the
+existing Paseo agent path in Paseo. Standalone runs keep the local run record
+and checks.
 Both the reviewer's provider and actual model family must differ from the
 worker's. Two provider adapters can serve the same family. If the worker is
 Codex, choose a different family rather than another GPT model on a different
@@ -60,8 +66,8 @@ Use a second and final exchange with the same reviewer only when fixes or
 unresolved claims need a recheck. Supply the updated changed files and check
 evidence. Never request a third round. Report findings still open after the
 second, and leave any unmet acceptance criterion unfinished. Record the actual
-reviewer agent/provider/model, review rounds, findings and dispositions in the
-existing RUN.md; the record helper needs no new metadata field. Include the
+reviewer agent/provider/model, review rounds, findings, confirmed fixes,
+unconfirmed claims with reasons and final checks in the existing RUN.md; the record helper needs no new metadata field. Include the
 review outcome and final verification in the handback. In Orca, follow
 `orchestration` for worker completion and cleanup. In Paseo, archive only
 helpers this run owns when their work is complete.

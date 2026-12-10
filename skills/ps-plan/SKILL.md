@@ -17,15 +17,8 @@ Planning does not authorize implementation, installation or external actions.
 Restate the goal, acceptance criteria and constraints in at most five lines.
 Ask only when blocked by something that cannot be found or sensibly defaulted.
 
-Check for a specialist only when the task needs domain knowledge, a procedure
-or a tool you lack. Skip this check for ordinary work you already know how to do
-or when an installed skill already covers the task. If needed, pick from the
-installed skills your session lists and read at most one specialist in place,
-or report that none fits.
-Never install or copy skills; retain this harness's verification.
-
 Instruction order, highest first: what the user said in this conversation;
-project instructions; this harness; the specialist's domain guidance.
+project instructions; this harness.
 
 ## 2. Establish the current state
 

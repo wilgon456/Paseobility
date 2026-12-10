@@ -55,13 +55,6 @@ Before anything else, look for design rules the project already has:
 
 If any exist, follow them, reuse their components and tokens, run their checks, and do not create a second source of truth: no new `DESIGN.md`, no new palette, no new component for a pattern that exists. Apply the workflow below within those rules; use design-check (step 4) unless the project already has a check that renders and measures the page.
 
-Check for a specialist only when the task needs domain knowledge, a procedure
-or a tool you lack. Skip this check for ordinary work you already know how to do
-or when an installed skill already covers the task. If needed, pick from the
-installed skills your session lists and read at most one specialist in place,
-or report that none fits.
-Never install or copy skills; retain this harness's verification.
-
 ## Choose the working depth
 
 When explicitly invoked for planning or preparation only, stop at the requested

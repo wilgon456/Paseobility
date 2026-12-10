@@ -16,10 +16,6 @@ Otherwise, in an Orca session with the CLI available and a reachable runtime
 reported by `orca status`, follow the Orca path. Otherwise proceed without
 harness features.
 
-For durable-run independent review, use a separate read-only worker through
-Orca's `orchestration` skill in Orca, or the existing Paseo agent path in
-Paseo. Standalone runs keep the local run record and checks.
-
 ## Start or resume one run
 
 God mode is a task workflow, not extra permissions or a different model. Work
@@ -40,41 +36,18 @@ For a compact run, keep criteria, TODO and results in the conversation; skip
 helper/record creation, record status and guidance digests. Read playbooks only
 for a durable run; other references apply at their stated triggers. State any
 conditional step you skip and its reason in one concise line (grouping is fine),
-including record creation, specialist checks and reference procedures.
+including record creation and reference procedures.
 All instructions below to write or update RUN.md apply to conversation notes
 in a compact run; they do not require creating a file.
 
-Check for a specialist only when the task needs domain knowledge, a procedure
-or a tool you lack. Skip this check for ordinary work you already know how to do
-or when an installed skill already covers the task. If needed, pick from the
-installed skills your session lists and read at most one specialist in place,
-or report that none fits.
-Never install or copy skills; retain this harness's verification.
-
 1. State the goal, scope and observable acceptance criteria. Infer routine
    details; ask only for missing information that blocks work.
-2. For a durable run, create or find the run record with the installed skill's helper (Node 18+):
-
-   ```text
-   node <skill-dir>/scripts/god-run.mjs init   --root <project-root> --goal "<goal>"
-   node <skill-dir>/scripts/god-run.mjs list   --root <project-root>
-   node <skill-dir>/scripts/god-run.mjs resume --root <project-root> --id <run-id>
-   ```
-
-   Records live in `.paseobility/god/runs/<id>/`; the helper only manages
-   records. Without Node, copy [RUN.md](templates/RUN.md) into a new uniquely
-   named run directory. Keep these local records out of commits.
+2. For a durable run, read [run records](references/run-records.md) before
+   creating, resuming or updating the record.
 3. Fill `RUN.md` with criteria, their observable scenarios and expected check
    results. Keep literal paths, command names and requested
    formats intact. Analysis or preparation ends at the requested deliverable;
-   do not invent implementation or runtime checks for it. Reuse the active run
-   when the user steers the same task. To resume, `list` and pick the run whose
-   goal matches; ask only if several fit.
-   Update the `- Status:` line in `RUN.md` yourself; the helper has no status
-   update or completion command.
-
-Each run has one writer. A second writer creates its own run and, when edits
-overlap, its own worktree. Do not rewrite another run to resolve a conflict.
+   do not invent implementation or runtime checks for it.
 
 ## Plan before substantive work
 
@@ -99,11 +72,7 @@ underlying goal. Record that deliverable separately and retain unmet criteria
 and TODOs in the appropriate unfinished run state; pause only on user request.
 
 For request changes, long-task resumption or delegation, use
-[planning and handoff](references/planning-and-handoff.md). Record the loaded
-God skill's path and version/content digest in `RUN.md`, including references
-used; add other skill identities only when they materially affect the result.
-This is provenance, not enforced version pinning. A changed skill prompts an
-impact check, not automatic invalidation of all earlier work.
+[planning and handoff](references/planning-and-handoff.md).
 
 ## Keep fixed costs proportional
 
@@ -176,19 +145,9 @@ Per-task overhead repeats on every small change, so size it to the change.
 ## Independent review for explicit durable runs
 
 Only an explicitly invoked `ps-god` durable run adds this step. Compact runs
-skip it; ordinary requests never start it. It costs a full extra agent run,
-which is why it is limited to explicit durable runs.
-
-After your own verification passes and before reporting completion, obtain one
-independent review from a separate agent with a different provider and model
-family. Follow [independent review](references/independent-review.md) for
-reviewer selection, the read-only brief and handling findings. Reproduce each
-finding before changing code, fix confirmed defects and re-run verification.
-Use at most two review rounds with the same reviewer; report remaining findings
-as open instead of looping. Record the reviewer identity, findings, confirmed
-fixes, unconfirmed claims with reasons and final checks in `RUN.md`, and report
-the review outcome. If no eligible reviewer is available, state that in one
-line and finish with your own verification and that limitation.
+skip it; ordinary requests never start it. After your own verification passes
+and before reporting completion, read and follow
+[independent review](references/independent-review.md).
 
 ## Finish and hand back
 

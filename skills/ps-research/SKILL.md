@@ -33,13 +33,6 @@ code at a known commit, an official statement for a specific version. Note the
 versions, platforms and dates that matter. If the question is really several,
 answer them separately.
 
-Check for a specialist only when the task needs domain knowledge, a procedure
-or a tool you lack. Skip this check for ordinary work you already know how to do
-or when an installed skill already covers the task. If needed, pick from the
-installed skills your session lists and read at most one specialist in place,
-or report that none fits.
-Never install or copy skills; retain this harness's verification.
-
 ## 2. Read sources in trust order
 
 1. The thing itself: code at a pinned commit or tag, the installed tool's own
