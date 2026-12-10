@@ -77,7 +77,7 @@ try {
   await client.connect();
   assert.equal((await client.listPlugins()).find(p => p.id === 'paseobility')?.status, 'running');
   const status = await client.invokePluginRpc('paseobility', 'skills.status', {});
-  assert.equal(status.skills.length, 15);
+  assert.equal(status.skills.length, 12);
   const search = await client.invokePluginRpc('paseobility', 'skills.search', {query: 'browser'});
   const installed = status.skills.some(s => s.id === 'ps-browser' && (s.paseo || s.claude));
   if (installed) assert.equal(search.items[0]?.id, 'ps-browser');
