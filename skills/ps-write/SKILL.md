@@ -21,20 +21,18 @@ or sensibly defaulted. Keep the requested format, length and factual scope.
 
 Check for a specialist only when the task needs domain knowledge, a procedure
 or a tool you lack. Skip this check for ordinary work you already know how to do
-or when an installed skill already covers the task. If needed and `ps` is installed,
-execute `node <ps-skill-dir>/scripts/skill-catalog.js list --names` once and read its output.
-Report the number listed and the chosen name, or "none fits" only after that read.
-For a clear fit, run `path <name>` with the same script and read at most one specialist
-in place. If `ps` is absent or the command fails, explicitly report that limitation.
+or when an installed skill already covers the task. If needed, pick from the
+installed skills your session lists and read at most one specialist in place,
+or report that none fits.
 Never install or copy skills; retain this harness's verification.
 
 Instruction order, highest first: what the user said in this conversation;
-project instructions; this harness; the catalog specialist's domain guidance.
+project instructions; this harness; the specialist's domain guidance.
 
 Write in the language the reader uses. For Korean output only, read
 [references/korean-style.md](references/korean-style.md) before drafting.
-For Word, HWP/HWPX, PDF or slides, choose a format specialist through `ps` in
-the same single catalog pass. If none is available, prepare supported text
+For Word, HWP/HWPX, PDF or slides, choose a format specialist in the same
+single specialist check. If none is available, prepare supported text
 and report the format/rendering gap; do not reimplement a file-format tool or
 claim that a plain-text draft is the requested formatted deliverable.
 

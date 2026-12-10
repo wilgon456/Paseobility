@@ -3,10 +3,6 @@ import { z } from "zod";
 
 export const SKILLS = [
   {
-    id: "ps",
-    summary: "Choose a local specialist skill and read its original instructions on demand.",
-  },
-  {
     id: "ps-agent-cleanup",
     summary: "Preview and archive disposable Paseo agents and test workspaces.",
   },
@@ -14,10 +10,6 @@ export const SKILLS = [
     id: "ps-browser",
     summary:
       "Reuse an Ego Lite task space or selected Chrome tab, and verify cleanup.",
-  },
-  {
-    id: "ps-cua",
-    summary: "Operate native desktop apps through the Cua Driver.",
   },
   {
     id: "ps-design",
@@ -32,11 +24,6 @@ export const SKILLS = [
   {
     id: "ps-multi",
     summary: "Operate several computers connected through Paseo in parallel.",
-  },
-  {
-    id: "ps-orchestration",
-    summary:
-      "Coordinate multiple agents, tournaments, or debates on explicit request.",
   },
   {
     id: "ps-plan",

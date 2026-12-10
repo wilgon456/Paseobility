@@ -1,14 +1,15 @@
 # Ego browser and native desktop workflow
 
 `ps-browser` operates web pages through the installed Ego runtime guide;
-`ps-cua` handles exact native app windows when required. One task retains its
+`ps-cua` handled exact native app windows when required (removed in v4.0.0;
+Orca's `orca-computer-use` covers native windows). One task retains its
 Ego space ID/Page label and authorized artifact paths across the boundary.
 Cua does not attach another browser controller or bypass Ego user takeover,
 permission prompts, or device choosers. Native output is verified independently
 before resuming the same Ego Page.
 
 - [Browser observations, artifacts, and recovery](../skills/ps-browser/references/interaction.md)
-- [Native companion workflow](../skills/ps-cua/references/ego-companion.md)
+- [Native companion workflow (v3.2.2)](https://github.com/wilgon456/icatdoit/blob/ac7e4ea/skills/ps-cua/references/ego-companion.md)
 - [Ego ownership and completion](../skills/ps-browser/references/ego.md)
 
 ## Verification on 2026-10-24

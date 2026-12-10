@@ -1,7 +1,7 @@
 """Exercise pinned bytes through real Git checkout/archive and repeated installs.
 
 Everything, including Git configuration and install homes, lives in a temporary
-fixture. No network, host skill mutation, Cua runtime, or Paseo connection.
+fixture. No network, host skill mutation, or Paseo connection.
 """
 import importlib.util
 import os
@@ -111,11 +111,11 @@ class TossCheckoutTests(unittest.TestCase):
             command = ['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass',
                        '-File', str(clone / 'scripts/paseobility-install.ps1'),
                        '-TargetHome', str(home), '-Skill', 'ps-toss',
-                       '-WithClaude', '-SkipCuaDriver', '-NoPaseoCheck']
+                       '-WithClaude', '-NoPaseoCheck']
         else:
             command = ['bash', str(clone / 'scripts/paseobility-init.sh'),
                        '--target-home', str(home), '--skill', 'ps-toss',
-                       '--with-claude', '--skip-cua-driver', '--no-paseo-check', '--no-context']
+                       '--with-claude', '--no-paseo-check', '--no-context']
         for cycle in range(3):
             result = subprocess.run(command, cwd=clone, env=self.env,
                                     capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60)

@@ -56,7 +56,8 @@ harness features.
 - A restricted worker keeps its own boundary even when its parent can use Ego.
   Pass delegated file workers a no-browser constraint; keep browser checks in
   the already-authorized controller workflow. Do not reroute a denied action.
-- Native desktop tasks belong to `ps-cua`; HTTP/API and filesystem work do
+- Native desktop tasks belong to a native GUI skill (in Orca,
+  `orca-computer-use`); HTTP/API and filesystem work do
   not require a browser. Explicit headless verification workflows stay explicit.
 
 ## Ego Lite lifecycle
@@ -96,11 +97,11 @@ known actions with an expected-state wait. An action receipt alone is not proof
 of application success; never replay uncertain submissions automatically.
 
 If a task crosses into a native app, keep the Ego space ID and Page label.
-Use `ps-cua`'s runtime guidance to select the native controller, then follow
-its Ego companion workflow for the handoff to the exact native PID/window.
-Return to the same Ego Page with a fresh observation. Ego CSS coordinates and
-Cua window coordinates/tokens are not interchangeable. Do not use Cua to bypass
-Ego's user-control or permission stops, or attach a second browser controller.
+Hand the exact native window to the session's native GUI skill (in Orca,
+`orca-computer-use`), then return to the same Ego Page with a fresh
+observation. Ego CSS coordinates and native window coordinates are not
+interchangeable. Do not use a native controller to bypass Ego's user-control or
+permission stops, or attach a second browser controller.
 
 ## Existing Chrome lifecycle
 

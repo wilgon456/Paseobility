@@ -4,9 +4,7 @@ param(
   [switch]$WithClaude,
   [switch]$NoBackup,
   [switch]$MigrateSkills,
-  [switch]$NoPaseoCheck,
-  [switch]$SkipCuaDriver,
-  [switch]$AllowHostRuntime
+  [switch]$NoPaseoCheck
 )
 
 $ErrorActionPreference = "Stop"
@@ -169,13 +167,50 @@ function Copy-Skills {
     }
   }
 
+  # Skills removed from the package would otherwise keep loading from the old
+  # copy. Move a copy that declares its own name to backup and leave anything
+  # else in place.
+  foreach ($removed in $RemovedSkills) {
+    $dest = Join-Path $Target $removed
+    $entries.Remove($dest)
+    if (-not (Get-Item -LiteralPath $dest -Force -ErrorAction SilentlyContinue)) { continue }
+    if (Test-OwnSkill $dest $removed) {
+      New-Item -ItemType Directory -Force $backupRoot | Out-Null
+      $backupDest = Join-Path $backupRoot $removed
+      if (Test-Path -LiteralPath $backupDest) { throw "Backup collision: $backupDest" }
+      Move-Item -LiteralPath $dest -Destination $backupDest
+      $backupCount += 1
+      Write-Status "remove" "moved $dest to $backupDest"
+    } else {
+      Write-Warning ("left {0} in place: {1} was removed from the package, but this copy is not recognized" -f $dest, $removed)
+    }
+  }
+
   if ($backupCount -gt 0) {
     Write-Status "backup" ("saved {0} existing skill(s) to {1}" -f $backupCount, $backupRoot)
   }
 }
 
+# v4.0.0 removed these skills from the package.
+$RemovedSkills = @("ps", "ps-cua", "ps-orchestration")
+
+# True for a real directory whose SKILL.md front matter declares this name.
+function Test-OwnSkill([string]$Dest, [string]$Name) {
+  $item = Get-Item -LiteralPath $Dest -Force -ErrorAction SilentlyContinue
+  if (-not $item -or -not $item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+    return $false
+  }
+  $skillFile = Join-Path $Dest "SKILL.md"
+  $skillItem = Get-Item -LiteralPath $skillFile -Force -ErrorAction SilentlyContinue
+  if (-not $skillItem -or ($skillItem.Attributes -band [IO.FileAttributes]::ReparsePoint)) { return $false }
+  $content = Get-Content -LiteralPath $skillFile -Raw
+  if ($content -notmatch '\A---\r?\n(?<header>[\s\S]*?)\r?\n---(?:\r?\n|$)') { return $false }
+  $namePattern = '(?m)^name: [''" ]*' + [regex]::Escape($Name) + '[''" ]*\r?$'
+  return ($Matches['header'] -match $namePattern)
+}
+
 $RetiredSkills = [ordered]@{
-  "paseo-agent-tournament" = "ps-orchestration"
+  "paseo-agent-tournament" = ""
   "paseo-session-brief" = "ps-project"
   "paseo-project-bootstrap" = "ps-project"
   "paseo-computer-use" = "ps-browser"
@@ -183,11 +218,11 @@ $RetiredSkills = [ordered]@{
   # v3.0.0 renamed every skill from paseo-<name> to ps-<name>.
   "paseo-agent-cleanup" = "ps-agent-cleanup"
   "paseo-browser" = "ps-browser"
-  "paseo-cua" = "ps-cua"
+  "paseo-cua" = ""
   "paseo-design" = "ps-design"
   "paseo-god" = "ps-god"
   "paseo-multi" = "ps-multi"
-  "paseo-orchestration" = "ps-orchestration"
+  "paseo-orchestration" = ""
   "paseo-project" = "ps-project"
   "paseo-research" = "ps-research"
   "paseo-share" = "ps-share"
@@ -211,20 +246,8 @@ function Check-Retired([string]$Target) {
       throw "Replacement source missing: $($entry.Value)"
     }
     $dest = Join-Path $Target $entry.Key
-    $item = Get-Item -LiteralPath $dest -Force -ErrorAction SilentlyContinue
-    if (-not $item) { continue }
-    $skillFile = Join-Path $dest "SKILL.md"
-    $skillItem = Get-Item -LiteralPath $skillFile -Force -ErrorAction SilentlyContinue
-    if (-not $item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
-        -not $skillItem -or ($skillItem.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
-      throw "Refusing unrecognized retired skill: $dest"
-    }
-    $namePattern = '(?m)^name: [''" ]*' + [regex]::Escape($entry.Key) + '[''" ]*\r?$'
-    $content = Get-Content -LiteralPath $skillFile -Raw
-    if ($content -notmatch '\A---\r?\n(?<header>[\s\S]*?)\r?\n---(?:\r?\n|$)') {
-      throw "Refusing unrecognized retired skill: $dest"
-    }
-    if ($Matches['header'] -notmatch $namePattern) {
+    if (-not (Get-Item -LiteralPath $dest -Force -ErrorAction SilentlyContinue)) { continue }
+    if (-not (Test-OwnSkill $dest $entry.Key)) {
       throw "Refusing unrecognized retired skill: $dest"
     }
   }
@@ -270,35 +293,11 @@ function Install-SelectedSkills {
     Copy-Skills (Join-Path $TargetHome ".claude\skills") (Join-Path $TargetHome ".claude\skills-backups")
   } else {
     Write-Status "skip" "Claude skills not touched. Pass -WithClaude to install there."
-  }
-
-  # Ensure the Cua Driver runtime when ps-cua (or the full package) is selected.
-  # Idempotent: an existing driver is reused, never auto-upgraded.
-  $wantsRuntime = ($Skill.Count -eq 0 -or (Selected-Skill "ps-cua"))
-  Write-Host ""
-  if (-not $wantsRuntime) {
-    Write-Status "skip" "Cua Driver runtime not requested for this skill selection."
-  } elseif ($SkipCuaDriver) {
-    Write-Status "skip" "Cua Driver runtime install skipped (-SkipCuaDriver)."
-  } elseif ($TargetHome -ne $env:USERPROFILE -and -not $AllowHostRuntime) {
-    Write-Status "skip" "Cua Driver runtime install skipped for custom -TargetHome ($TargetHome); pass -AllowHostRuntime to install on the real host."
-  } else {
-    # Host runtime: use the driver's normal host binary location (or the
-    # PASEOBILITY_CUA_BIN_DIR test hook). The custom -TargetHome only redirects
-    # the skill copy, so it must not redirect the driver.
-    $runtimeStatus = "installed"
-    try {
-      & (Join-Path $ScriptDir "paseobility-cua-driver.ps1")
-      if ($LASTEXITCODE -ne 0) { $runtimeStatus = "failed" }
-    } catch {
-      $runtimeStatus = "failed"
-      Write-Status "error" $_.Exception.Message
-    }
-    if ($runtimeStatus -eq "failed") {
-      Write-Host ""
-      Write-Host "Skills were copied, but the Cua Driver runtime setup failed." -ForegroundColor Red
-      Write-Host "Installation may be incomplete (partial files possible). Resolve the error above and re-run, or pass -SkipCuaDriver to install skills only."
-      exit 1
+    foreach ($removed in $RemovedSkills) {
+      $dest = Join-Path $TargetHome ".claude\skills\$removed"
+      if (Get-Item -LiteralPath $dest -Force -ErrorAction SilentlyContinue) {
+        Write-Warning ("{0} was removed from the package; rerun with -WithClaude to remove {1}" -f $removed, $dest)
+      }
     }
   }
 

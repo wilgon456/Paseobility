@@ -128,7 +128,7 @@ export async function installSkills(source, home, backup, ids) {
         continue;
       await fs.mkdir(root, { recursive: true });
       for (const id of ids) {
-        if (!/^(?:ps|ps-[a-z0-9-]+)$/.test(id)) throw Error("Invalid skill name.");
+        if (!/^ps-[a-z0-9-]+$/.test(id)) throw Error("Invalid skill name.");
         const from = join(source, "skills", id),
           target = join(root, id),
           saved = join(backup, owner, id);
@@ -173,7 +173,6 @@ export async function installSkills(source, home, backup, ids) {
       // new one would load both, so move a recognized old copy to the backup.
       // Links and directories that do not declare the old name are left alone.
       for (const id of ids) {
-        if (id === "ps") continue; // The catalog has no paseo- predecessor.
         const legacy = "paseo-" + id.slice(3),
           target = join(root, legacy),
           saved = join(backup, owner, legacy);

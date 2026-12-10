@@ -1,5 +1,23 @@
 # 릴리스 이력
 
+## 2026-12-10 · 스킬 12개로 정리, Paseo는 0.19.1에서 동결 (v4.0.0)
+
+- `ps-orchestration`, `ps-cua`, `ps`를 뺐습니다. 이유와 스킬을 넣고 빼는 기준은
+  [범위](scope.ko.md)에 있습니다. 설치 스크립트를 다시 실행하면 이 스킬들의
+  설치본을 백업으로 옮기고 설치 스크립트가 만든 Claude 링크를 지웁니다. 자기
+  이름을 적지 않은 사본은 그대로 두고 경고합니다.
+- `ps-cua`와 함께 Cua Driver 설치 스크립트와 doctor의 Cua·MCP 점검을 뺐습니다.
+  설치 스크립트는 `--skip-cua-driver`, `--allow-host-runtime`, `-SkipCuaDriver`,
+  `-AllowHostRuntime`을 더 받지 않고, doctor는 `--check-mcp`, `--cua-bin`,
+  `--cua-bin-dir`을 더 받지 않습니다. doctor JSON 스키마는
+  `paseobility-doctor/v2`가 되었고 `cua`, `mcp`, `manual_e2e` 항목이 빠졌습니다.
+- `ps-design`, `ps-god`, `ps-plan`, `ps-research`, `ps-write`는 빠진 목록
+  스크립트 대신 세션에 보이는 설치된 스킬에서 전문 스킬을 고릅니다.
+- Paseo 지원을 0.19.1에서 동결했습니다. 매시간 돌던 호환 확인 예약 실행을
+  껐습니다.
+- README를 줄였습니다. 검증 기록과 스킬별 설명이 있는 v3.2.2 README는
+  [readme-v3.ko.md](readme-v3.ko.md)로 보관합니다.
+
 ## 2026-12-04 · Paseo 0.19 호환 및 개발 의존성 업데이트 (v3.2.2)
 
 - 플러그인이 Paseo 0.19.0과 0.19.1을 지원합니다. 두 버전 모두 배포된 컴파일러와
@@ -493,7 +511,7 @@ v2.8.2에서 더한 웹·앱 프론트 워크플로 `/paseo-design`을 v2.8.3에
 - 현재 동작(이후 변경): 이제 JavaScript로 페이지 상태를 바꿀 수 있고, 재사용
   가능한 에이전트 로그인 프로필이 있으며, CloakBrowser가 실패하면 Paseo
   `browser_*`나 Playwright CLI로 전환하고 어떤 백엔드인지 밝힙니다.
-  [`/paseo-browser`](../README.ko.md#paseo-browser) 참고.
+  [`/paseo-browser`](readme-v3.ko.md#paseo-browser) 참고.
 
 ### Paseo 0.10.2 계약 확인(앱/소스), 라이브 데몬은 그대로
 
@@ -546,7 +564,7 @@ v2.8.1은 Windows 전용 Cua Driver 설치 충돌을 고치고 읽기 전용 진
   `skills/ps-cua/references/recovery.md`는 제한적 재시도, 권한 흐름, 그리고
   `verify_state: unknown`이 통과가 아님을 정리합니다.
 
-[Doctor와 테스트](../README.ko.md#doctor와-테스트), [이번 릴리스 테스트](../README.ko.md#이번-릴리스v281-테스트--위-기기-행과-별개) 참고.
+[Doctor와 테스트](readme-v3.ko.md#doctor와-테스트), [이번 릴리스 테스트](readme-v3.ko.md#이번-릴리스v281-테스트--위-기기-행과-별개) 참고.
 
 ---
 
@@ -609,7 +627,7 @@ v2.7.0 시점에 확인했고 [호환성 보고서](compatibility-0.9.0-beta.2.m
 2026-09-21 Apple Silicon macOS 26.6.2 한 대(Cua Driver 0.28.2)이고, Intel macOS와
 Windows, 격리된 upstream PR 빌드에 대한 **사용자 보고** 사례는 날짜별 매트릭스와 함께
 [Cua 플랫폼 검증 상태](cua-platform-validation.md)에 정리되어 있습니다. 2026-09-22
-기준 요약은 아래 [검증 상태](../README.ko.md#검증-상태)를 참고하세요.
+기준 요약은 아래 [검증 상태](readme-v3.ko.md#검증-상태)를 참고하세요.
 
 | 스킬 | 사용 범위 |
 | --- | --- |

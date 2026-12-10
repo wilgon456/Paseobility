@@ -1,8 +1,6 @@
 name: Paseo release compatibility
 
 on:
-  schedule:
-    - cron: '17 * * * *'
   pull_request:
     paths:
       - '.github/workflows/paseo-release-compatibility.yml'

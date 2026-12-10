@@ -19,15 +19,13 @@ Ask only when blocked by something that cannot be found or sensibly defaulted.
 
 Check for a specialist only when the task needs domain knowledge, a procedure
 or a tool you lack. Skip this check for ordinary work you already know how to do
-or when an installed skill already covers the task. If needed and `ps` is installed,
-execute `node <ps-skill-dir>/scripts/skill-catalog.js list --names` once and read its output.
-Report the number listed and the chosen name, or "none fits" only after that read.
-For a clear fit, run `path <name>` with the same script and read at most one specialist
-in place. If `ps` is absent or the command fails, explicitly report that limitation.
+or when an installed skill already covers the task. If needed, pick from the
+installed skills your session lists and read at most one specialist in place,
+or report that none fits.
 Never install or copy skills; retain this harness's verification.
 
 Instruction order, highest first: what the user said in this conversation;
-project instructions; this harness; the catalog specialist's domain guidance.
+project instructions; this harness; the specialist's domain guidance.
 
 ## 2. Establish the current state
 

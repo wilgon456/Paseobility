@@ -1,5 +1,25 @@
 # Release history
 
+## 2026-12-10 · Twelve skills, Paseo frozen at 0.19.1 (v4.0.0)
+
+- Removed `ps-orchestration`, `ps-cua` and `ps`. [Scope](scope.md) gives the
+  reasons and the rule for adding or removing skills. Running the installer
+  again moves their installed copies to backup and deletes the Claude links it
+  created; a copy that does not declare its own name is left with a warning.
+- The Cua Driver installer scripts and the doctor's Cua and MCP checks were
+  removed with `ps-cua`. The installers no longer accept `--skip-cua-driver`,
+  `--allow-host-runtime`, `-SkipCuaDriver` or `-AllowHostRuntime`, and the
+  doctor no longer accepts `--check-mcp`, `--cua-bin` or `--cua-bin-dir`. The
+  doctor JSON schema is now `paseobility-doctor/v2` without the `cua`, `mcp` and
+  `manual_e2e` sections.
+- `ps-design`, `ps-god`, `ps-plan`, `ps-research` and `ps-write` pick a
+  specialist from the installed skills the session lists instead of running the
+  removed catalog script.
+- Paseo support is frozen at 0.19.1. The hourly compatibility workflow no longer
+  runs on a schedule.
+- The README was shortened. The v3.2.2 README, with its verification records
+  and per-skill details, is kept as [readme-v3.md](readme-v3.md).
+
 ## 2026-12-04 · Paseo 0.19 compatibility and dependency updates (v3.2.2)
 
 - The plugin supports Paseo 0.19.0 and 0.19.1. Both releases passed the
@@ -521,7 +541,7 @@ This section records cumulative changes to the then **7-skill** package.
 - Current behaviour (later change): JavaScript may now change page state,
   reusable agent login profiles exist, and when CloakBrowser fails the skill
   switches to Paseo `browser_*` or the Playwright CLI and names the backend. See
-  [`/paseo-browser`](../README.md#paseo-browser).
+  [`/paseo-browser`](readme-v3.md#paseo-browser).
 
 ### Paseo 0.10.2 contract check (app/source), live daemon unchanged
 
@@ -575,8 +595,8 @@ diagnostics helper plus offline tests. It ships no Cua or Paseo binary change.
   validator). `skills/ps-cua/references/recovery.md` documents bounded retry,
   the permission flow, and that `verify_state: unknown` is not a pass.
 
-See [Doctor and tests](../README.md#doctor-and-tests) and
-[Current release testing](../README.md#current-release-testing-v281--separate-from-the-device-rows-above).
+See [Doctor and tests](readme-v3.md#doctor-and-tests) and
+[Current release testing](readme-v3.md#current-release-testing-v281--separate-from-the-device-rows-above).
 
 ---
 
@@ -598,7 +618,7 @@ Selecting `paseo-cua`, or installing the full package, also prepares the trycua 
 - The Cua Driver ships product telemetry **enabled by default** (the installer does not change it). You can inspect or disable it yourself with `cua-driver telemetry status` / `cua-driver telemetry disable`; Paseobility never changes that setting. Collection details were not independently audited — see the [platform validation status](cua-platform-validation.md).
 - A manual `cp -R` / `Copy-Item` copies documents only and cannot auto-install the Cua Driver runtime.
 
-The package now has **11 skills**. [`/paseo-toss`](paseo-toss.md) bundles the official Apps-in-Toss Harness workflows; console OAuth and optional debugger setup are separate from installation. `/paseo-god` adds an explicit task workflow; its v0 validation is recorded separately in [the God guide](paseo-god.md). CLI/MCP tool-schema compatibility was checked for the prior six skills at v2.7.0 and is recorded in the linked [compatibility report](compatibility-0.9.0-beta.2.md), which does **not** cover `paseo-cua`, `paseo-design`, `paseo-multi` or `paseo-god` — the six-skill record must not be read as covering the later skills. `paseo-cua` is **preview / limited validation**, not broad stable Mac and Windows support. Its only directly verified boundary is a single Apple Silicon macOS 26.6.2 host on 2026-09-21 with Cua Driver 0.28.2; separate **user-reported** passes on Intel macOS and Windows, plus an isolated upstream PR build, are recorded with a dated matrix in the [Cua platform validation status](cua-platform-validation.md). See [Verification status](../README.md#verification-status) below for the compact 2026-09-22 summary.
+The package now has **11 skills**. [`/paseo-toss`](paseo-toss.md) bundles the official Apps-in-Toss Harness workflows; console OAuth and optional debugger setup are separate from installation. `/paseo-god` adds an explicit task workflow; its v0 validation is recorded separately in [the God guide](paseo-god.md). CLI/MCP tool-schema compatibility was checked for the prior six skills at v2.7.0 and is recorded in the linked [compatibility report](compatibility-0.9.0-beta.2.md), which does **not** cover `paseo-cua`, `paseo-design`, `paseo-multi` or `paseo-god` — the six-skill record must not be read as covering the later skills. `paseo-cua` is **preview / limited validation**, not broad stable Mac and Windows support. Its only directly verified boundary is a single Apple Silicon macOS 26.6.2 host on 2026-09-21 with Cua Driver 0.28.2; separate **user-reported** passes on Intel macOS and Windows, plus an isolated upstream PR build, are recorded with a dated matrix in the [Cua platform validation status](cua-platform-validation.md). See [Verification status](readme-v3.md#verification-status) below for the compact 2026-09-22 summary.
 
 | Skill | Scope |
 | --- | --- |

@@ -3,7 +3,7 @@
 #
 # The diagnostics themselves live in paseobility-doctor.py (stdlib only) so the
 # same logic runs on macOS, Linux, and Windows. Arguments are passed through,
-# including --root, --source-root, --target-home, --json, and --check-mcp.
+# including --root, --source-root, --target-home and --json.
 #
 # Diagnostics are optional: the installers treat a non-zero exit here as
 # "diagnostics unavailable", never as an installation failure, so a host without

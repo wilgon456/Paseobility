@@ -40,17 +40,15 @@ For a compact run, keep criteria, TODO and results in the conversation; skip
 helper/record creation, record status and guidance digests. Read playbooks only
 for a durable run; other references apply at their stated triggers. State any
 conditional step you skip and its reason in one concise line (grouping is fine),
-including record creation, catalog discovery and reference procedures.
+including record creation, specialist checks and reference procedures.
 All instructions below to write or update RUN.md apply to conversation notes
 in a compact run; they do not require creating a file.
 
 Check for a specialist only when the task needs domain knowledge, a procedure
 or a tool you lack. Skip this check for ordinary work you already know how to do
-or when an installed skill already covers the task. If needed and `ps` is installed,
-execute `node <ps-skill-dir>/scripts/skill-catalog.js list --names` once and read its output.
-Report the number listed and the chosen name, or "none fits" only after that read.
-For a clear fit, run `path <name>` with the same script and read at most one specialist
-in place. If `ps` is absent or the command fails, explicitly report that limitation.
+or when an installed skill already covers the task. If needed, pick from the
+installed skills your session lists and read at most one specialist in place,
+or report that none fits.
 Never install or copy skills; retain this harness's verification.
 
 1. State the goal, scope and observable acceptance criteria. Infer routine
@@ -155,7 +153,7 @@ Per-task overhead repeats on every small change, so size it to the change.
   when it clearly saves time or catches risk worth its token cost, and say so.
   When the installed base skills are present, use `paseo-advisor` for a second
   opinion and `paseo-committee` when planning is stuck; otherwise keep this
-  behavior. Large fan-outs or tournaments belong to `ps-orchestration`.
+  behavior. Large fan-outs belong to Orca `orchestration`.
 - Preserve unrelated work. Update the TODO after meaningful outcomes. Record
   decisions, changed paths, check results and the next step; no secrets or raw
   transcripts.

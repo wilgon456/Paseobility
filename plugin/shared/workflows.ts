@@ -1,14 +1,5 @@
 export const WORKFLOWS = [
   {
-    id: "ps",
-    icon: "FolderSearch",
-    glyph: "S",
-    en: { title: "Local skill catalog", hint: "Choose a specialist for your task" },
-    title: "로컬 스킬 목록",
-    hint: "작업에 맞는 전문 스킬 선택",
-    placeholder: "예: 이 작업에 맞는 로컬 스킬을 골라줘…",
-  },
-  {
     id: "ps-browser",
     icon: "Globe",
     glyph: "B",
@@ -16,15 +7,6 @@ export const WORKFLOWS = [
     title: "브라우저 작업",
     hint: "사이트 확인, 폼 입력, 화면 검증",
     placeholder: "예: https://example.com에서 요금제를 비교해줘…",
-  },
-  {
-    id: "ps-cua",
-    icon: "MousePointerClick",
-    glyph: "C",
-    en: { title: "Desktop apps", hint: "Operate Mac and Windows apps" },
-    title: "데스크톱 앱 조작",
-    hint: "Mac·Windows 앱의 화면 조작",
-    placeholder: "예: 열려 있는 앱에서 설정 상태를 확인해줘…",
   },
   {
     id: "ps-project",
@@ -124,15 +106,6 @@ export const WORKFLOWS = [
     title: "완료까지 실행",
     hint: "명확한 범위와 완료 조건으로 작업",
     placeholder: "목표, 작업 범위, 완료 조건을 적어주세요…",
-  },
-  {
-    id: "ps-orchestration",
-    icon: "Users",
-    glyph: "O",
-    en: { title: "Multi-agent work", hint: "Split roles, compare, debate" },
-    title: "여러 에이전트 협업",
-    hint: "역할 분담, 비교, 토론",
-    placeholder: "예: 두 에이전트가 이 설계의 장단점을 비교해줘…",
   },
 ] as const;
 

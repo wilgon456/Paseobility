@@ -16,7 +16,6 @@ export function getSkillStatus() {
   const bins = [
     ...(process.env.PATH ?? "").split(delimiter).filter(Boolean),
     join(home, ".local", "bin"),
-    join(home, ".cua-driver", "bin"),
   ];
   const binary = (name: string) =>
     bins.some(
@@ -28,13 +27,6 @@ export function getSkillStatus() {
     platform: os,
     tools: [
       { id: "ego", label: "Ego Lite CLI", detected: binary("ego-browser") },
-      {
-        id: "cua",
-        label: "Cua Driver",
-        detected:
-          binary("cua-driver") ||
-          (os === "darwin" && existsSync("/Applications/CuaDriver.app")),
-      },
     ],
     skills: SKILLS.map(({ id }) => ({
       id,

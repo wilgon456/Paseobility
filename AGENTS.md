@@ -87,13 +87,10 @@ records for other skills.
 
 ## Consolidated skill migration
 
-The package contains fifteen skills. `ps-plan` and `ps-write` are explicit-only
+The package contains twelve skills. v4.0.0 removed `ps`, `ps-cua` and
+`ps-orchestration`; see `docs/scope.md`. `ps-plan` and `ps-write` are explicit-only
 planning and writing harnesses; install either with `--skill <name>` (PowerShell:
-`-Skill <name>`). They check the local catalog once when available and retain
-their own evidence checks. `ps` is the explicit, on-demand local
-skill catalog: it lists skills across agent homes and reads a selected skill's
-original `SKILL.md` without installing or copying it. Install it alone with
-`--skill ps` (PowerShell: `-Skill ps`). `ps-toss` wraps the official Toss
+`-Skill <name>`). They retain their own evidence checks. `ps-toss` wraps the official Toss
 Apps-in-Toss Harness for planning, scaffolding, development, phone testing and
 pre-launch review; install it alone with `--skill ps-toss`. Console OAuth and
 provider-specific debugger setup remain separate from copying the skill. `ps-god` is explicit-only task execution,
@@ -101,11 +98,9 @@ verification and resumption; install it alone with
 `./scripts/paseobility-init.sh --skill ps-god --no-context` (Windows:
 `.\scripts\paseobility-install.ps1 -Skill ps-god`). Its Node helper creates
 local run records only; it does not execute tasks or save native memory.
-`ps-design` is the web and app frontend workflow; its `scripts/design-check.mjs` renders a page at phone, tablet and desktop widths in headless Ego Lite on macOS or Chrome/Playwright Chromium (Ego is never auto-selected on Windows, where every launch opens the Default apps settings window; Microsoft Edge is never auto-selected) and must report zero errors before UI work is called done. `paseo-agent-tournament` is comparison mode
-in `ps-orchestration`; `paseo-session-brief` and `paseo-project-bootstrap`
-are brief/setup modes in `ps-project`. `ps-cua` drives native desktop
-apps through the separately installed trycua Cua Driver when a task needs a
-native app GUI; ordinary web page work stays with `ps-browser`, which defaults to
+`ps-design` is the web and app frontend workflow; its `scripts/design-check.mjs` renders a page at phone, tablet and desktop widths in headless Ego Lite on macOS or Chrome/Playwright Chromium (Ego is never auto-selected on Windows, where every launch opens the Default apps settings window; Microsoft Edge is never auto-selected) and must report zero errors before UI work is called done. `paseo-session-brief` and `paseo-project-bootstrap`
+are brief/setup modes in `ps-project`. Ordinary web page work stays with
+`ps-browser`, which defaults to
 Ego Lite for ordinary web work: one TaskSpace and its existing task tab, reused
 across rounds, with explicit completion through Ego's current runtime guide.
 An explicitly selected Chrome keeps the existing-window workflow. Missing Ego,
@@ -125,66 +120,20 @@ installed. When the installer warns that an old copy still sits beside the new
 one, tell the user: both would load until they approve the migration.
 Never delete private skill-library/runtime data. Report the backup path.
 
-## Cua Driver runtime
-
-Selecting `ps-cua`, or installing the full package, also ensures the trycua
-Cua Driver runtime through `scripts/paseobility-cua-driver.sh` (Windows:
-`scripts/paseobility-cua-driver.ps1`). A driver counts as present only when
-`cua-driver --version` succeeds; an existing working driver is reused and never
-auto-upgraded. A candidate that exists but fails `--version` is reported as
-broken and left untouched (non-zero exit), never overwritten. Selecting only
-other skills has no driver side effects.
-
-- The helper fetches the pinned installer scripts (commit
-  `81f3e1bbc0d113c1a33a71b4150fb6ece6a5e9cd`, Cua Driver `0.39.0`) and runs
-  them from a temp directory. It never edits PATH or registers MCP config, and
-  it never starts the daemon: the pinned `install.sh` / `_install-rust.sh` only
-  resolve/download a release and stop stale daemons
-  (https://github.com/trycua/cua/blob/81f3e1bbc0d113c1a33a71b4150fb6ece6a5e9cd/libs/cua-driver/scripts/).
-  An explicit `CUA_DRIVER_RS_VERSION` pin outranks the installer's baked
-  version, and the pinned installer refuses withdrawn releases. The pin is a
-  source/schema-reviewed contract; `0.28.2` remains the last version exercised
-  end-to-end. The 0.39.0 installer stops this user's release-driver processes
-  and unregisters other Cua app copies without deleting their files. An
-  explicit runtime upgrade needs session/process checks and an archive backup;
-  it is distinct from the helper's existing-driver reuse policy. See
-  `docs/dependency-validation-2026-11-06.md` for verification and limitations.
-- On Windows the helper installs into a private, Paseobility-owned staging bin
-  and then publishes only the executable set (`cua-driver.exe`,
-  `cua-driver-uia.exe`, `cua-cursor-theme.exe`) into the shared bin dir. It does
-  not hand the shared dir to the upstream installer, which requires a free path
-  for its directory junction and refuses an existing non-junction directory. It
-  never overwrites an existing binary (identical content is left alone; a
-  differing collision aborts), rolls back only the files its own run added on
-  failure, restores the process environment, and removes a staged junction as a
-  link rather than recursing through it.
-- `--skip-cua-driver` / `-SkipCuaDriver` installs skills only
-  (docs-only/offline).
-- A custom `--target-home` / `-TargetHome` skips the real-host runtime by
-  default and logs why. `--allow-host-runtime` / `-AllowHostRuntime` allows real
-  host runtime installation even when the skills `--target-home` is custom; the
-  driver still installs at its normal host location (macOS writes
-  `/Applications/CuaDriver.app` and `~/.cua-driver`), so it is not a sandbox.
-  Do not repurpose `HOME` for tests.
-- A runtime failure exits non-zero and states that skills were copied but the
-  runtime setup failed (installation may be incomplete). Re-run or pass the skip
-  flag.
-- macOS Accessibility and Screen Recording grants stay manual. Binary presence
-  is not permission readiness.
-- A raw `cp -R` / `Copy-Item` copies documents only and cannot install the
-  driver; use the installers for the runtime.
+Every install run also moves a copy of a removed skill (`ps`, `ps-cua`,
+`ps-orchestration`) that declares its own name to the same backup directory and
+deletes the Claude link `../../.agents/skills/<name>` that the installer
+created. A copy with another name is left in place with a warning. Without
+`--with-claude`, the installer leaves `~/.claude/skills` alone and warns about
+removed entries there.
 
 ## Diagnostics
 
 `./scripts/paseobility-doctor.sh --root /path/to/project` (macOS/Linux) and
 `.\scripts\paseobility-doctor.ps1 -Root .` (Windows) are thin wrappers over the
 read-only, bounded `scripts/paseobility-doctor.py` (Python 3 stdlib). It reports
-skill source/install integrity, Paseo version/reachability, Cua version,
-permissions, and MCP separately; `--json` is a deterministic, redacted, shareable
-report. `--check-mcp` is explicit-only and probes MCP protocol/tools discovery
-over one stdio connection; it is not a GUI end-to-end test. An absent,
-not-checked, or unknown Cua state is never success, and no GUI probe runs
-implicitly. A successful `paseo daemon status --json` exit code does not prove
+skill source/install integrity and Paseo version/reachability separately;
+`--json` is a deterministic, redacted, shareable report. A successful `paseo daemon status --json` exit code does not prove
 the daemon is reachable: doctor inspects `connectedDaemon`, and `not_probed` or
 `unreachable` is never a readiness pass.
 
@@ -257,6 +206,8 @@ unless `-NoBackup` is passed. Changed files retain a backup even with that flag.
 ## Paseo CLI detection
 
 Paseo CLI is useful for diagnosis but not required for copying skills.
+Paseo support is frozen at 0.19.1: the hourly compatibility workflow no longer
+runs, and newer Paseo releases are not tracked. The records below are history.
 The current local compatibility baseline is Paseo 0.10.2; see
 `docs/compatibility-0.10.2.md` for verified layers and limitations (the
 `docs/compatibility-0.9.0-beta.2.md` record is retained as history). Paseo

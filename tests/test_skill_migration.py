@@ -19,7 +19,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 RETIRED = ("paseo-agent-tournament", "paseo-session-brief",
-           "paseo-project-bootstrap", "paseo-computer-use", "paseo-skill-save")
+           "paseo-project-bootstrap", "paseo-computer-use", "paseo-skill-save",
+           "paseo-cua", "paseo-orchestration")
 
 # Only symlink failures that mean "this host cannot create a symlink" are
 # skipped; anything else (ENOENT, EIO, ...) is a real regression and re-raised.
@@ -47,8 +48,7 @@ def assert_ps_write_vendor(test, home):
 
 def doctor_receipt(home, details=True):
     args = [sys.executable, str(ROOT / "scripts/paseobility-doctor.py"), "--json",
-            "--target-home", str(home), "--paseo", str(home / "absent"),
-            "--cua-bin", str(home / "absent")]
+            "--target-home", str(home), "--paseo", str(home / "absent")]
     if details:
         args.append("--file-details")
     return json.loads(subprocess.check_output(args))["install_receipt"]
@@ -102,7 +102,7 @@ class SkillMigrationTests(unittest.TestCase):
         unrelated.write_text("unrelated")
         self.assert_success(self.install("--migrate-skills", "--with-claude"))
         expected = json.loads((ROOT / "paseobility.json").read_text())["skills"]
-        self.assertEqual(len(expected), 15)
+        self.assertEqual(len(expected), 12)
         for base in (".agents", ".claude"):
             for name in RETIRED:
                 self.assertFalse((self.home / base / "skills" / name).exists())
@@ -115,15 +115,45 @@ class SkillMigrationTests(unittest.TestCase):
         self.assertEqual(private.read_text(), "untouched")
         self.assertEqual(unrelated.read_text(), "unrelated")
 
-    def test_catalog_only_install_has_no_legacy_predecessor_or_runtime_side_effect(self):
-        old = self.home / ".agents/skills/paseo-/SKILL.md"
-        old.parent.mkdir(parents=True)
-        old.write_text("---\nname: paseo-\n---\nkeep")
-        self.assert_success(self.install("--skill", "ps", "--migrate-skills"))
-        self.assertTrue((self.home / ".agents/skills/ps/scripts/skill-catalog.js").is_file())
-        self.assertEqual(old.read_text(), "---\nname: paseo-\n---\nkeep")
-        self.assertTrue((self.home / ".paseobility/updates/installed.json").is_file())
-        self.assertFalse((self.home / ".cua-driver").exists())
+    def test_removed_skills_move_to_backup_and_links_are_removed(self):
+        self.assert_success(self.install("--skill", "ps-share", "--with-claude"))
+        receipt = self.home / ".paseobility/updates/installed.json"
+        data = json.loads(receipt.read_bytes())
+        for name in ("ps", "ps-cua"):
+            dest = self.home / ".agents/skills" / name
+            dest.mkdir(parents=True)
+            (dest / "SKILL.md").write_text(f"---\nname: {name}\n---\n")
+            (dest / "local-note.txt").write_text(f"preserve {name}")
+            data["files"].append({"path": str(dest.resolve()), "hashes": {"SKILL.md": "0" * 64}})
+        for name in ("ps", "ps-orchestration"):
+            (self.home / ".claude/skills" / name).symlink_to(f"../../.agents/skills/{name}")
+        foreign = self.home / ".agents/skills/ps-orchestration/SKILL.md"
+        foreign.parent.mkdir(parents=True)
+        foreign.write_text("---\nname: someone-else\n---\n")
+        receipt.write_text(json.dumps(data))
+
+        result = self.install("--skill", "ps-share", "--with-claude")
+        self.assert_success(result)
+        for name in ("ps", "ps-cua"):
+            self.assertFalse((self.home / ".agents/skills" / name).exists())
+            copies = list((self.home / ".agents/skills-backups").glob(f"*/{name}/local-note.txt"))
+            self.assertEqual([c.read_text() for c in copies], [f"preserve {name}"])
+        for name in ("ps", "ps-orchestration"):
+            self.assertFalse((self.home / ".claude/skills" / name).is_symlink())
+        self.assertEqual(foreign.read_text(), "---\nname: someone-else\n---\n")
+        self.assertIn("not recognized", result.stderr)
+        paths = [Path(item["path"]).name for item in json.loads(receipt.read_bytes())["files"]]
+        self.assertNotIn("ps", paths)
+        self.assertNotIn("ps-cua", paths)
+        self.assertIn("ps-share", paths)
+
+    def test_removed_skill_links_are_reported_without_claude_flag(self):
+        (self.home / ".claude/skills").mkdir(parents=True)
+        (self.home / ".claude/skills/ps-cua").symlink_to("../../.agents/skills/ps-cua")
+        result = self.install("--skill", "ps-share")
+        self.assert_success(result)
+        self.assertTrue((self.home / ".claude/skills/ps-cua").is_symlink())
+        self.assertIn("rerun with --with-claude", result.stderr)
 
     def test_link_receipt_and_reinstall_preserve_link(self):
         args = ("--skill", "ps-project", "--with-claude")
@@ -135,11 +165,11 @@ class SkillMigrationTests(unittest.TestCase):
         self.assert_success(self.install(*args))
         self.assertEqual(claude.lstat().st_ino, inode)
         self.assertFalse((self.home / ".claude/skills-backups").exists())
-        self.assert_success(self.install("--skill", "ps"))
+        self.assert_success(self.install("--skill", "ps-share"))
         info = doctor_receipt(self.home)
         self.assertEqual(info["status"], "ok")
         self.assertEqual(info["skills"]["ps-project"]["claude_layout"], "correct_link")
-        self.assertEqual(info["skills"]["ps"]["claude_layout"], "missing")
+        self.assertEqual(info["skills"]["ps-share"]["claude_layout"], "missing")
 
     def test_missing_perl_modules_force_backups_and_preserve_receipt(self):
         self.assert_success(self.install("--skill", "ps-project", "--claude-copy"))
@@ -155,7 +185,7 @@ class SkillMigrationTests(unittest.TestCase):
         shim.chmod(0o755)
         env = dict(os.environ, PATH=str(shim_dir) + os.pathsep + os.environ["PATH"])
 
-        result = self.install("--skill", "ps-project", "--skill", "ps",
+        result = self.install("--skill", "ps-project", "--skill", "ps-share",
                               "--with-claude", "--no-backup", env=env)
         self.assert_success(result)
         self.assertIn("Skipping the receipt and drift check", result.stderr)
@@ -163,7 +193,7 @@ class SkillMigrationTests(unittest.TestCase):
         self.assertIn("doctor requires Python 3", result.stderr)
         self.assertEqual(receipt.read_bytes(), previous)
         self.assertEqual(canonical.read_bytes(), original)
-        self.assertTrue((self.home / ".claude/skills/ps").is_symlink())
+        self.assertTrue((self.home / ".claude/skills/ps-share").is_symlink())
         for owner, contents in ((".agents", b"local patch"), (".claude", original)):
             backups = (self.home / owner / "skills-backups").glob("*/ps-project/SKILL.md")
             self.assertEqual([p.read_bytes() for p in backups], [contents])
@@ -252,7 +282,7 @@ class SkillMigrationTests(unittest.TestCase):
         old_names = []
         for base in (".agents", ".claude"):
             old_names = self.seed_renamed(base)
-        self.assertEqual(len(old_names), 12)
+        self.assertEqual(len(old_names), 10)
         self.assert_success(self.install("--migrate-skills", "--with-claude"))
         for base in (".agents", ".claude"):
             for old in old_names:
@@ -368,19 +398,12 @@ class PowerShellSelectionTests(unittest.TestCase):
             + " -TargetHome " + quote(self.home)
             + " -Skill @(" + ",".join(quote(skill) for skill in skills) + ")"
             + (" -WithClaude" if with_claude else "")
-            + " -NoPaseoCheck -SkipCuaDriver"
+            + " -NoPaseoCheck"
         )
         encoded = base64.b64encode(script.encode("utf-16le")).decode("ascii")
         return subprocess.run([POWERSHELL, "-NoProfile", "-NonInteractive",
                                "-EncodedCommand", encoded],
                               capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60)
-
-    def test_catalog_only_install_copies_helper_without_runtime_or_config(self):
-        result = self.install("ps")
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertTrue((self.home / ".agents/skills/ps/scripts/skill-catalog.js").is_file())
-        self.assertTrue((self.home / ".paseobility/updates/installed.json").is_file())
-        self.assertFalse((self.home / ".cua-driver").exists())
 
     def test_windows_copy_receipt_and_drift(self):
         result = self.install("ps-project", with_claude=True)

@@ -153,9 +153,6 @@ jobs:
       - name: Node share suite
         run: node skills/ps-share/scripts/paseo-share.test.js
 
-      - name: Local skill catalog
-        run: node skills/ps/scripts/skill-catalog.test.js
-
       # Shared discovery runs the repeated, isolated scanner-helper fixtures.
       # No optional scanner from the runner's PATH may enter a fixture run.
       - name: Scanner classification suite
@@ -283,9 +280,6 @@ jobs:
       - name: Node share suite
         run: node skills/ps-share/scripts/paseo-share.test.js
 
-      - name: Local skill catalog
-        run: node skills/ps/scripts/skill-catalog.test.js
-
       - name: Scanner suite (cross-platform)
         run: python skills/ps-spyware-check/scripts/spyware-check.test.py
 
@@ -297,16 +291,16 @@ jobs:
           DESIGN_CHECK_REQUIRE_BROWSER: "1"
         run: node skills/ps-design/scripts/design-check.mjs --selftest
 
-      - name: Windows Cua installer runtime tests (pwsh)
+      - name: Windows installer tests (pwsh)
         shell: pwsh
         run: |
-          pwsh -NoProfile -File tests/test_cua_driver_runtime.ps1
+          pwsh -NoProfile -File tests/test_install.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Windows Cua installer runtime tests (Windows PowerShell 5.1)
+      - name: Windows installer tests (Windows PowerShell 5.1)
         shell: powershell
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File tests/test_cua_driver_runtime.ps1
+          powershell -NoProfile -ExecutionPolicy Bypass -File tests/test_install.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   automation-pr-status:

@@ -8,9 +8,9 @@ The catalog reads original skill files and creates no catalog cache, usage log o
 
 | Change | File | Purpose |
 | --- | --- | --- |
-| Added | [skills/ps/SKILL.md](../skills/ps/SKILL.md) | Explicit routing, original-file reading and instruction precedence. |
-| Added | [skills/ps/scripts/skill-catalog.js](../skills/ps/scripts/skill-catalog.js) | Read-only live catalog, conflicts, warnings and budgets; Node 20+ stdlib. |
-| Added | [skills/ps/scripts/skill-catalog.test.js](../skills/ps/scripts/skill-catalog.test.js) | Twenty synthetic-tree tests; no private skill fixtures. |
+| Added | [skills/ps/SKILL.md](https://github.com/wilgon456/icatdoit/blob/ac7e4ea/skills/ps/SKILL.md) | Explicit routing, original-file reading and instruction precedence. |
+| Added | [skills/ps/scripts/skill-catalog.js](https://github.com/wilgon456/icatdoit/blob/ac7e4ea/skills/ps/scripts/skill-catalog.js) | Read-only live catalog, conflicts, warnings and budgets; Node 20+ stdlib. |
+| Added | [skills/ps/scripts/skill-catalog.test.js](https://github.com/wilgon456/icatdoit/blob/ac7e4ea/skills/ps/scripts/skill-catalog.test.js) | Twenty synthetic-tree tests; no private skill fixtures. |
 | Modified | [paseobility.json](../paseobility.json) | Register the thirteenth skill; retain version 3.0.0. |
 | Modified | [plugin/shared/skills.ts](../plugin/shared/skills.ts) | Register catalog status and summary. |
 | Modified | [plugin/shared/workflows.ts](../plugin/shared/workflows.ts) | Register catalog entry with existing icon and English/Korean labels. |

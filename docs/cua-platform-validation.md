@@ -424,7 +424,7 @@ automatically.
   linkage check, and `doctor` all passed as reported. This is a manually repaired
   install, **not** a reproducible seamless automatic install.
 - Source inspection: the local wrapper
-  [`scripts/paseobility-cua-driver.ps1`](../scripts/paseobility-cua-driver.ps1)
+  [`scripts/paseobility-cua-driver.ps1`](https://github.com/wilgon456/icatdoit/blob/ac7e4ea/scripts/paseobility-cua-driver.ps1)
   calls `New-Item -ItemType Directory -Force -Path $BinDir` **before** invoking
   the pinned upstream installer, and upstream `EnsureJunction` refuses an
   existing non-junction path (lines 521–525 of the pinned
@@ -506,7 +506,7 @@ the driver's own commands are authoritative:
 
 ## Related
 
-- Reproducible macOS onboarding: [`skills/ps-cua/references/setup.md`](../skills/ps-cua/references/setup.md).
+- Reproducible macOS onboarding: [`skills/ps-cua/references/setup.md`](https://github.com/wilgon456/icatdoit/blob/ac7e4ea/skills/ps-cua/references/setup.md).
 - Browser screenshot failure and `fullPage` recovery: [`skills/ps-browser/references/screenshots.md`](../skills/ps-browser/references/screenshots.md).
 - Current Paseo compatibility record: [`compatibility-0.10.2.md`](./compatibility-0.10.2.md).
 - Prior-version skill compatibility (does **not** cover `ps-cua`): [`compatibility-0.9.0-beta.2.md`](./compatibility-0.9.0-beta.2.md).

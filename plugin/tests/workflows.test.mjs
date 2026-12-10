@@ -37,10 +37,6 @@ test("repeated skill selection is idempotent, with whole-token matching", () => 
   );
   assert.throws(() => appendSkill("original", "../../bad"));
 });
-test("catalog slash reference is distinct from ps-prefixed specialist references", () => {
-  assert.equal(appendSkill("/ps-design task", "ps"), "/ps-design task\n/ps ");
-  assert.equal(appendSkill("/ps list", "ps"), "/ps list");
-});
 test("source has no agent send/creation path", async () => {
   for (const file of [
     "client/pills.tsx",
@@ -64,30 +60,10 @@ async function fixture(fn) {
     await rm(dir, { recursive: true, force: true });
   }
 }
-test("release containing the bare ps skill installs, backs up and rolls back without legacy cleanup", () =>
+test("skill names must be ps-<name> identifiers", () =>
   fixture(async (dir) => {
-    const source = join(dir, "source"), home = join(dir, "home"), backup = join(dir, "backup");
-    for (const [file, text] of [
-      [join(source, "skills/ps/SKILL.md"), "---\nname: ps\n---\nnew catalog"],
-      [join(home, ".agents/skills/ps/SKILL.md"), "previous catalog"],
-      // An accidental predecessor derived from id.slice(3) must stay intact.
-      [join(home, ".agents/skills/paseo-/SKILL.md"), "---\nname: paseo-\n---\nkeep"],
-      [join(home, ".claude/skills/ps/SKILL.md"), "previous Claude catalog"],
-    ]) {
-      await mkdir(join(file, ".."), { recursive: true });
-      await writeFile(file, text);
-    }
-    const changes = await installSkills(source, home, backup, ["ps"]);
-    assert.equal(changes.length, 2);
-    for (const owner of [".agents", ".claude"])
-      assert.match(await readFile(join(home, owner, "skills/ps/SKILL.md"), "utf8"), /new catalog/);
-    assert.equal(await readFile(join(home, ".agents/skills/paseo-/SKILL.md"), "utf8"), "---\nname: paseo-\n---\nkeep");
-    assert.equal(await readFile(join(backup, ".agents/ps/SKILL.md"), "utf8"), "previous catalog");
-    await rollback(changes);
-    assert.equal(await readFile(join(home, ".agents/skills/ps/SKILL.md"), "utf8"), "previous catalog");
-    assert.equal(await readFile(join(home, ".claude/skills/ps/SKILL.md"), "utf8"), "previous Claude catalog");
-    for (const id of ["ps/other", "ps..", "ps-other/../../escape", "psthing"])
-      await assert.rejects(installSkills(source, home, join(dir, "invalid-backup"), [id]), /Invalid skill name/);
+    for (const id of ["ps", "ps/other", "ps..", "ps-other/../../escape", "psthing"])
+      await assert.rejects(installSkills(join(dir, "source"), join(dir, "home"), join(dir, "backup"), [id]), /Invalid skill name/);
   }));
 test("update backs up existing skills, verifies bytes and rolls back without touching unrelated skills", () =>
   fixture(async (dir) => {
@@ -242,7 +218,7 @@ test(
 
 test("version screen checks CLI file hashes and legacy plugin digests", () =>
   fixture(async (home) => {
-    const path = join(home, ".agents", "skills", "ps");
+    const path = join(home, ".agents", "skills", "ps-share");
     await mkdir(path, { recursive: true });
     await writeFile(join(path, "SKILL.md"), "skill");
     const hashes = {};
@@ -259,15 +235,15 @@ test("version screen checks CLI file hashes and legacy plugin digests", () =>
 test("plugin updates and rollback preserve a canonical Claude link",
   { skip: process.platform === "win32" }, () => fixture(async (home) => {
     const source = join(home, "source");
-    const path = join(home, ".agents/skills/ps");
-    const link = join(home, ".claude/skills/ps");
-    for (const dir of [path, join(home, ".claude/skills"), join(source, "skills/ps")]) {
+    const path = join(home, ".agents/skills/ps-share");
+    const link = join(home, ".claude/skills/ps-share");
+    for (const dir of [path, join(home, ".claude/skills"), join(source, "skills/ps-share")]) {
       await mkdir(dir, { recursive: true });
     }
     await writeFile(join(path, "SKILL.md"), "original");
-    await writeFile(join(source, "skills/ps/SKILL.md"), "update");
-    await symlink("../../.agents/skills/ps", link);
-    const changes = await installSkills(source, home, join(home, "backup"), ["ps"]);
+    await writeFile(join(source, "skills/ps-share/SKILL.md"), "update");
+    await symlink("../../.agents/skills/ps-share", link);
+    const changes = await installSkills(source, home, join(home, "backup"), ["ps-share"]);
     const files = [{path, hashes: changes[0].hashes}, {path: link, link: true}];
     assert.equal(await verifiedReceiptVersion({version: "3.1.0", files}, home), "3.1.0");
     assert.equal(await readFile(join(link, "SKILL.md"), "utf8"), "update");
@@ -607,7 +583,7 @@ test("withAlpha converts hex and rgb, clamps alpha and falls back", async () => 
 test("workflow metadata is complete and uses verified Lucide icons", async () => {
   const { WORKFLOWS } = await import("../shared/workflows.ts");
   const manifest = JSON.parse(await readFile(new URL("../../paseobility.json", import.meta.url), "utf8"));
-  assert.equal(WORKFLOWS.length, 15);
+  assert.equal(WORKFLOWS.length, 12);
   assert.deepEqual(WORKFLOWS.map(s => s.id).sort(), [...manifest.skills].sort());
   // Lucide names that exist in both the Paseo 0.12 and 0.13 bundles.
   const icons = new Set([

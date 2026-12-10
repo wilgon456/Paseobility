@@ -12,15 +12,6 @@ Design rules:
     validated skill names, and sanitized semantic versions. It never emits
     absolute paths, raw command output, usernames, or arbitrary upstream text,
     so it does not rely on string replacement to hide secrets.
-  * An absent / not-checked / unknown Cua state is never reported as success.
-  * The MCP check runs only when --check-mcp is passed AND an existing Cua
-    daemon is confirmed running via a read-only status probe. Only then does it
-    open its own child `cua-driver mcp` connection and perform initialize ->
-    notifications/initialized -> tools/list on that one stdio connection,
-    reporting protocol/tools discovery only. It is explicitly NOT a GUI
-    end-to-end test. The probe is not race-free by design: if the daemon stops
-    between the status check and the child connection, the underlying server may
-    still start, so the report never promises that no daemon was launched.
 
 The skill source pack is anchored at the repository that contains this script
 (script_dir/..); --root is the *project* under inspection and is independent of
@@ -34,17 +25,13 @@ import hashlib
 import json
 import os
 import platform
-import queue
 import re
 import shutil
 import subprocess
 import sys
 import stat
-import threading
-import time
 
-SCHEMA = "paseobility-doctor/v1"
-MCP_SCOPE = "protocol_and_tools_discovery_only"
+SCHEMA = "paseobility-doctor/v2"
 VERSION_FALLBACK = "dev"
 VERSION_PATTERN = re.compile(
     r"(\d{1,4})\.(\d{1,4})\.(\d{1,4})(?:[-+][0-9A-Za-z.\-]{1,32})?")
@@ -53,12 +40,9 @@ VERSION_PATTERN = re.compile(
 # trusted, so a compromised or edited manifest cannot smuggle new strings into
 # the shareable report.
 KNOWN_SKILLS = (
-    "ps",
     "ps-agent-cleanup",
     "ps-browser",
-    "ps-cua",
     "ps-multi",
-    "ps-orchestration",
     "ps-plan",
     "ps-project",
     "ps-design",
@@ -70,21 +54,6 @@ KNOWN_SKILLS = (
     "ps-write",
 )
 
-MCP_TIMEOUT_CAP = 30.0
-MCP_MAX_FRAMES = 256
-# A real tools/list response is a single JSON line that can exceed 64 KiB (the
-# live server's tools/list frame is well over that). A too-small readline
-# cap silently splits one frame into unparseable chunks, so it is set to a
-# bounded but realistic 2 MiB frame / 4 MiB total and oversize is rejected
-# explicitly rather than misread.
-MCP_MAX_FRAME_BYTES = 2 * 1024 * 1024
-MCP_MAX_TOTAL_BYTES = 4 * 1024 * 1024
-MCP_MAX_TOOLS = 4096
-MCP_MAX_PAGES = 20
-# Only a negotiated protocol version the client actually supports is accepted.
-MCP_REQUEST_PROTOCOL = "2024-11-05"
-MCP_SUPPORTED_PROTOCOLS = ("2024-11-05", "2025-03-26", "2025-06-18")
-
 # Generated artifacts are never part of a shipped skill: they appear when the
 # test suite imports/byte-compiles sources or when a macOS checkout is browsed.
 # Excluding them keeps a whole-tree install comparison honest instead of
@@ -92,12 +61,6 @@ MCP_SUPPORTED_PROTOCOLS = ("2024-11-05", "2025-03-26", "2025-06-18")
 TREE_SKIP_DIR_NAMES = frozenset({"__pycache__"})
 TREE_SKIP_FILE_NAMES = frozenset({".DS_Store"})
 TREE_SKIP_FILE_SUFFIXES = (".pyc",)
-
-MANUAL_E2E_NOTE = (
-    "Native and browser GUI end-to-end probes are manual and must be run from "
-    "the e2e runbook. This doctor never performs GUI actions; a Cua "
-    "verify_state of 'unknown' is not a pass."
-)
 
 
 # --------------------------------------------------------------------------
@@ -147,16 +110,13 @@ def _arch_token():
     return machine or "unknown"
 
 
-def run_command(argv, timeout, merge_stderr=False):
-    """Run argv with a bounded timeout. Returns (returncode|None, stdout).
-
-    merge_stderr folds stderr into the returned text for probes whose answer
-    arrives there (e.g. a stopped daemon reported on stderr with exit 1)."""
+def run_command(argv, timeout):
+    """Run argv with a bounded timeout. Returns (returncode|None, stdout)."""
     try:
         completed = subprocess.run(
             argv,
             stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT if merge_stderr else subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
             stdin=subprocess.DEVNULL,
             timeout=max(0.1, timeout),
             check=False,
@@ -198,36 +158,6 @@ def find_paseo_cli(override):
     for candidate in candidates:
         if os.path.exists(candidate):
             return candidate
-    return None
-
-
-def default_cua_bin_dirs():
-    """Candidate binary directories, in search order.
-
-    Windows installs publish to the per-user ``.local\\bin`` (the installer
-    default) but some hosts also expose the driver under LOCALAPPDATA, so both
-    are searched."""
-    home = os.path.expanduser("~")
-    dirs = [os.path.join(home, ".local", "bin")]
-    if _os_token() == "windows":
-        local_appdata = os.environ.get("LOCALAPPDATA")
-        if local_appdata:
-            dirs.append(os.path.join(
-                local_appdata, "Programs", "Cua", "cua-driver", "bin"))
-    return dirs
-
-
-def find_cua_driver(override, bin_dirs):
-    if override:
-        return override if os.path.exists(override) else None
-    found = shutil.which("cua-driver")
-    if found:
-        return found
-    for bin_dir in bin_dirs:
-        for name in ("cua-driver.exe", "cua-driver"):
-            candidate = os.path.join(bin_dir, name)
-            if os.path.exists(candidate):
-                return candidate
     return None
 
 
@@ -424,7 +354,7 @@ def check_skill_install(target_dir, source_dir, optional, source_status):
 
 
 # --------------------------------------------------------------------------
-# Paseo / Cua probes
+# Paseo probe
 # --------------------------------------------------------------------------
 
 def check_paseo(cli, timeout):
@@ -466,433 +396,6 @@ def _load_json(text):
         return json.loads(text)
     except (ValueError, TypeError):
         return None
-
-
-def _grant_field(data, names):
-    for name in names:
-        value = data.get(name)
-        if isinstance(value, bool):
-            return value
-        if isinstance(value, dict):
-            for key in ("granted", "value", "ok", "authorized"):
-                if isinstance(value.get(key), bool):
-                    return value[key]
-    return None
-
-
-def check_cua_permissions(driver, timeout):
-    if _os_token() != "macos":
-        return {
-            "status": "not_applicable",
-            "hint": "Accessibility/Screen Recording grants apply to macOS only",
-        }
-    code, output = run_command(
-        [driver, "permissions", "status", "--json"], timeout)
-    if code != 0:
-        return {
-            "status": "not_checked",
-            "hint": ("driver does not expose `permissions status --json`; "
-                     "confirm grants manually"),
-        }
-    data = _load_json(output)
-    if not isinstance(data, dict):
-        return {
-            "status": "not_checked",
-            "hint": "permission status was not structured JSON",
-        }
-    nested = data.get("permissions")
-    if isinstance(nested, dict):
-        data = {**data, **nested}
-    accessible = _grant_field(data, ("accessibility", "accessibility_granted"))
-    recording = _grant_field(data, ("screen_recording", "screen_recording_granted"))
-    if accessible is None or recording is None:
-        return {
-            "status": "unknown",
-            "hint": ("driver did not report both Accessibility and "
-                     "Screen Recording as booleans; 'unknown' is not 'denied'"),
-        }
-    if accessible and recording:
-        return {"status": "granted", "hint": None}
-    return {
-        "status": "denied",
-        "hint": "grant Accessibility and Screen Recording to the driver app",
-    }
-
-
-def _running_field(data):
-    if isinstance(data.get("running"), bool):
-        return data["running"]
-    for key in ("daemon", "status"):
-        value = data.get(key)
-        if isinstance(value, dict) and isinstance(value.get("running"), bool):
-            return value["running"]
-        if key == "status" and isinstance(value, str):
-            if value.lower() in ("running", "ready", "ok"):
-                return True
-            if value.lower() in ("stopped", "not_running", "inactive"):
-                return False
-    return None
-
-
-def check_cua_daemon(driver, timeout):
-    """Read-only daemon probe. Only a confirmed 'running' gates an MCP check.
-
-    The MCP probe is not a race-free no-new-daemon guarantee: this status is
-    sampled once, and if the daemon stops between here and the probe's own child
-    connection the underlying MCP server may still start."""
-    code, output = run_command([driver, "status", "--json"], timeout,
-                               merge_stderr=True)
-    if code != 0:
-        # cua-driver 0.34.x exits 1 with "Cua Driver daemon is not running"
-        # when no daemon is up. That is a real answer, not a missing subcommand.
-        lowered = (output or "").lower()
-        if ("not running" in lowered or "daemon is stopped" in lowered
-                or "no daemon" in lowered):
-            return {"status": "stopped",
-                    "hint": "Cua daemon is not running; start it before an MCP check"}
-        return {
-            "status": "not_checked",
-            "hint": ("daemon status unavailable (unsupported driver subcommand?); "
-                     "MCP left unchecked"),
-        }
-    data = _load_json(output)
-    if isinstance(data, dict):
-        running = _running_field(data)
-    else:
-        # Some driver versions print human text even with --json, e.g.
-        # "Cua Driver daemon is running". Only the running/stopped fact is read.
-        # The negative patterns are tested first so text that mentions both a
-        # stopping and a running phrase can never be read as a positive.
-        lowered = output.lower()
-        if ("not running" in lowered or "daemon is stopped" in lowered
-                or "no daemon" in lowered):
-            running = False
-        elif "daemon is running" in lowered or "daemon running" in lowered:
-            running = True
-        else:
-            running = None
-    if running is True:
-        return {"status": "running", "hint": None}
-    if running is False:
-        return {"status": "stopped",
-                "hint": "Cua daemon is not running; start it before an MCP check"}
-    return {
-        "status": "not_checked",
-        "hint": "daemon status schema not recognized; MCP left unchecked",
-    }
-
-
-def check_cua(driver, timeout):
-    if not driver:
-        return {
-            "status": "absent",
-            "version": None,
-            "permissions": {"status": "not_checked",
-                            "hint": "no cua-driver candidate found"},
-            "daemon": {"status": "not_checked",
-                       "hint": "no cua-driver candidate found"},
-            "hint": "cua-driver not found; install it for the ps-cua skill",
-        }
-    version_code, version_output = run_command([driver, "--version"], timeout)
-    version = extract_semver(version_output) if version_code == 0 else None
-    if not version:
-        return {
-            "status": "unknown",
-            "version": None,
-            "permissions": {"status": "not_checked",
-                            "hint": "cannot probe a driver that failed --version"},
-            "daemon": {"status": "not_checked",
-                       "hint": "cannot probe a driver that failed --version"},
-            "hint": ("cua-driver exists but `--version` did not confirm it; "
-                     "treat as broken, not ready"),
-        }
-    return {
-        "status": "present",
-        "version": version,
-        "permissions": check_cua_permissions(driver, timeout),
-        "daemon": check_cua_daemon(driver, timeout),
-        "hint": None,
-    }
-
-
-# --------------------------------------------------------------------------
-# MCP probe (explicit-only, bounded, own-child cleanup)
-# --------------------------------------------------------------------------
-
-def _mcp_child(driver):
-    return subprocess.Popen(
-        [driver, "mcp"],
-        stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
-        text=True,
-        # MCP stdio is UTF-8, regardless of the host's Windows code page.
-        # Locale decoding can discard a valid non-ASCII tools/list response.
-        encoding="utf-8",
-        bufsize=1,
-    )
-
-
-class _McpReader:
-    """Bounded stdout reader: caps frame count, frame size, and total bytes.
-
-    ``error`` records the first cap that was hit (or None). A frame larger than
-    the cap is rejected explicitly instead of being split into unparseable
-    partial lines that would silently drop a valid response."""
-
-    def __init__(self, stream):
-        self._queue = queue.Queue(maxsize=MCP_MAX_FRAMES)
-        self._stream = stream
-        self.error = None
-        self._thread = threading.Thread(target=self._run, daemon=True)
-        self._thread.start()
-
-    def _run(self):
-        total = 0
-        try:
-            while True:
-                line = self._stream.readline(MCP_MAX_FRAME_BYTES)
-                if not line:
-                    break
-                total += len(line)
-                if total > MCP_MAX_TOTAL_BYTES:
-                    self.error = "total_bytes_cap"
-                    break
-                if len(line) >= MCP_MAX_FRAME_BYTES and not line.endswith("\n"):
-                    self.error = "frame_bytes_cap"
-                    break
-                try:
-                    self._queue.put_nowait(line)
-                except queue.Full:
-                    self.error = "frame_count_cap"
-                    break
-        except Exception:  # pragma: no cover - defensive
-            pass
-        finally:
-            try:
-                self._queue.put_nowait(None)
-            except queue.Full:
-                pass
-
-    def next_payload(self, deadline):
-        """Return a decoded payload, "EOF", or None on deadline."""
-        while True:
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                return None
-            try:
-                line = self._queue.get(timeout=remaining)
-            except queue.Empty:
-                return None
-            if line is None:
-                return "EOF"
-            stripped = line.strip()
-            if not stripped:
-                continue
-            payload = _load_json(stripped)
-            if payload is None:
-                continue
-            return payload
-
-    def join(self, timeout):
-        self._thread.join(timeout=timeout)
-
-
-def _rpc_call(child, reader, deadline, request):
-    try:
-        child.stdin.write(json.dumps(request) + "\n")
-        child.stdin.flush()
-    except (OSError, ValueError):
-        return None
-    request_id = request.get("id")
-    while True:
-        payload = reader.next_payload(deadline)
-        if payload is None or payload == "EOF":
-            return None
-        if isinstance(payload, dict) and payload.get("id") == request_id:
-            return payload
-
-
-def _notify(child, reader, method):
-    del reader
-    try:
-        child.stdin.write(json.dumps(
-            {"jsonrpc": "2.0", "method": method}) + "\n")
-        child.stdin.flush()
-    except (OSError, ValueError):
-        pass
-
-
-def _rpc_error(response, label):
-    """Return a failure hint if response is not a clean JSON-RPC 2.0 result."""
-    if not isinstance(response, dict):
-        return "%s did not return a JSON-RPC response" % label
-    if response.get("jsonrpc") != "2.0":
-        return "%s response was not JSON-RPC 2.0" % label
-    if "error" in response:
-        return "%s returned a JSON-RPC error" % label
-    if "result" not in response:
-        return "%s did not return a JSON-RPC result" % label
-    return None
-
-
-def _cap_hint(code):
-    if code == "frame_bytes_cap":
-        return ("an MCP frame exceeded the %d-byte cap; probe aborted"
-                % MCP_MAX_FRAME_BYTES)
-    if code == "total_bytes_cap":
-        return ("MCP output exceeded the %d-byte total cap; probe aborted"
-                % MCP_MAX_TOTAL_BYTES)
-    if code == "frame_count_cap":
-        return "too many MCP frames; probe aborted"
-    return None
-
-
-def probe_mcp(driver, timeout, daemon_status):
-    """initialize -> notifications/initialized -> tools/list on one stdio
-    connection. Returns a status dict; never a GUI claim."""
-    result = {"status": "not_checked", "tool_count": None, "pages": 0,
-              "scope": MCP_SCOPE, "hint": None}
-    if not driver:
-        result["status"] = "unavailable"
-        result["hint"] = "no cua-driver candidate to run `mcp`"
-        return result
-    if daemon_status != "running":
-        result["hint"] = ("MCP probe skipped: an existing Cua daemon was not "
-                          "confirmed running via the read-only status probe")
-        return result
-
-    timeout = min(float(timeout), MCP_TIMEOUT_CAP)
-    try:
-        child = _mcp_child(driver)
-    except OSError:
-        result["status"] = "failed"
-        result["hint"] = "could not start `cua-driver mcp`"
-        return result
-
-    reader = _McpReader(child.stdout)
-    deadline = time.monotonic() + timeout
-    try:
-        init = _rpc_call(child, reader, deadline, {
-            "jsonrpc": "2.0", "id": 1, "method": "initialize",
-            "params": {"protocolVersion": MCP_REQUEST_PROTOCOL,
-                       "capabilities": {},
-                       "clientInfo": {"name": "paseobility-doctor",
-                                      "version": VERSION_FALLBACK}}})
-        error = _rpc_error(init, "initialize")
-        if error:
-            result["status"] = "failed"
-            result["hint"] = error
-            return result
-        init_result = init["result"]
-        if not isinstance(init_result, dict):
-            result["status"] = "failed"
-            result["hint"] = "initialize result was malformed"
-            return result
-        protocol = init_result.get("protocolVersion")
-        capabilities = init_result.get("capabilities")
-        if not isinstance(protocol, str) or not isinstance(capabilities, dict):
-            result["status"] = "failed"
-            result["hint"] = "initialize result was malformed"
-            return result
-        if protocol not in MCP_SUPPORTED_PROTOCOLS:
-            result["status"] = "incompatible"
-            result["hint"] = ("server negotiated an unsupported protocol "
-                              "version; no supported version was agreed")
-            return result
-
-        _notify(child, reader, "notifications/initialized")
-
-        tools = []
-        seen = set()
-        cursor = None
-        pages = 0
-        truncated = False
-        while True:
-            if pages >= MCP_MAX_PAGES or time.monotonic() >= deadline:
-                truncated = cursor is not None
-                break
-            params = {"cursor": cursor} if cursor else {}
-            response = _rpc_call(child, reader, deadline, {
-                "jsonrpc": "2.0", "id": 2 + pages, "method": "tools/list",
-                "params": params})
-            error = _rpc_error(response, "tools/list")
-            if error:
-                result["status"] = "failed"
-                result["hint"] = error
-                return result
-            page = response["result"]
-            if not isinstance(page, dict) or not isinstance(page.get("tools"), list):
-                result["status"] = "failed"
-                result["hint"] = "tools/list result was malformed"
-                return result
-            for tool in page["tools"]:
-                if (isinstance(tool, dict)
-                        and isinstance(tool.get("name"), str) and tool["name"]
-                        and tool["name"] not in seen):
-                    seen.add(tool["name"])
-                    tools.append(tool["name"])
-            pages += 1
-            if len(tools) >= MCP_MAX_TOOLS:
-                truncated = True
-                break
-            cursor = page.get("nextCursor")
-            if not isinstance(cursor, str) or not cursor:
-                cursor = None
-                break
-        result["pages"] = pages
-        if not tools:
-            result["status"] = "empty"
-            result["tool_count"] = 0
-            result["hint"] = "tools/list returned no named tools"
-        elif truncated:
-            result["status"] = "incomplete"
-            result["tool_count"] = len(tools)
-            result["hint"] = ("tools/list pagination stopped at a page/tool cap "
-                              "or deadline with a cursor still pending; the tool "
-                              "count is partial")
-        else:
-            result["status"] = "ok"
-            result["tool_count"] = len(tools)
-    except (OSError, ValueError):
-        result["status"] = "failed"
-        result["hint"] = "MCP stdio connection error"
-    finally:
-        try:
-            child.stdin.close()
-        except Exception:  # pragma: no cover - defensive
-            pass
-        _terminate(child)
-        reader.join(timeout=1)
-        try:
-            child.stdout.close()
-        except Exception:  # pragma: no cover - defensive
-            pass
-        if result["status"] == "failed":
-            hint = _cap_hint(reader.error)
-            if hint:
-                result["hint"] = hint
-    return result
-
-
-def _terminate(child):
-    try:
-        child.terminate()
-    except Exception:  # pragma: no cover - defensive
-        pass
-    try:
-        child.wait(timeout=2)
-        return
-    except subprocess.TimeoutExpired:
-        pass
-    try:
-        child.kill()
-    except Exception:  # pragma: no cover - defensive
-        pass
-    try:
-        child.wait(timeout=2)
-    except subprocess.TimeoutExpired:  # pragma: no cover - defensive
-        pass
 
 
 # --------------------------------------------------------------------------
@@ -1023,16 +526,6 @@ def build_report(args):
     }
 
     paseo_cli = find_paseo_cli(args.paseo)
-    cua_bin_dirs = [args.cua_bin_dir] if args.cua_bin_dir else default_cua_bin_dirs()
-    cua_driver = find_cua_driver(args.cua_bin, cua_bin_dirs)
-    cua = check_cua(cua_driver, args.timeout)
-
-    if args.check_mcp:
-        mcp = probe_mcp(cua_driver, args.timeout, cua["daemon"]["status"])
-    else:
-        mcp = {"status": "not_checked", "tool_count": None, "pages": 0,
-               "scope": MCP_SCOPE,
-               "hint": "pass --check-mcp to probe protocol/tools discovery"}
 
     report = {
         "schema": SCHEMA,
@@ -1046,13 +539,6 @@ def build_report(args):
             for name, (target, optional) in install_targets.items()
         },
         "paseo": check_paseo(paseo_cli, args.timeout),
-        "cua": cua,
-        "mcp": mcp,
-        "manual_e2e": {
-            "status": "not_run",
-            "performed_by_doctor": False,
-            "note": MANUAL_E2E_NOTE,
-        },
     }
     return report, project_root, source_root, target_home
 
@@ -1111,32 +597,7 @@ def render_text(report, project_root, source_root, target_home):
         add("hint: %s" % paseo["hint"])
 
     add("")
-    add("== Cua Driver ==")
-    cua = report["cua"]
-    add("status: %s" % cua["status"])
-    add("version: %s" % (cua["version"] or "unknown"))
-    add("permissions: %s" % cua["permissions"]["status"])
-    add("daemon: %s" % cua["daemon"]["status"])
-    for key in ("hint",):
-        if cua.get(key):
-            add("%s: %s" % (key, cua[key]))
-    for section in ("permissions", "daemon"):
-        if cua[section].get("hint"):
-            add("%s hint: %s" % (section, cua[section]["hint"]))
-
-    add("")
-    add("== MCP ==")
-    add("status: %s" % report["mcp"]["status"])
-    add("tools: %s" % (report["mcp"]["tool_count"]
-                       if report["mcp"]["tool_count"] is not None else "n/a"))
-    add("pages: %s" % report["mcp"]["pages"])
-    add("scope: %s" % report["mcp"]["scope"])
-    if report["mcp"].get("hint"):
-        add("hint: %s" % report["mcp"]["hint"])
-
-    add("")
     add("Note: exit 0 means a report was generated, not that everything is ready.")
-    add("GUI end-to-end is manual and is not performed by this doctor.")
     return "\n".join(lines)
 
 
@@ -1155,13 +616,7 @@ def build_parser():
                         help="emit deterministic shareable JSON (allow-listed)")
     parser.add_argument("--file-details", action="store_true",
                         help="include relative drift filenames in JSON (local report)")
-    parser.add_argument("--check-mcp", action="store_true",
-                        help="probe the Cua MCP server (needs a running daemon)")
     parser.add_argument("--paseo", default=None, help="explicit paseo CLI path")
-    parser.add_argument("--cua-bin", default=None,
-                        help="explicit cua-driver path")
-    parser.add_argument("--cua-bin-dir", default=None,
-                        help="directory searched for a cua-driver binary")
     parser.add_argument("--timeout", type=float, default=5.0,
                         help="per-command timeout in seconds (default: 5)")
     return parser

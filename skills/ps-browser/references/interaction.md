@@ -12,7 +12,7 @@ when options are uncertain. Select the cheapest adequate observation.
 | Popup | Arm the popup wait before the triggering action; record the returned label and ownership; verify destination; close only the owned popup while the task continues |
 | Download | Arm the download event, trigger it, save with `saveAs(absolutePath)` in the same round; read the resulting file to verify the requested artifact |
 | Upload | Use the observed file input and explicit task-authorized absolute files; verify the site's resulting upload state, not just the input assignment |
-| Native document/app | Follow `ps-cua`'s Ego companion workflow, retain the Ego space ID, then return to the same Page with a fresh observation |
+| Native document/app | Hand the native window to the session's native GUI skill (in Orca, `orca-computer-use`), retain the Ego space ID, then return to the same Page with a fresh observation |
 
 ## Efficient rounds
 
@@ -44,9 +44,9 @@ when options are uncertain. Select the cheapest adequate observation.
 
 ## Browser and desktop coordinate boundaries
 
-Ego screenshot/pointer coordinates use CSS pixels. Cua targets a specific native
-PID/window and uses the coordinate space described by its current screenshot and
-schema. Never copy coordinates, refs, target IDs, or snapshot tokens between
+Ego screenshot/pointer coordinates use CSS pixels. A native GUI controller
+targets a specific native window and uses the coordinate space described by its
+current screenshot. Never copy coordinates, refs, target IDs, or snapshot tokens between
 these systems. A browser permission/device chooser requires the user; switching
 to desktop automation does not authorize clicking through it.
 
