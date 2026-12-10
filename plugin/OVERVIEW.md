@@ -7,7 +7,7 @@ Open **Paseobility** above an existing conversation's input, search for a skill 
 ## Workflows
 
 - **Planning and writing:** explicit `cat-plan` requests produce one grounded Markdown plan with testable criteria. Explicit `cat-write` requests draft reader-facing documents, trace facts to sources and review clarity; Korean style guidance loads only for Korean output.
-- **Design and task execution:** `cat-design` starts from a brief, reviews the visual result and checks phone, tablet and desktop layouts. Explicit `cat-god` requests start with a plan and TODO list, track verification evidence and preserve a resume or handoff point when work remains.
+- **Design and task execution:** `cat-design` starts from a brief, reviews the visual result and checks phone, tablet and desktop layouts. Explicit `cat-god` requests set completion criteria as check commands and report their actual output as evidence.
 - **Research and sharing:** `cat-research` answers how, why and compatibility questions from code, history and official docs with a cited report. `cat-share` shares files through a private Git repository.
 
 ## Setup and updates

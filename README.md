@@ -23,7 +23,7 @@ Made by [Tuchi](https://tuchiz.kr).
 icatdoit (formerly Paseobility) is a set of slash skills for agents in Orca and
 Paseo. Orca, Paseo, Codex and Claude Code read the skills from
 `~/.agents/skills` (Claude Code from `~/.claude/skills`). **Current package:
-v4.0.1.** Paseo support is frozen at 0.19.1.
+v4.1.0.** Paseo support is frozen at 0.19.1.
 
 ## Install
 
@@ -126,7 +126,7 @@ through your Orca account instead.
 
 | Skill | Use |
 | --- | --- |
-| `/cat-god` | Explicit task mode: plan, TODO list, verification evidence and a resume point when work remains |
+| `/cat-god` | Explicit task mode: completion criteria as check commands, evidence from their actual output |
 | `/cat-plan` | Explicit planning: one Markdown plan with current state, options, testable criteria and risks |
 | `/cat-write` | Explicit writing: reader-facing documents with source tracing; Korean drafts use a pinned `humanize-korean` rulebook |
 

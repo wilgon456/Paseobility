@@ -5,6 +5,7 @@ description: >-
   skill. Draft and revise reader-facing documents with source checks and a
   cold-reader review. Ordinary replies, code comments and commit messages do
   not trigger it.
+disable-model-invocation: true
 ---
 
 # cat-write
