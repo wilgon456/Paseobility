@@ -5,6 +5,7 @@ description: >-
   skill (for example, /cat-plan 기획서 or /cat-plan 계획서 써줘). Produce one
   evidence-grounded Markdown plan with testable acceptance criteria. Ordinary
   planning inside a coding task does not trigger it.
+disable-model-invocation: true
 ---
 
 # cat-plan

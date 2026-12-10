@@ -1,5 +1,23 @@
 # Release history
 
+## 2026-12-10 · Shorter cat-god, explicit-only skills set by frontmatter (v4.1.0)
+
+- `cat-god`, `cat-plan` and `cat-write` set `disable-model-invocation: true`,
+  so Claude Code no longer loads them on its own; `/cat-god`, `/cat-plan` and
+  `/cat-write` still work. Codex already had `allow_implicit_invocation: false`.
+- `cat-god` is four steps: goal and scope, completion criteria written as a
+  check command and expected result, work while running each check, and a
+  report with the actual commands and output. In Claude Code, `/goal <condition>`
+  can hold a session to the criteria. The body went from 180 to 66 lines.
+- Run records are read only when another session or agent continues the work.
+  Independent review is for hard work and asks only what is missing against the
+  criteria.
+- Removed from `cat-god`: the compact/durable run split, learning candidates,
+  the fixed-cost section, the `change-boundary`, `debugging`, `planning-and-handoff`,
+  `playbooks`, `review`, `spike` and `verification` references, the
+  `god-run.mjs` record helper, its test and the `RUN.md` template. CI no longer
+  runs the helper test. [The God guide](paseo-god.md) gives the reasons.
+
 ## 2026-12-10 · Skill cleanup and smaller cat-design (v4.0.1)
 
 - Skill titles now match the skill names (`# cat-god` instead of

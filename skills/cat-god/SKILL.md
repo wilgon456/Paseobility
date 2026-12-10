@@ -1,180 +1,66 @@
 ---
 name: cat-god
 description: >-
-  Use only for an explicit /cat-god or 갓모드 (God mode) request. Carry a bounded task through acceptance criteria, selective
-  debugging/review/spike guidance, evidence-based verification and a resumable
-  run record. Ordinary coding, planning and session resumption do not trigger it.
+  Use only for an explicit /cat-god or 갓모드 (God mode) request. Carry one
+  bounded task to completion against observable criteria, each checked by a
+  command, and report the actual commands and output as evidence. Ordinary
+  coding, planning and session resumption do not trigger it.
+disable-model-invocation: true
 ---
 
 # cat-god
 
-## Runtime
+Finish one bounded task and prove it. God mode is a way of working, not extra
+permissions or a different model. Work on your own inside the user's request
+and the project's instructions.
 
-In an Orca session with the CLI available and a reachable runtime
-reported by `orca status`, follow the Orca path. Otherwise proceed without
-harness features.
+## 1. Goal and scope
 
-## Start or resume one run
+State the goal and what is in and out of scope in a few lines. Keep literal
+names, paths, formats and counts from the request. Infer routine details; ask
+only when missing information blocks the work.
 
-God mode is a task workflow, not extra permissions or a different model. Work
-autonomously inside the user's request and project instructions. Read relevant
-project context, not every skill, session or memory file. Load a reference
-below only when it helps.
+## 2. Observable completion criteria
 
-Always state the goal, scope, observable acceptance criteria and a short plan
-before changes; inspect check results and report evidence and limits at the end.
-Read every skill or reference you choose to apply completely, including any
-remaining lines after truncated output, before applying it.
+Before changing anything, write each criterion as one check command and the
+result it must produce:
 
-Use a compact run only when all are true: one session, at most three task-output
-files, at most two local check commands, no delegation, and no external writes,
-release, credentials, permissions or persisted user-data changes. Otherwise use
-the durable record below; switch to it if any condition stops being true.
-For a compact run, keep criteria, TODO and results in the conversation; skip
-helper/record creation, record status and guidance digests. Read playbooks only
-for a durable run; other references apply at their stated triggers. State any
-conditional step you skip and its reason in one concise line (grouping is fine),
-including record creation and reference procedures.
-All instructions below to write or update RUN.md apply to conversation notes
-in a compact run; they do not require creating a file.
+```text
+- [ ] <criterion> — `<command>` → <expected output or exit status>
+```
 
-1. State the goal, scope and observable acceptance criteria. Infer routine
-   details; ask only for missing information that blocks work.
-2. For a durable run, read [run records](references/run-records.md) before
-   creating, resuming or updating the record.
-3. Fill `RUN.md` with criteria, their observable scenarios and expected check
-   results. Keep literal paths, command names and requested
-   formats intact. Analysis or preparation ends at the requested deliverable;
-   do not invent implementation or runtime checks for it.
+Prefer the project's own tests, builds, linters and scripts. When no command
+can observe the result (a rendered page, an installed app), name the exact
+thing you will open and what it must show. An analysis or writing task stops at
+its deliverable; do not invent runtime checks for it.
 
-## Plan before substantive work
+In Claude Code the user can hold the session to these criteria with
+`/goal <condition>` (https://code.claude.com/docs/en/goal); a separate model
+judges the condition from the transcript after each turn.
 
-After reading enough context to choose an approach, briefly state the plan to
-the user and put its TODO in `RUN.md` before substantive changes. For an
-investigation, bug fix, change or shipping task, start the TODO from the
-matching [playbook](references/playbooks.md) for a durable run. Choose
-concrete actions that advance the criteria, order dependencies and include the
-checks that establish the outcome. A small correction needs only one or two
-steps; a larger task needs meaningful stages, not an exhaustive task graph.
-Proceed without a separate plan-approval round unless a required decision is
-missing. An available plan/TODO tool can show progress; keep it consistent with
-the durable record rather than maintaining a different plan there.
+## 3. Work, checking each criterion
 
-Start the next ready item, update after meaningful outcomes, and change the
-plan when observations invalidate the approach. Distinguish pending, in-progress,
-blocked, completed and cancelled items. Mark a required outcome complete only
-with its evidence; checking off a TODO cannot substitute for verification.
-On resume, continue the existing unfinished plan instead of starting over.
-Delivering a handoff or summary of unfinished work does not itself close the
-underlying goal. Record that deliverable separately and retain unmet criteria
-and TODOs in the appropriate unfinished run state; pause only on user request.
-
-For request changes, long-task resumption or delegation, use
-[planning and handoff](references/planning-and-handoff.md).
-
-## Keep fixed costs proportional
-
-Per-task overhead repeats on every small change, so size it to the change.
-
-- Classify the change once (copy or bug fix, UI, rights- or data-sensitive,
-  release) and record the checks that class needs. Escalate when the diff
-  crosses into a heavier class.
-- Read mandatory project documents once per run and record the applicable
-  constraints in a few lines; reread only when a document changed.
-- Iterate with the cheapest check that can fail. Run slow checks (full renders,
-  e2e, release builds) once after the batch they cover.
-- Pass context to other agents through the run record. Remove check output this
-  run generated unless recorded evidence cites it.
-- When the user reports slowness or cost, time each layer before naming a
-  cause, and record a tiered proposal as a learning candidate.
-
-## Keep the checks tied to the request
-
-- Connect each criterion to a scenario, the cheapest sufficient check, its
-  expected observation and the layer it proves. For implementation, method
-  repair or a resumed check, use [verification](references/verification.md).
-- Keep the requested outcome and coverage when repairing a check. Record why
-  the old method failed and why its replacement tests the same obligation.
-  User changes can revise scope; a failing check cannot silently revise it.
-- Associate results with the actual checked inputs, method and environment.
-  After a relevant edit, mark affected results stale and recheck them after
-  the last writer finishes. Preserve unrelated valid evidence; a Git SHA alone
-  does not identify uncommitted files or installed runtime state.
-- Missing, truncated, skipped or ambiguous evidence leaves the affected
-  obligation unproven. Inspect actual output/artifacts; a tool's successful
-  return or a helper's `complete` label is not an outcome check.
-- Before reporting or acting on a measured number (time, size, speedup, error
-  rate), find what limits it and rule out that it measured something else:
-  a cache, a warm process, a different input or a skipped step.
-
-## Work, check, continue
-
-- Take the next step that advances an unmet criterion. Procedures when useful:
-  [debugging](references/debugging.md), [review](references/review.md),
-  [spike](references/spike.md). For changes to shared APIs, persisted data,
-  state or coordinated work, use [change boundaries](references/change-boundary.md).
-- Use any available tools and installed skills (`cat-design` for frontend,
-  browser or native-app skills as needed); discover active tool schemas rather
-  than assuming them. Batch independent steps.
-- Spawn a helper agent (second opinion, independent review, parallel spike)
-  when it clearly saves time or catches risk worth its token cost, and say so.
-  Large fan-outs belong to Orca `orchestration`.
-- Preserve unrelated work. Update the TODO after meaningful outcomes. Record
-  decisions, changed paths, check results and the next step; no secrets or raw
-  transcripts.
-- When the user changes the request, update its criteria and TODO, communicate
-  the revised scope to owned helpers, and reconcile old work before starting
-  conflicting steps. A late result from the old scope is not current evidence.
-- Verify the relevant boundary; distinguish source, local test, installed
-  runtime and deployed state. Rerun a check only after a relevant change.
-- Distinguish a product/check failure from a tool or environment failure. Two
-  attempts with the same cause and no new evidence call for a different
-  approach; rerunning a regression after a relevant fix is useful progress.
-  When two fixes built on the same premise have failed, write the premise down
-  and test it directly before a third.
-  If an interrupted action may already have taken effect, reconcile its state
-  before retrying; cancellation or timeout does not prove rollback. Continue
-  independent work. Save
-  `blocked` with evidence and a concrete resume step only when nothing left in
-  scope can advance the task. No unbounded retries or background schedules.
-
-## Independent review for explicit durable runs
-
-Only an explicitly invoked `cat-god` durable run adds this step. Compact runs
-skip it; ordinary requests never start it. After your own verification passes
-and before reporting completion, read and follow
-[independent review](references/independent-review.md).
-
-## Finish and hand back
-
-Mark `complete` only when every required criterion has current supporting
-evidence. Compare the actual final state with the user's literal requirements,
-including names, paths, formats and counts. If replacement or installation was
-part of the work, check the affected existing entry points still work. A build
-or deploy preparation proves only its own layer; an unsettled action is not
-verified completion. Local run records are agent-maintained, not host-enforced
-certificates, locks or a security boundary.
+Make the change, then run each criterion's command. A criterion passes only
+when its command ran after your last relevant edit and printed the expected
+result. A tool's successful return, an unrelated passing test or a ticked TODO
+is not that evidence. When a check fails, fix the cause and run it again; a
+failing check does not change the criterion. When a later edit could affect a
+criterion that already passed, run its check again.
 
 Ask first only before spending money, irreversible deletion, account-security
 changes, or pushing, publishing, deploying or sending something the user did
-not ask for. Finish everything reviewable up to that point, record
-`awaiting-input` and name the one remaining action. Use `paused` only when the
-user asks.
+not ask for.
 
-On resume, read the record, check current files and runtime for drift (old
-evidence is not current proof), then continue the next unmet criterion. If the
-user cancels or replaces the task, record `cancelled`.
+## 4. Report with evidence
 
-Report the outcome, proven criteria, material limits and the run ID when it
-helps resuming. Keep the response proportional to the task.
+For each criterion, give the command you ran and the relevant lines of its
+actual output. Say plainly which criteria failed or could not be checked, and
+why. Do not report the task complete while a required criterion is unproven.
 
-## Learning is a proposal
+## Only when needed
 
-When a reusable procedure or preference emerges, add it to
-`LEARNING-CANDIDATES.md` in this run with the observed trigger, evidence,
-applicable project/task scope, limits, proposed text and destination. Merge
-duplicate candidates; distinguish a stated preference from an inferred lesson.
-Do not broaden a project lesson into a global rule or revive a rejected lesson
-without new evidence. Write it into `AGENTS.md`, memory files, skills or public
-repositories only when the user asks; a successful trial is not permission to
-promote or publish it.
+- **Handoff.** When another session or agent will continue the work, or you
+  are resuming one, use [run records](references/run-records.md).
+- **Independent review.** For hard work (many files, a shared interface, a
+  deployment), ask a separate reviewer only what is missing against the
+  completion criteria; see [independent review](references/independent-review.md).

@@ -114,9 +114,6 @@ jobs:
       - name: Orca contract fixtures
         run: node --test scripts/orca-contract-check.test.mjs
 
-      - name: God run records
-        run: node --test skills/cat-god/scripts/god-run.test.mjs
-
       - name: Node share suite
         run: node skills/cat-share/scripts/paseo-share.test.js
 
@@ -205,9 +202,6 @@ jobs:
 
       - name: Orca contract fixtures
         run: node --test scripts/orca-contract-check.test.mjs
-
-      - name: God run records
-        run: node --test skills/cat-god/scripts/god-run.test.mjs
 
       - name: Node share suite
         run: node skills/cat-share/scripts/paseo-share.test.js

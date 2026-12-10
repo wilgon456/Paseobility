@@ -1,5 +1,23 @@
 # 릴리스 이력
 
+## 2026-12-10 · cat-god 줄임, 명시 호출 스킬은 frontmatter로 설정 (v4.1.0)
+
+- `cat-god`, `cat-plan`, `cat-write`에 `disable-model-invocation: true`를
+  넣었습니다. Claude Code가 이 스킬들을 스스로 불러오지 않으며, `/cat-god`,
+  `/cat-plan`, `/cat-write`로 부르면 그대로 동작합니다. Codex 쪽은 이미
+  `allow_implicit_invocation: false`였습니다.
+- `cat-god` 본문은 네 단계입니다. 목표와 범위, 검사 명령과 기대 결과로 적은
+  완료 기준, 기준마다 검사를 돌리며 작업, 실제 명령과 출력으로 보고. Claude
+  Code에서는 `/goal <조건>`으로 완료 기준을 걸 수 있습니다. 본문은 180줄에서
+  66줄로 줄었습니다.
+- 작업 기록은 다른 세션·에이전트가 이어받을 때만 읽습니다. 독립 검토는 어려운
+  작업에서만, 완료 기준 대비 빠진 것만 묻습니다.
+- `cat-god`에서 뺀 것: 압축/지속 실행 구분, 학습 후보, 고정 비용 절,
+  `change-boundary`, `debugging`, `planning-and-handoff`, `playbooks`,
+  `review`, `spike`, `verification` 참조, 기록 도우미 `god-run.mjs`와 그
+  테스트, `RUN.md` 템플릿. CI도 도우미 테스트를 더 돌리지 않습니다. 이유는
+  [God 안내](paseo-god.md)에 있습니다.
+
 ## 2026-12-10 · 스킬 옛 흔적 정리, cat-design 크기 줄임 (v4.0.1)
 
 - 스킬 본문 제목을 스킬 이름에 맞췄습니다(`# Paseobility God` 대신 `# cat-god`).

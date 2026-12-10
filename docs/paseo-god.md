@@ -1,8 +1,30 @@
 # Paseo God v0
 
 `/cat-god` is an explicitly selected workflow for finishing a bounded task
-with observable criteria, proportionate checks and a resumable local record.
-It does not change the model, expand permissions or start background jobs.
+against observable criteria. It does not change the model, expand permissions
+or start background jobs.
+
+## v4.1.0: four steps
+
+The skill body is now four steps: goal and scope; completion criteria, each a
+check command with its expected result; work while running each check; and a
+report of the actual commands and output, naming what failed or was not
+checked. In Claude Code the user can hold a session to the criteria with
+[`/goal`](https://code.claude.com/docs/en/goal). Run records
+(`references/run-records.md`) are read only when another session or agent
+continues the work. Independent review (`references/independent-review.md`) is
+for hard work only and asks what is missing against the criteria.
+
+The compact/durable split, learning candidates, fixed-cost section, playbooks,
+debugging, review, spike, verification, change-boundary and planning-and-handoff
+references, and the `god-run.mjs` record helper and its template were removed.
+A 2026-12-10 review of skill and harness research found that written procedure
+was rarely followed (`RUN.md` was used in 0 of 12 measured runs) and that
+executable completion checks, direct inspection of results and a separate
+reviewer were what helped. `cat-god`, `cat-plan` and `cat-write` also set
+`disable-model-invocation: true`, so Claude Code does not load them on its own.
+
+The sections below describe earlier versions.
 
 The initial scope follows the reviewed Paseo God design (the original moved
 to private notes).
@@ -134,7 +156,7 @@ material guidance change, apply current user/project rules and reconsider
 affected work. This is recorded provenance, not runtime version pinning. Older
 records without these fields still resume, with historical identity left unknown.
 The optional detailed procedure is
-[planning and handoff](../skills/cat-god/references/planning-and-handoff.md).
+planning-and-handoff reference (removed in v4.1.0).
 
 Follow-up validation: all 11 helper tests and both skill validators passed.
 Temporary install/reinstall matched the 11-file skill in both target layouts.
@@ -178,15 +200,15 @@ workflow, a distributed execution guarantee or general task success rates.
 
 ## Playbooks, debugging loop and two-axis review — 2026-10-28
 
-- [Playbooks](../skills/cat-god/references/playbooks.md) give investigation,
+- Playbooks (removed in v4.1.0) give investigation,
   bug fix, change and ship tasks a starting TODO. Ship covers PR, CI,
   independent verification before merge, deploy or release, a check on the
   real target, and cleanup; it stops before irreversible steps nobody asked for.
-- [Debugging](../skills/cat-god/references/debugging.md) now starts by
+- Debugging (removed in v4.1.0) now starts by
   building one command that fails on the bug, on the surface where it appeared,
   with a ladder of ways to build it and a completion criterion. When two fixes
   share a failed premise, the premise is tested before a third fix.
-- [Review](../skills/cat-god/references/review.md) pins a fixed point and
+- Review (removed in v4.1.0) pins a fixed point and
   checks the request and the repository's standards as separate axes, keeping
   only findings shown by a run or concrete trace.
 - `SKILL.md` adds a rule for explaining a measured number before acting on it.
@@ -197,6 +219,15 @@ and a regular expression was fixed twice on the same wrong premise. The skill
 grew by seven lines; the rest lives in references read only when needed.
 
 ## 한국어 요약
+
+v4.1.0부터 `/cat-god` 본문은 네 단계입니다. 목표와 범위를 정하고, 완료 기준마다
+검사 명령과 기대 결과를 적고, 작업하며 기준마다 검사를 돌리고, 실제 명령과
+출력으로 보고합니다. 못 한 것은 못 했다고 씁니다. Claude Code에서는 완료 기준을
+`/goal <조건>`으로 걸 수 있습니다. 작업 기록은 다른 세션·에이전트가 이어받을
+때만, 독립 검토는 어려운 작업에서만 씁니다. 압축/지속 실행 구분, 학습 후보,
+고정 비용 절, 절차 참조 7개, 기록 도우미 `god-run.mjs`와 템플릿은 뺐습니다.
+`cat-god`·`cat-plan`·`cat-write`는 `disable-model-invocation: true`로 Claude가
+스스로 부르지 않습니다. 아래는 그 전 버전 설명입니다.
 
 `/cat-god`를 명시 호출하면 완료 조건을 정하고 필요한 디버깅·리뷰·실험
 절차만 읽으며, 작업별 TODO·검증 근거·재개 지점을 남깁니다. Node 도우미는
