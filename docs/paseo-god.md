@@ -4,8 +4,8 @@
 with observable criteria, proportionate checks and a resumable local record.
 It does not change the model, expand permissions or start background jobs.
 
-The initial scope follows the reviewed
-[Paseo God design](https://app.notion.com/p/paseo-god-3f8f13d4d4f081a9a416d0bf093562fc).
+The initial scope follows the reviewed Paseo God design (the original moved
+to private notes).
 The debugging, review and spike references are original concise procedures;
 this package does not vendor the Hermes skill catalog or its tool adapters.
 The playbooks and the 2026-10-28 debugging and review revisions adapt ideas from

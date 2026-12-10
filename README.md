@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/icatdoit-cat.png" alt="icatdoit cat" width="180">
+
 ![Paseobility](docs/readme-banner.svg)
 
 # Paseobility
