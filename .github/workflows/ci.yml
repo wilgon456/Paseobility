@@ -39,9 +39,6 @@ jobs:
         run: node --test scripts/ci-retry.test.mjs
       - id: matrix
         run: node scripts/paseo-compatibility.mjs matrix
-      - name: Linux cleanup fixtures
-        run: node --test skills/cat-agent-cleanup/scripts/agent-cleanup.test.js skills/cat-agent-cleanup/scripts/snapshot.test.mjs
-
   plugin-compatibility:
     name: Plugin on Paseo ${{ matrix.paseo }}
     runs-on: ubuntu-latest
@@ -108,12 +105,6 @@ jobs:
       - name: Offline Python suites
         run: python -m unittest discover -s tests -p "test_*.py" -v
 
-      - name: Paseo Multi offline adapter suite
-        run: python skills/cat-multi/scripts/test_hosts.py
-
-      - name: Paseo Multi adapter syntax
-        run: node --check skills/cat-multi/scripts/rpc.mjs
-
       - name: Catalog and skill frontmatter
         run: python scripts/validate-skills.py
 
@@ -123,32 +114,14 @@ jobs:
       - name: Orca contract fixtures
         run: node --test scripts/orca-contract-check.test.mjs
 
-      - name: Verify pinned Toss Harness resources
-        run: python skills/cat-toss/scripts/verify.py
-
-      - name: Test Toss bundle integrity
-        run: python -B skills/cat-toss/scripts/test_verify.py
-
       - name: Vendored design data
         run: python skills/cat-design/vendor/ui-ux-pro-max/scripts/validate_data.py
 
       - name: Vendored design runtime tests
         run: python -m unittest discover -s skills/cat-design/vendor/ui-ux-pro-max/scripts/tests -p "test_*.py"
 
-      - name: Cleanup complete-snapshot adapter
-        run: node --test skills/cat-agent-cleanup/scripts/snapshot.test.mjs
-
-      - name: Node cleanup suite
-        run: node skills/cat-agent-cleanup/scripts/agent-cleanup.test.js
-
       - name: God run records
         run: node --test skills/cat-god/scripts/god-run.test.mjs
-
-      - name: Existing Chrome tab lifecycle
-        run: python -B -m unittest discover -s skills/cat-browser/scripts -p "test_*.py" -v
-
-      - name: Browser leftover sweep
-        run: node --test skills/cat-browser/scripts/browser-sweep.test.mjs
 
       - name: Node share suite
         run: node skills/cat-share/scripts/paseo-share.test.js
@@ -230,12 +203,6 @@ jobs:
       - name: Shared Python suites (cross-platform)
         run: python -m unittest discover -s tests -p "test_*.py" -v
 
-      - name: Paseo Multi offline adapter suite
-        run: python skills/cat-multi/scripts/test_hosts.py
-
-      - name: Paseo Multi adapter syntax
-        run: node --check skills/cat-multi/scripts/rpc.mjs
-
       - name: Catalog and skill frontmatter
         run: python scripts/validate-skills.py
 
@@ -245,32 +212,14 @@ jobs:
       - name: Orca contract fixtures
         run: node --test scripts/orca-contract-check.test.mjs
 
-      - name: Verify pinned Toss Harness resources
-        run: python skills/cat-toss/scripts/verify.py
-
-      - name: Test Toss bundle integrity
-        run: python -B skills/cat-toss/scripts/test_verify.py
-
       - name: Vendored design data
         run: python skills/cat-design/vendor/ui-ux-pro-max/scripts/validate_data.py
 
       - name: Vendored design runtime tests
         run: python -m unittest discover -s skills/cat-design/vendor/ui-ux-pro-max/scripts/tests -p "test_*.py"
 
-      - name: Cleanup complete-snapshot adapter
-        run: node --test skills/cat-agent-cleanup/scripts/snapshot.test.mjs
-
-      - name: Node cleanup suite
-        run: node skills/cat-agent-cleanup/scripts/agent-cleanup.test.js
-
       - name: God run records
         run: node --test skills/cat-god/scripts/god-run.test.mjs
-
-      - name: Existing Chrome tab lifecycle
-        run: python -B -m unittest discover -s skills/cat-browser/scripts -p "test_*.py" -v
-
-      - name: Browser leftover sweep
-        run: node --test skills/cat-browser/scripts/browser-sweep.test.mjs
 
       - name: Node share suite
         run: node skills/cat-share/scripts/paseo-share.test.js

@@ -40,16 +40,11 @@ VERSION_PATTERN = re.compile(
 # trusted, so a compromised or edited manifest cannot smuggle new strings into
 # the shareable report.
 KNOWN_SKILLS = (
-    "cat-agent-cleanup",
-    "cat-browser",
-    "cat-multi",
     "cat-plan",
-    "cat-project",
     "cat-design",
     "cat-god",
     "cat-share",
     "cat-research",
-    "cat-toss",
     "cat-write",
 )
 

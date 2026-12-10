@@ -158,7 +158,7 @@ try {
 
   Write-Case "native migration moves retired skills and preserves backups"
   $m = New-MigrationHome
-  $retired = @("paseo-agent-tournament", "paseo-session-brief", "paseo-project-bootstrap", "paseo-computer-use", "paseo-skill-save", "paseo-cua", "paseo-orchestration", "paseo-spyware-check")
+  $retired = @("paseo-agent-tournament", "paseo-session-brief", "paseo-project-bootstrap", "paseo-computer-use", "paseo-skill-save", "paseo-cua", "paseo-orchestration", "paseo-spyware-check", "paseo-agent-cleanup", "paseo-browser", "paseo-multi", "paseo-project", "paseo-toss")
   Seed-Retired -TargetHomePath $m.Home -Names $retired
   Seed-Retired -TargetHomePath $m.Home -Names $retired -Base ".claude"
   $private = Join-Path $m.Home ".local\state\ai-skill-library\private-marker"
@@ -175,7 +175,7 @@ try {
       Assert-True (-not (Test-Path -LiteralPath (Join-Path $m.Home "$base\skills\$name"))) "retired $name removed ($base)"
       Assert-Equal 1 (Test-RetiredBackupCount -TargetHomePath $m.Home -Name $name -Base $base) "backup kept for $name ($base)"
     }
-    foreach ($name in @("cat-design", "cat-project", "cat-share")) {
+    foreach ($name in @("cat-design", "cat-god", "cat-share")) {
       $dest = Join-Path $m.Home "$base\skills\$name\SKILL.md"
       $src = Join-Path $RepoSkills "$name\SKILL.md"
       Assert-True (Test-Path -LiteralPath $dest) "$name installed ($base)"
@@ -189,15 +189,14 @@ try {
 
   Write-Case "native single-skill migration only moves its predecessors"
   $m = New-MigrationHome
-  $retired = @("paseo-agent-tournament", "paseo-session-brief", "paseo-project-bootstrap", "paseo-computer-use", "paseo-skill-save", "paseo-cua", "paseo-orchestration", "paseo-spyware-check")
+  Seed-Retired -TargetHomePath $m.Home -Names @("paseo-god")
+  $retired = @("paseo-agent-tournament", "paseo-session-brief", "paseo-project-bootstrap", "paseo-computer-use", "paseo-skill-save", "paseo-cua", "paseo-orchestration", "paseo-spyware-check", "paseo-agent-cleanup", "paseo-browser", "paseo-multi", "paseo-project", "paseo-toss")
   Seed-Retired -TargetHomePath $m.Home -Names $retired
   $result = Invoke-ChildScript -Path $Install -Arguments @(
-    "-TargetHome", $m.Home, "-Skill", "cat-project", "-MigrateSkills", "-NoPaseoCheck")
+    "-TargetHome", $m.Home, "-Skill", "cat-god", "-MigrateSkills", "-NoPaseoCheck")
   Assert-Equal 0 $result.Code "single-skill migration exits 0"
-  foreach ($name in @("paseo-session-brief", "paseo-project-bootstrap")) {
-    Assert-True (-not (Test-Path -LiteralPath (Join-Path $m.Home ".agents\skills\$name"))) "$name migrated"
-  }
-  foreach ($name in @("paseo-agent-tournament", "paseo-computer-use", "paseo-skill-save", "paseo-cua", "paseo-orchestration", "paseo-spyware-check")) {
+  Assert-True (-not (Test-Path -LiteralPath (Join-Path $m.Home ".agents\skills\paseo-god"))) "paseo-god migrated"
+  foreach ($name in $retired) {
     Assert-True (Test-Path -LiteralPath (Join-Path $m.Home ".agents\skills\$name")) "$name preserved"
   }
   Assert-True (-not (Test-Path -LiteralPath (Join-Path $m.Home ".claude"))) "claude target untouched"
@@ -217,7 +216,7 @@ try {
   Set-Content -LiteralPath $skillFile -Value "---`nname: unrelated`n---`n" -Encoding ascii
   $result = Invoke-ChildScript -Path $Install -Arguments @("-TargetHome", $m.Home, "-MigrateSkills", "-NoPaseoCheck")
   Assert-NotEqual 0 $result.Code "unknown ownership fails"
-  Assert-True (-not (Test-Path -LiteralPath (Join-Path $m.Home ".agents\skills\cat-project"))) "no replacement installed"
+  Assert-True (-not (Test-Path -LiteralPath (Join-Path $m.Home ".agents\skills\cat-share"))) "no replacement installed"
   Assert-True (Test-Path -LiteralPath $skillFile) "unrecognized skill left in place"
 
   Write-Case "native linked retired skill aborts without touching its target"

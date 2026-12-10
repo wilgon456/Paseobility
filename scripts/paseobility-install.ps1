@@ -192,7 +192,8 @@ function Copy-Skills {
 }
 
 # v4.0.0 removed these skills from the package.
-$RemovedSkills = @("ps", "ps-cua", "ps-orchestration", "ps-spyware-check")
+$RemovedSkills = @("ps", "ps-agent-cleanup", "ps-browser", "ps-cua", "ps-multi", "ps-orchestration",
+  "ps-project", "ps-spyware-check", "ps-toss")
 
 # True for a real directory whose SKILL.md front matter declares this name.
 function Test-OwnSkill([string]$Dest, [string]$Name) {
@@ -211,23 +212,23 @@ function Test-OwnSkill([string]$Dest, [string]$Name) {
 
 $RetiredSkills = [ordered]@{
   "paseo-agent-tournament" = ""
-  "paseo-session-brief" = "cat-project"
-  "paseo-project-bootstrap" = "cat-project"
-  "paseo-computer-use" = "cat-browser"
+  "paseo-session-brief" = ""
+  "paseo-project-bootstrap" = ""
+  "paseo-computer-use" = ""
   "paseo-skill-save" = ""
   # v3.0.0 renamed paseo-<name> to ps-<name>; v4.0.0 renamed them to cat-<name>.
-  "paseo-agent-cleanup" = "cat-agent-cleanup"
-  "paseo-browser" = "cat-browser"
+  "paseo-agent-cleanup" = ""
+  "paseo-browser" = ""
   "paseo-cua" = ""
   "paseo-design" = "cat-design"
   "paseo-god" = "cat-god"
-  "paseo-multi" = "cat-multi"
+  "paseo-multi" = ""
   "paseo-orchestration" = ""
-  "paseo-project" = "cat-project"
+  "paseo-project" = ""
   "paseo-research" = "cat-research"
   "paseo-share" = "cat-share"
   "paseo-spyware-check" = ""
-  "paseo-toss" = "cat-toss"
+  "paseo-toss" = ""
 }
 
 function Selected-Skill([string]$Name) {

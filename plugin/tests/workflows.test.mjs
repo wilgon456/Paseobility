@@ -18,22 +18,22 @@ import { treeDigest, installSkills, rollback, verifiedReceiptVersion } from "../
 test("preserves the complete draft, whitespace and other skill references", () => {
   const draft = "  기존 질문\n두 번째 줄  ";
   assert.equal(
-    appendSkill(draft, "cat-browser"),
-    draft + "\n/cat-browser ",
+    appendSkill(draft, "cat-design"),
+    draft + "\n/cat-design ",
   );
   assert.equal(appendSkill("", "cat-design"), "/cat-design ");
   assert.equal(appendSkill("내용\n", "cat-design"), "내용\n/cat-design ");
   assert.equal(
-    appendSkill("/cat-share 내용", "cat-browser"),
-    "/cat-share 내용\n/cat-browser ",
+    appendSkill("/cat-share 내용", "cat-design"),
+    "/cat-share 내용\n/cat-design ",
   );
 });
 test("repeated skill selection is idempotent, with whole-token matching", () => {
-  const first = appendSkill("질문", "cat-browser");
-  assert.equal(appendSkill(first, "cat-browser"), first);
+  const first = appendSkill("질문", "cat-design");
+  assert.equal(appendSkill(first, "cat-design"), first);
   assert.equal(
-    appendSkill("/cat-browser-extra", "cat-browser"),
-    "/cat-browser-extra\n/cat-browser ",
+    appendSkill("/cat-design-extra", "cat-design"),
+    "/cat-design-extra\n/cat-design ",
   );
   assert.throws(() => appendSkill("original", "../../bad"));
 });
@@ -71,31 +71,31 @@ test("update backs up existing skills, verifies bytes and rolls back without tou
       home = join(dir, "home"),
       backup = join(dir, "backup");
     for (const [path, text] of [
-      [join(source, "skills/cat-browser/SKILL.md"), "new"],
-      [join(home, ".agents/skills/cat-browser/SKILL.md"), "old"],
+      [join(source, "skills/cat-design/SKILL.md"), "new"],
+      [join(home, ".agents/skills/cat-design/SKILL.md"), "old"],
       [join(home, ".agents/skills/private/SKILL.md"), "private"],
     ]) {
       await mkdir(join(path, ".."), { recursive: true });
       await writeFile(path, text);
     }
     const changes = await installSkills(source, home, backup, [
-      "cat-browser",
+      "cat-design",
     ]);
     assert.equal(
       await readFile(
-        join(home, ".agents/skills/cat-browser/SKILL.md"),
+        join(home, ".agents/skills/cat-design/SKILL.md"),
         "utf8",
       ),
       "new",
     );
     assert.equal(
-      await readFile(join(backup, ".agents/cat-browser/SKILL.md"), "utf8"),
+      await readFile(join(backup, ".agents/cat-design/SKILL.md"), "utf8"),
       "old",
     );
     await rollback(changes);
     assert.equal(
       await readFile(
-        join(home, ".agents/skills/cat-browser/SKILL.md"),
+        join(home, ".agents/skills/cat-design/SKILL.md"),
         "utf8",
       ),
       "old",
@@ -112,10 +112,10 @@ test("update moves recognized old paseo- and ps- copies to the backup and restor
       backup = join(dir, "backup"),
       skills = join(home, ".agents/skills");
     for (const [path, text] of [
-      [join(source, "skills/cat-browser/SKILL.md"), "new"],
+      [join(source, "skills/cat-design/SKILL.md"), "new"],
       [join(source, "skills/cat-god/SKILL.md"), "new"],
-      [join(skills, "paseo-browser/SKILL.md"), "---\nname: paseo-browser\n---\nold"],
-      [join(skills, "paseo-browser/local-note.txt"), "keep"],
+      [join(skills, "paseo-design/SKILL.md"), "---\nname: paseo-design\n---\nold"],
+      [join(skills, "paseo-design/local-note.txt"), "keep"],
       // Declares another name, so it is not ours to move.
       [join(skills, "paseo-god/SKILL.md"), "---\nname: something-else\n---\n"],
       [join(skills, "ps-god/SKILL.md"), "---\nname: ps-god\n---\nold"],
@@ -123,43 +123,43 @@ test("update moves recognized old paseo- and ps- copies to the backup and restor
       await mkdir(join(path, ".."), { recursive: true });
       await writeFile(path, text);
     }
-    const changes = await installSkills(source, home, backup, ["cat-browser", "cat-god"]);
-    assert.equal(await readFile(join(skills, "cat-browser/SKILL.md"), "utf8"), "new");
-    await assert.rejects(readFile(join(skills, "paseo-browser/SKILL.md"), "utf8"));
+    const changes = await installSkills(source, home, backup, ["cat-design", "cat-god"]);
+    assert.equal(await readFile(join(skills, "cat-design/SKILL.md"), "utf8"), "new");
+    await assert.rejects(readFile(join(skills, "paseo-design/SKILL.md"), "utf8"));
     assert.equal(
-      await readFile(join(backup, ".agents/paseo-browser/local-note.txt"), "utf8"),
+      await readFile(join(backup, ".agents/paseo-design/local-note.txt"), "utf8"),
       "keep",
     );
     assert.match(await readFile(join(skills, "paseo-god/SKILL.md"), "utf8"), /something-else/);
     assert.deepEqual(
       changes.filter((x) => x.retired).map((x) => x.target),
-      [join(skills, "paseo-browser"), join(skills, "ps-god")],
+      [join(skills, "paseo-design"), join(skills, "ps-god")],
     );
     await rollback(changes);
-    assert.equal(await readFile(join(skills, "paseo-browser/local-note.txt"), "utf8"), "keep");
+    assert.equal(await readFile(join(skills, "paseo-design/local-note.txt"), "utf8"), "keep");
     assert.match(await readFile(join(skills, "ps-god/SKILL.md"), "utf8"), /ps-god/);
-    await assert.rejects(readFile(join(skills, "cat-browser/SKILL.md"), "utf8"));
+    await assert.rejects(readFile(join(skills, "cat-design/SKILL.md"), "utf8"));
   }));
 test("partial installation failure restores prior skills", () =>
   fixture(async (dir) => {
     const source = join(dir, "source"),
       home = join(dir, "home");
     for (const [path, text] of [
-      [join(source, "skills/cat-browser/SKILL.md"), "new"],
-      [join(home, ".agents/skills/cat-browser/SKILL.md"), "old"],
+      [join(source, "skills/cat-design/SKILL.md"), "new"],
+      [join(home, ".agents/skills/cat-design/SKILL.md"), "old"],
     ]) {
       await mkdir(join(path, ".."), { recursive: true });
       await writeFile(path, text);
     }
     await assert.rejects(
       installSkills(source, home, join(dir, "backup"), [
-        "cat-browser",
+        "cat-design",
         "paseo-missing",
       ]),
     );
     assert.equal(
       await readFile(
-        join(home, ".agents/skills/cat-browser/SKILL.md"),
+        join(home, ".agents/skills/cat-design/SKILL.md"),
         "utf8",
       ),
       "old",
@@ -172,22 +172,22 @@ test("failed backup move removes only this invocation's staged skill", () =>
       backup = join(dir, "backup"),
       root = join(home, ".agents/skills");
     for (const [path, text] of [
-      [join(source, "skills/cat-browser/SKILL.md"), "new"],
-      [join(root, "cat-browser/SKILL.md"), "old"],
-      [join(backup, ".agents/cat-browser/SKILL.md"), "previous backup"],
+      [join(source, "skills/cat-design/SKILL.md"), "new"],
+      [join(root, "cat-design/SKILL.md"), "old"],
+      [join(backup, ".agents/cat-design/SKILL.md"), "previous backup"],
       [join(root, "unrelated.paseobility-stage/marker"), "keep"],
     ]) {
       await mkdir(join(path, ".."), { recursive: true });
       await writeFile(path, text);
     }
-    await assert.rejects(installSkills(source, home, backup, ["cat-browser"]));
+    await assert.rejects(installSkills(source, home, backup, ["cat-design"]));
     assert.deepEqual((await readdir(root)).sort(), [
-      "cat-browser",
+      "cat-design",
       "unrelated.paseobility-stage",
     ]);
-    assert.equal(await readFile(join(root, "cat-browser/SKILL.md"), "utf8"), "old");
+    assert.equal(await readFile(join(root, "cat-design/SKILL.md"), "utf8"), "old");
     assert.equal(
-      await readFile(join(backup, ".agents/cat-browser/SKILL.md"), "utf8"),
+      await readFile(join(backup, ".agents/cat-design/SKILL.md"), "utf8"),
       "previous backup",
     );
   }));
@@ -195,13 +195,13 @@ test("rollback refuses to delete concurrent user edits", () =>
   fixture(async (dir) => {
     const source = join(dir, "source"),
       home = join(dir, "home");
-    const file = join(source, "skills/cat-browser/SKILL.md");
+    const file = join(source, "skills/cat-design/SKILL.md");
     await mkdir(join(file, ".."), { recursive: true });
     await writeFile(file, "new");
     const changes = await installSkills(source, home, join(dir, "backup"), [
-      "cat-browser",
+      "cat-design",
     ]);
-    const target = join(home, ".agents/skills/cat-browser/SKILL.md");
+    const target = join(home, ".agents/skills/cat-design/SKILL.md");
     await writeFile(target, "user edit");
     await assert.rejects(rollback(changes));
     assert.equal(await readFile(target, "utf8"), "user edit");
@@ -309,7 +309,7 @@ for (const kind of ["directory", "git"])
         await mkdir(oldPlugin, { recursive: true });
         await writeFile(join(oldRoot, "local-edit.txt"), "preserve this too");
         await writeFile(join(oldPlugin, "index.server.ts"), "original code");
-        const target = join(home, ".agents/skills/cat-browser/SKILL.md");
+        const target = join(home, ".agents/skills/cat-design/SKILL.md");
         await mkdir(join(target, ".."), { recursive: true });
         await writeFile(target, "old");
         let staged = "", restored = false, listCalls = 0;
@@ -322,9 +322,9 @@ for (const kind of ["directory", "git"])
             if (args[0] === "init") staged = args.at(-1);
             if (args.includes("rev-parse")) return "a".repeat(40);
             if (args.includes("checkout")) {
-              await mkdir(join(staged, "skills/cat-browser"), { recursive: true });
+              await mkdir(join(staged, "skills/cat-design"), { recursive: true });
               await mkdir(join(staged, "plugin"));
-              await writeFile(join(staged, "skills/cat-browser/SKILL.md"), "new");
+              await writeFile(join(staged, "skills/cat-design/SKILL.md"), "new");
               await writeFile(join(staged, "VERSION"), "2.13.0");
               await writeFile(join(staged, "plugin/package.json"), JSON.stringify({ version: "2.13.0" }));
               await writeFile(join(staged, "plugin/paseo-plugin.json"), JSON.stringify({ id: "paseobility" }));
@@ -389,7 +389,7 @@ for (const kind of ["directory", "git"])
         if (mode === "success") {
           const receipt = JSON.parse(await readFile(join(stateDir, "installed.json"), "utf8"));
           assert.equal(receipt.sha, "a".repeat(40));
-          assert.equal(await readFile(join(job.backup, ".agents/cat-browser/SKILL.md"), "utf8"), "old");
+          assert.equal(await readFile(join(job.backup, ".agents/cat-design/SKILL.md"), "utf8"), "old");
         }
         if (uncertain) {
           assert.equal(await readFile(join(stateDir, "update.lock"), "utf8"), "");

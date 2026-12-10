@@ -4,7 +4,7 @@
 
 # icatdoit
 
-Reusable skills for projects, browsers, artifacts and connected computers in Orca and Paseo.
+Reusable skills for design, research, planning, writing and file sharing in Orca and Paseo.
 
 **English** · [한국어](README.ko.md)
 
@@ -82,7 +82,7 @@ It follows [AGENTS.md](AGENTS.md) (Codex, Orca, Paseo) or [CLAUDE.md](CLAUDE.md)
 
 ## Included skills
 
-Four skills do most of the work:
+Three skills do most of the work:
 
 ### `/cat-design` — build and review interfaces
 
@@ -95,18 +95,6 @@ Chrome/Playwright Chromium.
 
 ```text
 /cat-design Redesign the pricing page from this screenshot and check it on phone and desktop.
-```
-
-### `/cat-browser` — operate websites
-
-Navigates, fills forms, takes screenshots and debugs pages in one reusable Ego
-Lite TaskSpace, then verifies cleanup. In Orca, local dev pages and previews use
-Orca's built-in browser. Chrome is used only when you ask for it, and then in an
-existing window with one task tab that is closed afterwards. A missing browser
-or a connection failure is reported, never silently replaced.
-
-```text
-/cat-browser Log in to the dashboard, export last month's report and tell me the total.
 ```
 
 ### `/cat-research` — answer from primary sources
@@ -141,24 +129,16 @@ through your Orca account instead.
 | `/cat-god` | Explicit task mode: plan, TODO list, verification evidence and a resume point when work remains |
 | `/cat-plan` | Explicit planning: one Markdown plan with current state, options, testable criteria and risks |
 | `/cat-write` | Explicit writing: reader-facing documents with source tracing; Korean drafts use a pinned `humanize-korean` rulebook |
-| `/cat-project` | Repository brief or environment setup (writes `.paseobility` context on request) |
-| `/cat-multi` | Run status checks and commands on your registered Orca or Paseo computers in parallel |
-| `/cat-agent-cleanup` | Preview and archive disposable agents and test workspaces; active agents are protected |
-| `/cat-toss` | Apps in Toss mini-apps with the official Apps-in-Toss Harness workflows |
 
 `cat-god`, `cat-plan` and `cat-write` run only when called by name. What belongs in
-this set, and why three skills were removed in v4.0.0, is in
+this set, and why nine skills were removed in v4.0.0, is in
 [docs/scope.md](docs/scope.md).
 
 ## Use with Orca
 
-Orca agents read the same `~/.agents/skills` directory. Inside Orca the skills
-prefer Orca's tools where they fit: `cat-browser` uses Orca's browser for local
-pages, `cat-god` uses Orca `orchestration` for independent review workers,
-`cat-multi` resolves hosts through Orca, `cat-agent-cleanup` previews Orca
-workspaces and workers, and `cat-toss` can drive Orca's Android and iOS
-emulators. In a Paseo session, or when you name Paseo, the skills use the Paseo
-paths.
+Orca agents read the same `~/.agents/skills` directory. Inside Orca, `cat-god`
+uses Orca `orchestration` for independent review workers. In a Paseo session,
+or when you name Paseo, it uses the Paseo path.
 
 `node scripts/orca-contract-check.mjs` checks the Orca commands, flags and
 bundled skill names that the skills reference against the installed Orca CLI;
@@ -168,7 +148,8 @@ bundled skill names that the skills reference against the installed Orca CLI;
 
 **From v3.x to v4.0.0.** Skills were renamed from `ps-<name>` to `cat-<name>`
 (`/ps-god` is now `/cat-god`); change the old names in your own prompts and
-settings. `ps`, `ps-cua`, `ps-orchestration` and `ps-spyware-check` were
+settings. `ps`, `ps-agent-cleanup`, `ps-browser`, `ps-cua`, `ps-multi`,
+`ps-orchestration`, `ps-project`, `ps-spyware-check` and `ps-toss` were
 removed. Running either installer again moves the removed skills' copies and
 the old `ps-<name>` copy of each skill it installs to the backup directory, and
 deletes the Claude links it created. A copy that does not declare its own name
@@ -189,7 +170,6 @@ mention in your own prompts or settings (`/paseo-god` is now `/cat-god`).
 - `cat-design` checks: Node.js 20+ and a Chromium-family browser
 - `cat-share`: Node.js and Git; GitHub auto-onboarding needs an authenticated
   GitHub CLI (`gh`)
-- `cat-multi`: registered hosts in Orca or the private Paseo registry
 - Doctor: Python 3
 
 ## Verification status

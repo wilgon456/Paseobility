@@ -4,15 +4,15 @@ description: >-
   Investigate code behavior, design history, tool or API behavior and
   compatibility through primary sources. Write one cited Markdown answer.
   Triggers include "research", "investigate", "how does X work", "why is X
-  like this", "compare A and B", "조사해줘", "알아봐줘". Use cat-project for
-  project overviews and paseo-help for Paseo product help.
+  like this", "compare A and B", "조사해줘", "알아봐줘". Use paseo-help for
+  Paseo product help.
 ---
 
 # Paseobility Research
 
-Answer with evidence a reader can check later, not with what seems likely. A
-repository overview belongs to `cat-project`; Paseo product questions to
-`paseo-help`; a change to make belongs to the task itself.
+Answer with evidence a reader can check later, not with what seems likely. Paseo
+product questions belong to `paseo-help`; a change to make belongs to the task
+itself.
 
 ## Runtime
 

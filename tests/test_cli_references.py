@@ -434,18 +434,6 @@ class RepositoryTests(unittest.TestCase):
         self.assertIn("daemon status", resolved)
         self.assertIn("plugin ls", resolved)
 
-    def test_known_references_are_seen(self):
-        surface = load_surface()
-        invocations = []
-        for path in document_paths():
-            invocations.extend(tokens for _, tokens in
-                               document_invocations(path.read_text(encoding="utf-8")))
-        self.assertGreaterEqual(len(invocations), 3)
-        resolved = [resolve_command(tokens, surface["commands"])[0]
-                    for tokens in invocations]
-        self.assertTrue(any(path in surface["commands"] for path in resolved))
-        self.assertTrue(surface["commands"])
-
 
 if __name__ == "__main__":
     unittest.main()

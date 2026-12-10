@@ -4,7 +4,7 @@
 
 # icatdoit
 
-Orca와 Paseo에서 프로젝트·브라우저·산출물·연결된 PC를 다루는 스킬 모음입니다.
+Orca와 Paseo에서 디자인·조사·기획·글쓰기·파일 공유를 돕는 스킬 모음입니다.
 
 [English](README.md) · **한국어**
 
@@ -80,7 +80,7 @@ cd icatdoit
 
 ## 들어있는 스킬
 
-주로 쓰는 스킬은 넷입니다.
+주로 쓰는 스킬은 셋입니다.
 
 ### `/cat-design` — 화면 만들기와 검토
 
@@ -92,18 +92,6 @@ Chrome/Playwright Chromium을 씁니다.
 
 ```text
 /cat-design 이 스크린샷을 참고해 요금제 페이지를 다시 만들고 휴대폰과 데스크톱에서 확인해줘.
-```
-
-### `/cat-browser` — 웹사이트 조작
-
-Ego Lite TaskSpace 하나를 다시 쓰며 이동, 폼 입력, 스크린샷, 디버깅을 하고
-정리까지 확인합니다. Orca에서는 로컬 개발 페이지와 미리보기를 Orca 내장
-브라우저로 엽니다. Chrome은 요청할 때만, 이미 열린 창에 작업 탭 하나를 열어 쓰고
-끝나면 그 탭만 닫습니다. 브라우저가 없거나 연결이 실패하면 다른 브라우저로
-몰래 바꾸지 않고 알립니다.
-
-```text
-/cat-browser 대시보드에 로그인해서 지난달 보고서를 내려받고 합계를 알려줘.
 ```
 
 ### `/cat-research` — 1차 자료로 답하기
@@ -137,23 +125,16 @@ Ego Lite TaskSpace 하나를 다시 쓰며 이동, 폼 입력, 스크린샷, 디
 | `/cat-god` | 명시 호출 작업 모드: 계획, TODO, 검증 근거, 남은 일의 재개 지점 |
 | `/cat-plan` | 명시 호출 기획: 현재 상태, 선택지, 검증 가능한 기준, 위험을 담은 Markdown 기획서 하나 |
 | `/cat-write` | 명시 호출 문서 작성: 근거 추적, 한국어 초안은 고정한 `humanize-korean` 규칙으로 다듬음 |
-| `/cat-project` | 저장소 브리프 또는 환경 준비(요청하면 `.paseobility` 맥락 작성) |
-| `/cat-multi` | Orca나 Paseo에 등록한 내 컴퓨터들에서 상태 확인과 명령을 병렬로 실행 |
-| `/cat-agent-cleanup` | 버려도 되는 에이전트와 테스트 작업 공간을 미리 보고 보관. 실행 중인 에이전트는 보호 |
-| `/cat-toss` | 공식 Apps-in-Toss Harness 절차로 앱인토스 미니앱 작업 |
 
 `cat-god`, `cat-plan`, `cat-write`는 이름을 불렀을 때만 동작합니다. 이 모음에 무엇을
-넣는지, v4.0.0에서 스킬 3개를 왜 뺐는지는 [docs/scope.ko.md](docs/scope.ko.md)에
+넣는지, v4.0.0에서 스킬 9개를 왜 뺐는지는 [docs/scope.ko.md](docs/scope.ko.md)에
 있습니다.
 
 ## Orca에서 쓰기
 
-Orca 에이전트도 같은 `~/.agents/skills` 폴더를 읽습니다. Orca 안에서는 맞는
-곳에 Orca 도구를 먼저 씁니다. `cat-browser`는 로컬 페이지를 Orca 브라우저로 열고,
-`cat-god`은 독립 검토 워커를 Orca `orchestration`으로 띄우고, `cat-multi`는
-컴퓨터 목록을 Orca에서 찾고, `cat-agent-cleanup`은 Orca 작업 공간과 워커를 미리
-보고, `cat-toss`는 Orca의 Android·iOS 에뮬레이터를 쓸 수 있습니다. Paseo
-세션이거나 Paseo를 지정하면 Paseo 경로를 씁니다.
+Orca 에이전트도 같은 `~/.agents/skills` 폴더를 읽습니다. Orca 안에서 `cat-god`은
+독립 검토 워커를 Orca `orchestration`으로 띄웁니다. Paseo 세션이거나 Paseo를
+지정하면 Paseo 경로를 씁니다.
 
 `node scripts/orca-contract-check.mjs`는 스킬이 쓰는 Orca 명령·옵션·내장 스킬
 이름을 설치된 Orca CLI와 대조합니다. `--format`은 오프라인 검사만 합니다.
@@ -162,7 +143,8 @@ Orca 에이전트도 같은 `~/.agents/skills` 폴더를 읽습니다. Orca 안�
 
 **v3.x에서 v4.0.0으로.** 스킬 이름이 `ps-<이름>`에서 `cat-<이름>`으로
 바뀌었습니다(`/ps-god`은 이제 `/cat-god`). 직접 써 둔 프롬프트나 설정의 옛 이름은
-새 이름으로 바꾸세요. `ps`, `ps-cua`, `ps-orchestration`, `ps-spyware-check`는
+새 이름으로 바꾸세요. `ps`, `ps-agent-cleanup`, `ps-browser`, `ps-cua`,
+`ps-multi`, `ps-orchestration`, `ps-project`, `ps-spyware-check`, `ps-toss`는
 뺐습니다. 설치 스크립트를 다시 실행하면 뺀 스킬의 설치본과, 설치하는 스킬의 옛
 `ps-<이름>` 설치본을 백업 폴더로 옮기고, 설치 스크립트가 만든 Claude 링크를
 지웁니다. 자기 이름을 적지 않은 사본은 그대로 두고 경고합니다. `--with-claude`
@@ -181,7 +163,6 @@ Orca 에이전트도 같은 `~/.agents/skills` 폴더를 읽습니다. Orca 안�
 - 설치 스크립트용 Git과 Bash(macOS·Linux) 또는 PowerShell(Windows)
 - `cat-design` 검사: Node.js 20+와 Chromium 계열 브라우저
 - `cat-share`: Node.js와 Git. GitHub 자동 준비에는 로그인한 GitHub CLI(`gh`)
-- `cat-multi`: Orca나 비공개 Paseo 등록부에 등록한 컴퓨터
 - Doctor: Python 3
 
 ## 검증 상태

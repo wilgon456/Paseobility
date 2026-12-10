@@ -1,12 +1,13 @@
 # Release history
 
-## 2026-12-10 · Eleven skills, Paseo frozen at 0.19.1 (v4.0.0)
+## 2026-12-10 · Six skills, Paseo frozen at 0.19.1 (v4.0.0)
 
 - Skills were renamed from `ps-<name>` to `cat-<name>` (`/ps-god` is now
   `/cat-god`). Change the old names in your own prompts and settings. Running
   the installer again moves the old `ps-<name>` copy of each installed skill to
   backup and deletes its Claude link.
-- Removed `ps-orchestration`, `ps-cua`, `ps` and `ps-spyware-check`. [Scope](scope.md) gives the
+- Removed `ps-orchestration`, `ps-cua`, `ps`, `ps-spyware-check`, `ps-browser`,
+  `ps-multi`, `ps-agent-cleanup`, `ps-project` and `ps-toss`. [Scope](scope.md) gives the
   reasons and the rule for adding or removing skills. Running the installer
   again moves their installed copies to backup and deletes the Claude links it
   created; a copy that does not declare its own name is left with a warning.

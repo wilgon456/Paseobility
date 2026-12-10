@@ -1,6 +1,6 @@
 # Paseobility
 
-Paseobility brings eleven reusable workflows to Paseo, with a searchable skill picker and a screen for installed skills, versions and updates on the selected computer.
+Paseobility brings six reusable workflows to Paseo, with a searchable skill picker and a screen for installed skills, versions and updates on the selected computer.
 
 Open **Paseobility** above an existing conversation's input, search for a skill and select it to append its slash reference to your draft. Your text and attachments stay in place; you send the message yourself. On native mobile clients and new-agent drafts, use **+ → Attach Paseobility** to add a skill reference. The sidebar and Command Center open the version screen.
 
@@ -8,15 +8,13 @@ Open **Paseobility** above an existing conversation's input, search for a skill 
 
 - **Planning and writing:** explicit `cat-plan` requests produce one grounded Markdown plan with testable criteria. Explicit `cat-write` requests draft reader-facing documents, trace facts to sources and review clarity; Korean style guidance loads only for Korean output.
 - **Design and task execution:** `cat-design` starts from a brief, reviews the visual result and checks phone, tablet and desktop layouts. Explicit `cat-god` requests start with a plan and TODO list, track verification evidence and preserve a resume or handoff point when work remains.
-- **Browser work:** `cat-browser` reuses an Ego Lite task space or a selected Chrome tab.
-- **Projects and computers:** `cat-project` prepares repository briefs or environments, and `cat-multi` operates configured computers.
-- **Research, sharing and checks:** `cat-research` answers how, why and compatibility questions from code, history and official docs with a cited report. `cat-share` shares files through a private Git repository, and `cat-agent-cleanup` previews disposable sessions for archiving. `cat-toss` wraps the official Apps-in-Toss Harness workflows.
+- **Research and sharing:** `cat-research` answers how, why and compatibility questions from code, history and official docs with a cited report. `cat-share` shares files through a private Git repository.
 
 ## Setup and updates
 
 Paseo support is frozen at 0.19.1. The [plugin manifest](paseo-plugin.json) declares the supported range; the [compatibility policy](../config/paseo-compatibility.json) lists verified versions. Newer Paseo releases are not tracked. The interface is in English, or in Korean when the app language is Korean (on 0.12, the device language). Screenshots show the skill picker in the Paseo web app. Native mobile behavior has not been visually verified.
 
-Installing the plugin and installing the skill files are separate steps; the repository README explains skill setup. An existing agent may need a new session to discover newly installed skills. Some workflows need their own tools or connections: design checks require Node.js 20+ and a Chromium-family browser, and multi-host operation requires configured hosts.
+Installing the plugin and installing the skill files are separate steps; the repository README explains skill setup. An existing agent may need a new session to discover newly installed skills. Some workflows need their own tools or connections: design checks require Node.js 20+ and a Chromium-family browser.
 
 The version screen shows the plugin version, verified installed-skill version when available, latest official release and installed state of each skill. Older installations without a receipt show an unknown skill version. File presence does not prove that an agent has loaded a skill or has the required runtime permissions.
 

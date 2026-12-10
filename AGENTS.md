@@ -70,59 +70,33 @@ Paseobility supports Orca and Paseo through the same skill installation. Copy
 each directory under `skills/` into the user's local skills directory. No
 package build is required.
 
-## Paseo Multi single-skill install
-
-For a request to operate several Paseo computers or install `cat-multi`, use
-`./scripts/paseobility-init.sh --skill cat-multi --no-context` (Windows:
-`.\scripts\paseobility-install.ps1 -Skill cat-multi`). Add `--with-claude`
-/ `-WithClaude` when Claude support is requested. Installation copies the skill
-only; it does not import private host connections, install or restart Paseo,
-or run commands on another PC. Register trusted host connections locally as
-explained in `skills/cat-multi/references/connections.md`.
-
-The adapter is verified with macOS and Windows controllers using the Paseo
-0.11.2 client and Mac/Windows remote hosts. Linux is unverified. See
-`docs/paseo-multi-validation.md`; this does not change the older compatibility
-records for other skills.
-
 ## Consolidated skill migration
 
-The package contains eleven skills. v4.0.0 removed `ps`, `ps-cua`,
-`ps-orchestration` and `ps-spyware-check`; see `docs/scope.md`. `cat-plan` and `cat-write` are explicit-only
+The package contains six skills. v4.0.0 renamed the skills from `ps-<name>`
+to `cat-<name>` and removed nine; see `docs/scope.md`. `cat-plan` and `cat-write` are explicit-only
 planning and writing harnesses; install either with `--skill <name>` (PowerShell:
-`-Skill <name>`). They retain their own evidence checks. `cat-toss` wraps the official Toss
-Apps-in-Toss Harness for planning, scaffolding, development, phone testing and
-pre-launch review; install it alone with `--skill cat-toss`. Console OAuth and
-provider-specific debugger setup remain separate from copying the skill. `cat-god` is explicit-only task execution,
+`-Skill <name>`). They retain their own evidence checks. `cat-god` is explicit-only task execution,
 verification and resumption; install it alone with
 `./scripts/paseobility-init.sh --skill cat-god --no-context` (Windows:
 `.\scripts\paseobility-install.ps1 -Skill cat-god`). Its Node helper creates
 local run records only; it does not execute tasks or save native memory.
-`cat-design` is the web and app frontend workflow; its `scripts/design-check.mjs` renders a page at phone, tablet and desktop widths in headless Ego Lite on macOS or Chrome/Playwright Chromium (Ego is never auto-selected on Windows, where every launch opens the Default apps settings window; Microsoft Edge is never auto-selected) and must report zero errors before UI work is called done. `paseo-session-brief` and `paseo-project-bootstrap`
-are brief/setup modes in `cat-project`. Ordinary web page work stays with
-`cat-browser`, which defaults to
-Ego Lite for ordinary web work: one TaskSpace and its existing task tab, reused
-across rounds, with explicit completion through Ego's current runtime guide.
-An explicitly selected Chrome keeps the existing-window workflow. Missing Ego,
-CLI/PATH gaps and connection failures never automatically select Chrome; check
-the target host and report the gap. The macOS `chrome-tabs.py` helper
-records Chrome tab ownership and recovers uncertain creation without duplicate
-tabs. CloakBrowser, Paseo `browser_*` and Playwright CLI are named, requested
-alternatives. Connection failures never silently switch browsers. No duplicate alias skills are installed.
+`cat-design` is the web and app frontend workflow; its `scripts/design-check.mjs` renders a page at phone, tablet and desktop widths in headless Ego Lite on macOS or Chrome/Playwright Chromium (Ego is never auto-selected on Windows, where every launch opens the Default apps settings window; Microsoft Edge is never auto-selected) and must report zero errors before UI work is called done. No duplicate alias skills are installed.
 
 For an authorized update, use `--migrate-skills` (PowerShell: `-MigrateSkills`)
 to move selected predecessors to backup after installing replacements. This
-also handles old `paseo-computer-use` -> `cat-browser` and retired
-`paseo-skill-save` on full migration. Without the flag, old directories remain.
+also handles retired `paseo-computer-use` and `paseo-skill-save` on full
+migration. Without the flag, old directories remain.
 v3.0.0 renamed every skill from `paseo-<name>` to `ps-<name>`; the same flag
-moves a recognized old copy to backup once its `ps-<name>` replacement is
+moves a recognized old copy to backup once its `cat-<name>` replacement is
 installed. When the installer warns that an old copy still sits beside the new
 one, tell the user: both would load until they approve the migration.
 Never delete private skill-library/runtime data. Report the backup path.
 
-Every install run also moves a copy of a removed skill (`ps`, `ps-cua`,
-`ps-orchestration`) that declares its own name to the same backup directory and
-deletes the Claude link `../../.agents/skills/<name>` that the installer
+Every install run also moves a copy of a removed skill (`ps`,
+`ps-agent-cleanup`, `ps-browser`, `ps-cua`, `ps-multi`, `ps-orchestration`,
+`ps-project`, `ps-spyware-check`, `ps-toss`) or of the old `ps-<name>` name of
+a skill it installs, when that copy declares its own name, to the same backup
+directory and deletes the Claude link `../../.agents/skills/<name>` that the installer
 created. A copy with another name is left in place with a warning. Without
 `--with-claude`, the installer leaves `~/.claude/skills` alone and warns about
 removed entries there.
@@ -164,7 +138,7 @@ Optional Claude Code install target:
 9. Inspect the receipt and run doctor against the same target home. Report
    any changed files, refused links, and the paths of replacement backups.
 10. If Paseo CLI is available, start a fresh read-only test agent to verify that
-    `/cat-project` is recognized, then archive the test agent.
+    `/cat-share` is recognized, then archive the test agent.
 11. Tell the user to start a new agent session or reload integrations if the
    skills do not appear immediately.
 
@@ -175,7 +149,7 @@ Convenience installer:
 ```bash
 ./scripts/paseobility-init.sh --no-context
 ./scripts/paseobility-init.sh --with-claude --no-context
-./scripts/paseobility-init.sh --skill cat-agent-cleanup --no-context
+./scripts/paseobility-init.sh --skill cat-share --no-context
 ```
 
 Existing same-name skills are backed up to
@@ -189,7 +163,6 @@ Convenience installer:
 ```powershell
 .\scripts\paseobility-install.ps1
 .\scripts\paseobility-install.ps1 -WithClaude
-.\scripts\paseobility-install.ps1 -Skill cat-agent-cleanup
 .\scripts\paseobility-install.ps1 -Skill cat-share
 
 # Temp-home install test:
@@ -240,8 +213,8 @@ Restarting can terminate running agents.
 
 ## Project bootstrap
 
-For a target project, use `/cat-project` after installation, or run
-the bash context helper in Unix-like environments:
+For a target project, run the bash context helper in Unix-like
+environments:
 
 ```bash
 ./scripts/paseobility-context.sh --root /path/to/project

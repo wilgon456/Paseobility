@@ -22,15 +22,14 @@ icatdoit에는 실제로 쓰이고, 에이전트나 실행 환경이 이미 하�
 | `ps-cua` | 30일 동안 2번 썼고, 같은 일을 Orca의 `orca-computer-use`가 16번 했습니다. 스킬 설명도 Orca에서는 `orca-computer-use`를 먼저 쓰라고 적고 있었습니다. 함께 Cua Driver 설치 스크립트와 doctor의 Cua·MCP 점검도 뺐습니다. 이 점검은 다른 스킬 하나만 설치해도 돌았습니다. |
 | `ps` | 로컬 스킬 목록입니다. 에이전트는 설치된 스킬을 이미 보고, Orca는 `orca skills installed`로 목록을 줍니다. 2026-11-10 재시험에서 5번 중 4번이 목록 개수를 틀리게 보고했습니다. |
 | `ps-spyware-check` | 30일 동안 한 번도 쓰지 않았고, 이 스킬이 없어서 잘못된 요청도 찾지 못했습니다. |
+| `ps-browser` | Ego Lite 사용법은 Ego가 주는 `ego-browser` 스킬, Orca 안 브라우저는 `orca-cli`, 네이티브 앱은 `orca-computer-use`가 맡습니다. |
+| `ps-multi` | 여러 컴퓨터 명령은 Orca 짝 컴퓨터(`--environment`, 원격 터미널)로 합니다. |
+| `ps-agent-cleanup` | 작업자와 작업 공간 정리는 Orca가 합니다. |
+| `ps-project` | 저장소 요약과 설정은 Orca 프로젝트 설정과 저장소의 `AGENTS.md`로 합니다. |
+| `ps-toss` | 앱인토스 작업은 더 이상 이 저장소에서 관리하지 않습니다(관리자 결정, 2026-12-02). |
 
 설치 스크립트를 다시 실행하면 이 스킬들의 설치본을 백업으로 옮기고 Claude 링크를
 지웁니다. 이 스킬들이 들어 있던 마지막 버전은 v3.2.2입니다.
-
-## 새 기능 없이 두는 스킬
-
-`cat-toss`, `cat-multi`, `cat-agent-cleanup`, `cat-project`는
-남깁니다. 같은 30일 동안 각각 10번 미만 쓰여서, 고치기만 하고 기능은 더하지
-않습니다.
 
 ## 하지 않는 것
 
