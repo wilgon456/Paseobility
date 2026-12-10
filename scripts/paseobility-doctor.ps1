@@ -2,8 +2,8 @@
 #
 # The diagnostics themselves live in paseobility-doctor.py (stdlib only) so the
 # same logic runs on macOS, Linux, and Windows. Arguments are passed through,
-# mirroring the Python flags: -Root, -SourceRoot, -TargetHome, -CuaBin,
-# -CuaBinDir, -Json, and -CheckMcp.
+# mirroring the Python flags: -Root, -SourceRoot, -TargetHome, -Json and
+# -FileDetails.
 [CmdletBinding()]
 param(
   [string]$Root,
@@ -11,10 +11,7 @@ param(
   [string]$TargetHome,
   [switch]$Json,
   [switch]$FileDetails,
-  [switch]$CheckMcp,
   [string]$Paseo,
-  [string]$CuaBin,
-  [string]$CuaBinDir,
   [double]$Timeout = 5
 )
 
@@ -61,10 +58,7 @@ if ($SourceRoot) { $arguments += @("--source-root", $SourceRoot) }
 if ($TargetHome) { $arguments += @("--target-home", $TargetHome) }
 if ($FileDetails) { $arguments += "--file-details" }
 if ($Json) { $arguments += "--json" }
-if ($CheckMcp) { $arguments += "--check-mcp" }
 if ($Paseo) { $arguments += @("--paseo", $Paseo) }
-if ($CuaBin) { $arguments += @("--cua-bin", $CuaBin) }
-if ($CuaBinDir) { $arguments += @("--cua-bin-dir", $CuaBinDir) }
 
 & $launcher @arguments
 exit $LASTEXITCODE

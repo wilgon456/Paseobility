@@ -10,9 +10,10 @@ BACKUP_EXISTING=1
 MIGRATE_SKILLS=0
 TARGET_HOME="$HOME"
 CHECK_PASEO=1
-SKIP_CUA_DRIVER=0
-ALLOW_HOST_RUNTIME=0
 SKILLS=()
+# v4.0.0 removed these skills from the package.
+REMOVED_SKILLS=(ps ps-agent-cleanup ps-browser ps-cua ps-multi ps-orchestration
+  ps-project ps-spyware-check ps-toss)
 
 usage() {
   cat <<'EOF'
@@ -27,23 +28,16 @@ Options:
   --migrate-skills    Move retired skill directories to backup after installing replacements
   --target-home PATH Install skills under this home (custom target; host runtime skipped by default)
   --no-paseo-check   Skip live Paseo CLI/daemon checks
-  --skip-cua-driver     Do not install the Cua Driver runtime (docs-only/offline)
-  --allow-host-runtime  Allow real host runtime installation even when the
-                        skills --target-home is custom
 
 Install Paseobility skills and generate project context.
-
-Runtime:
-  Selecting ps-cua or installing the full package also ensures the trycua
-  Cua Driver exists (reused if present; never auto-upgraded). An ordinary
-  --skill <other> install does not. A custom --target-home skips the real host
-  runtime by default and logs why; --allow-host-runtime instead installs the
-  driver on the real host at its normal host binary location.
 
 Defaults:
   - installs skills to ~/.agents/skills
   - does not install to ~/.claude/skills unless --with-claude is passed
   - backs up existing same-name skill directories before replacement
+  - moves copies of skills removed from the package and the old ps-<name>
+    copy of each installed cat-<name> skill to backup and removes their Claude
+    links
   - generates .paseobility context files without overwriting existing files
 EOF
 }
@@ -96,14 +90,6 @@ while [ "$#" -gt 0 ]; do
       ;;
     --no-paseo-check)
       CHECK_PASEO=0
-      shift
-      ;;
-    --skip-cua-driver)
-      SKIP_CUA_DRIVER=1
-      shift
-      ;;
-    --allow-host-runtime)
-      ALLOW_HOST_RUNTIME=1
       shift
       ;;
     -h|--help)
@@ -160,14 +146,16 @@ fi
 # Preflight every retired entry before copying anything. Moving a directory
 # preserves local edits; symlink roots and unknown ownership fail closed.
 retired_entries() {
-  printf '%s\n' 'paseo-agent-tournament:ps-orchestration' \
-    'paseo-session-brief:ps-project' 'paseo-project-bootstrap:ps-project' \
-    'paseo-computer-use:ps-browser' 'paseo-skill-save:'
-  # v3.0.0 renamed every skill from paseo-<name> to ps-<name>.
+  printf '%s\n' 'paseo-agent-tournament:' \
+    'paseo-session-brief:' 'paseo-project-bootstrap:' \
+    'paseo-computer-use:' 'paseo-skill-save:' \
+    'paseo-cua:' 'paseo-orchestration:' 'paseo-spyware-check:' \
+    'paseo-agent-cleanup:' 'paseo-browser:' 'paseo-multi:' 'paseo-project:' \
+    'paseo-toss:'
+  # v3.0.0 renamed paseo-<name> to ps-<name>; v4.0.0 renamed them to cat-<name>.
   local renamed
-  for renamed in agent-cleanup browser cua design god multi \
-    orchestration project research share spyware-check toss; do
-    printf 'paseo-%s:ps-%s\n' "$renamed" "$renamed"
+  for renamed in design god research share; do
+    printf 'paseo-%s:cat-%s\n' "$renamed" "$renamed"
   done
 }
 
@@ -202,6 +190,9 @@ for source in "$REPO_ROOT"/skills/*; do
   name=${source##*/}
   if selected_skill "$name"; then install_names+=("$name"); fi
 done
+# v4.0.0 renamed every ps-<name> skill to cat-<name>. Retire the old copy of
+# each skill this run installs.
+for name in "${install_names[@]}"; do REMOVED_SKILLS+=("ps-${name#cat-}"); done
 mkdir -p "$TARGET_HOME"
 TARGET_HOME="$(cd "$TARGET_HOME" && pwd -P)"
 canonical_root="$TARGET_HOME/.agents/skills"
@@ -267,6 +258,7 @@ if [ "$MIGRATE_SKILLS" -eq 1 ]; then
     printf '%s\n' "$old" >> "$stage/retired"
   done < <(retired_entries)
 fi
+printf '%s\n' "${REMOVED_SKILLS[@]}" >> "$stage/retired"
 if perl -MJSON::PP -MDigest::SHA -MEncode -e 1 >/dev/null 2>&1; then
   perl "$SCRIPT_DIR/install-receipt.pl" "$REPO_ROOT" "$TARGET_HOME" "$stage" \
     "$VERSION" "$commit" "$CLAUDE_MODE" "${install_names[@]}"
@@ -340,6 +332,30 @@ copy_skills() {
     done < <(retired_entries)
   fi
 
+  # Skills removed from the package would otherwise keep loading from the old
+  # copy. Move a copy that declares its own name to backup, delete only the
+  # Claude link this installer created, and leave anything else in place.
+  local removed dest
+  for removed in "${REMOVED_SKILLS[@]}"; do
+    dest="$target/$removed"
+    if [ "$owner" = claude ] && [ -L "$dest" ] &&
+       [ "$(readlink "$dest")" = "../../.agents/skills/$removed" ]; then
+      rm "$dest"
+      printf '[remove] removed link %s\n' "$dest"
+    elif [ -d "$dest" ] && [ ! -L "$dest" ] && [ -f "$dest/SKILL.md" ] &&
+         [ "$(head -n 1 "$dest/SKILL.md")" = '---' ] &&
+         sed -n '2,/^---$/p' "$dest/SKILL.md" | grep -Eq "^name: ['\"]?$removed['\"]?[[:space:]]*$"; then
+      mkdir -p "$backup_root"
+      [ ! -e "$backup_root/$removed" ] || { echo "Backup collision: $removed" >&2; return 1; }
+      mv "$dest" "$backup_root/$removed"
+      backup_count=$((backup_count + 1))
+      printf '[remove] moved %s to %s\n' "$dest" "$backup_root/$removed"
+    elif [ -e "$dest" ] || [ -L "$dest" ]; then
+      printf '[warn] left %s in place: %s was removed from the package, but this copy is not recognized\n' \
+        "$dest" "$removed" >&2
+    fi
+  done
+
   if [ "$backup_count" -gt 0 ]; then
     printf '[backup] saved %s existing skill(s) to %s\n' "$backup_count" "$backup_root"
   fi
@@ -351,34 +367,12 @@ if [ "$INSTALL_CLAUDE" -eq 1 ]; then
   copy_skills "$TARGET_HOME/.claude/skills" "$TARGET_HOME/.claude/skills-backups" claude
 else
   printf '[skip] ~/.claude/skills not touched. Pass --with-claude to install there.\n'
-fi
-
-# Ensure the Cua Driver runtime when the ps-cua skill (or the full package)
-# is selected. Idempotent: an existing driver is reused, never auto-upgraded.
-RUNTIME_STATUS="not-requested"
-wants_runtime=0
-if [ "${#SKILLS[@]}" -eq 0 ] || selected_skill ps-cua; then
-  wants_runtime=1
-fi
-
-printf '\n'
-if [ "$wants_runtime" -eq 0 ]; then
-  printf '[skip] Cua Driver runtime not requested for this skill selection.\n'
-elif [ "$SKIP_CUA_DRIVER" -eq 1 ]; then
-  printf '[skip] Cua Driver runtime install skipped (--skip-cua-driver).\n'
-  RUNTIME_STATUS="skipped"
-elif [ "$TARGET_HOME" != "$HOME" ] && [ "$ALLOW_HOST_RUNTIME" -eq 0 ]; then
-  printf '[skip] Cua Driver runtime install skipped for custom --target-home (%s); pass --allow-host-runtime to install on the real host.\n' "$TARGET_HOME"
-  RUNTIME_STATUS="skipped-custom-target"
-else
-  # Host runtime: use the driver's normal host binary location (or the
-  # PASEOBILITY_CUA_BIN_DIR test hook). The custom --target-home only redirects
-  # the skill copy, so it must not redirect the driver.
-  if "$SCRIPT_DIR/paseobility-cua-driver.sh"; then
-    RUNTIME_STATUS="installed"
-  else
-    RUNTIME_STATUS="failed"
-  fi
+  for removed in "${REMOVED_SKILLS[@]}"; do
+    if [ -e "$claude_root/$removed" ] || [ -L "$claude_root/$removed" ]; then
+      printf '[warn] %s was removed from the package; rerun with --with-claude to remove %s\n' \
+        "$removed" "$claude_root/$removed" >&2
+    fi
+  done
 fi
 
 if [ "$SKIP_CONTEXT" -eq 0 ]; then
@@ -390,16 +384,6 @@ if [ "$SKIP_CONTEXT" -eq 0 ]; then
   fi
 else
   printf '[skip] context generation skipped.\n'
-fi
-
-if [ "$RUNTIME_STATUS" = "failed" ]; then
-  cat <<'EOF'
-
-Skills were copied, but the Cua Driver runtime setup failed.
-Installation may be incomplete (partial files possible). Resolve the error above and
-re-run, or pass --skip-cua-driver to install skills only.
-EOF
-  exit 1
 fi
 
 if [ -f "$stage/installed.json" ]; then

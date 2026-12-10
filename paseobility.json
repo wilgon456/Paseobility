@@ -1,6 +1,6 @@
 {
   "name": "Paseobility",
-  "version": "3.2.2",
+  "version": "4.0.0",
   "skillPath": "skills",
   "installTargets": {
     "paseo": {
@@ -13,20 +13,11 @@
     }
   },
   "skills": [
-    "ps",
-    "ps-agent-cleanup",
-    "ps-browser",
-    "ps-cua",
-    "ps-design",
-    "ps-god",
-    "ps-multi",
-    "ps-orchestration",
-    "ps-plan",
-    "ps-project",
-    "ps-research",
-    "ps-share",
-    "ps-spyware-check",
-    "ps-toss",
-    "ps-write"
+    "cat-design",
+    "cat-god",
+    "cat-plan",
+    "cat-research",
+    "cat-share",
+    "cat-write"
   ]
 }

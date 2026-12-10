@@ -9,7 +9,7 @@ copying the bundled skills into the local skill directory.
 
 ## Paseo Share fast path
 
-If the user gives this repository URL and asks to install `ps-share`, share
+If the user gives this repository URL and asks to install `cat-share`, share
 files between Paseo computers, or enable mobile artifact viewing, proceed with
 the single-skill installation without asking them to choose among the bundled
 skills.
@@ -18,7 +18,7 @@ Do not confuse the two repositories involved:
 
 - This Paseobility repository is the **skill source** used for installation.
 - The user's separate private repository is the **artifact repository** used
-  later by `ps-share`.
+  later by `cat-share`.
 
 Installing the skill does not create the artifact repository. On the first
 actual share request, run `status`; when unconfigured, use `onboard`. If GitHub
@@ -33,24 +33,24 @@ remote.
 Use the convenience installer so an existing installation is backed up:
 
 ```bash
-./scripts/paseobility-init.sh --skill ps-share --no-context
+./scripts/paseobility-init.sh --skill cat-share --no-context
 ```
 
 On Windows PowerShell:
 
 ```powershell
-.\scripts\paseobility-install.ps1 -Skill ps-share
+.\scripts\paseobility-install.ps1 -Skill cat-share
 ```
 
 When running under Claude Code or when the user requests Claude support, also
 install the same skill into the Claude directory:
 
 ```bash
-./scripts/paseobility-init.sh --skill ps-share --with-claude --no-context
+./scripts/paseobility-init.sh --skill cat-share --with-claude --no-context
 ```
 
 ```powershell
-.\scripts\paseobility-install.ps1 -Skill ps-share -WithClaude
+.\scripts\paseobility-install.ps1 -Skill cat-share -WithClaude
 ```
 
 After installation, check the receipt in `~/.paseobility/updates/installed.json`.
@@ -61,7 +61,7 @@ directory is a valid installation. Verify the installed `SKILL.md` and
 to open a new agent session or reload integrations, and give this first-use prompt:
 
 ```text
-/ps-share 이 파일을 공유해줘.
+/cat-share 이 파일을 공유해줘.
 GitHub 연결이 필요하면 먼저 알려주고, 연결되어 있으면 내 계정의
 private paseo_share 저장소를 안전하게 준비해서 사용해줘.
 ```
@@ -70,121 +70,44 @@ Paseobility supports Orca and Paseo through the same skill installation. Copy
 each directory under `skills/` into the user's local skills directory. No
 package build is required.
 
-## Paseo Multi single-skill install
-
-For a request to operate several Paseo computers or install `ps-multi`, use
-`./scripts/paseobility-init.sh --skill ps-multi --no-context` (Windows:
-`.\scripts\paseobility-install.ps1 -Skill ps-multi`). Add `--with-claude`
-/ `-WithClaude` when Claude support is requested. Installation copies the skill
-only; it does not import private host connections, install or restart Paseo,
-or run commands on another PC. Register trusted host connections locally as
-explained in `skills/ps-multi/references/connections.md`.
-
-The adapter is verified with macOS and Windows controllers using the Paseo
-0.11.2 client and Mac/Windows remote hosts. Linux is unverified. See
-`docs/paseo-multi-validation.md`; this does not change the older compatibility
-records for other skills.
-
 ## Consolidated skill migration
 
-The package contains fifteen skills. `ps-plan` and `ps-write` are explicit-only
+The package contains six skills. v4.0.0 renamed the skills from `ps-<name>`
+to `cat-<name>` and removed nine; see `docs/scope.md`. `cat-plan` and `cat-write` are explicit-only
 planning and writing harnesses; install either with `--skill <name>` (PowerShell:
-`-Skill <name>`). They check the local catalog once when available and retain
-their own evidence checks. `ps` is the explicit, on-demand local
-skill catalog: it lists skills across agent homes and reads a selected skill's
-original `SKILL.md` without installing or copying it. Install it alone with
-`--skill ps` (PowerShell: `-Skill ps`). `ps-toss` wraps the official Toss
-Apps-in-Toss Harness for planning, scaffolding, development, phone testing and
-pre-launch review; install it alone with `--skill ps-toss`. Console OAuth and
-provider-specific debugger setup remain separate from copying the skill. `ps-god` is explicit-only task execution,
+`-Skill <name>`). They retain their own evidence checks. `cat-god` is explicit-only task execution,
 verification and resumption; install it alone with
-`./scripts/paseobility-init.sh --skill ps-god --no-context` (Windows:
-`.\scripts\paseobility-install.ps1 -Skill ps-god`). Its Node helper creates
+`./scripts/paseobility-init.sh --skill cat-god --no-context` (Windows:
+`.\scripts\paseobility-install.ps1 -Skill cat-god`). Its Node helper creates
 local run records only; it does not execute tasks or save native memory.
-`ps-design` is the web and app frontend workflow; its `scripts/design-check.mjs` renders a page at phone, tablet and desktop widths in headless Ego Lite on macOS or Chrome/Playwright Chromium (Ego is never auto-selected on Windows, where every launch opens the Default apps settings window; Microsoft Edge is never auto-selected) and must report zero errors before UI work is called done. `paseo-agent-tournament` is comparison mode
-in `ps-orchestration`; `paseo-session-brief` and `paseo-project-bootstrap`
-are brief/setup modes in `ps-project`. `ps-cua` drives native desktop
-apps through the separately installed trycua Cua Driver when a task needs a
-native app GUI; ordinary web page work stays with `ps-browser`, which defaults to
-Ego Lite for ordinary web work: one TaskSpace and its existing task tab, reused
-across rounds, with explicit completion through Ego's current runtime guide.
-An explicitly selected Chrome keeps the existing-window workflow. Missing Ego,
-CLI/PATH gaps and connection failures never automatically select Chrome; check
-the target host and report the gap. The macOS `chrome-tabs.py` helper
-records Chrome tab ownership and recovers uncertain creation without duplicate
-tabs. CloakBrowser, Paseo `browser_*` and Playwright CLI are named, requested
-alternatives. Connection failures never silently switch browsers. No duplicate alias skills are installed.
+`cat-design` is the web and app frontend workflow; its `scripts/design-check.mjs` renders a page at phone, tablet and desktop widths in headless Ego Lite on macOS or Chrome/Playwright Chromium (Ego is never auto-selected on Windows, where every launch opens the Default apps settings window; Microsoft Edge is never auto-selected) and must report zero errors before UI work is called done. No duplicate alias skills are installed.
 
 For an authorized update, use `--migrate-skills` (PowerShell: `-MigrateSkills`)
 to move selected predecessors to backup after installing replacements. This
-also handles old `paseo-computer-use` -> `ps-browser` and retired
-`paseo-skill-save` on full migration. Without the flag, old directories remain.
+also handles retired `paseo-computer-use` and `paseo-skill-save` on full
+migration. Without the flag, old directories remain.
 v3.0.0 renamed every skill from `paseo-<name>` to `ps-<name>`; the same flag
-moves a recognized old copy to backup once its `ps-<name>` replacement is
+moves a recognized old copy to backup once its `cat-<name>` replacement is
 installed. When the installer warns that an old copy still sits beside the new
 one, tell the user: both would load until they approve the migration.
 Never delete private skill-library/runtime data. Report the backup path.
 
-## Cua Driver runtime
-
-Selecting `ps-cua`, or installing the full package, also ensures the trycua
-Cua Driver runtime through `scripts/paseobility-cua-driver.sh` (Windows:
-`scripts/paseobility-cua-driver.ps1`). A driver counts as present only when
-`cua-driver --version` succeeds; an existing working driver is reused and never
-auto-upgraded. A candidate that exists but fails `--version` is reported as
-broken and left untouched (non-zero exit), never overwritten. Selecting only
-other skills has no driver side effects.
-
-- The helper fetches the pinned installer scripts (commit
-  `81f3e1bbc0d113c1a33a71b4150fb6ece6a5e9cd`, Cua Driver `0.39.0`) and runs
-  them from a temp directory. It never edits PATH or registers MCP config, and
-  it never starts the daemon: the pinned `install.sh` / `_install-rust.sh` only
-  resolve/download a release and stop stale daemons
-  (https://github.com/trycua/cua/blob/81f3e1bbc0d113c1a33a71b4150fb6ece6a5e9cd/libs/cua-driver/scripts/).
-  An explicit `CUA_DRIVER_RS_VERSION` pin outranks the installer's baked
-  version, and the pinned installer refuses withdrawn releases. The pin is a
-  source/schema-reviewed contract; `0.28.2` remains the last version exercised
-  end-to-end. The 0.39.0 installer stops this user's release-driver processes
-  and unregisters other Cua app copies without deleting their files. An
-  explicit runtime upgrade needs session/process checks and an archive backup;
-  it is distinct from the helper's existing-driver reuse policy. See
-  `docs/dependency-validation-2026-11-06.md` for verification and limitations.
-- On Windows the helper installs into a private, Paseobility-owned staging bin
-  and then publishes only the executable set (`cua-driver.exe`,
-  `cua-driver-uia.exe`, `cua-cursor-theme.exe`) into the shared bin dir. It does
-  not hand the shared dir to the upstream installer, which requires a free path
-  for its directory junction and refuses an existing non-junction directory. It
-  never overwrites an existing binary (identical content is left alone; a
-  differing collision aborts), rolls back only the files its own run added on
-  failure, restores the process environment, and removes a staged junction as a
-  link rather than recursing through it.
-- `--skip-cua-driver` / `-SkipCuaDriver` installs skills only
-  (docs-only/offline).
-- A custom `--target-home` / `-TargetHome` skips the real-host runtime by
-  default and logs why. `--allow-host-runtime` / `-AllowHostRuntime` allows real
-  host runtime installation even when the skills `--target-home` is custom; the
-  driver still installs at its normal host location (macOS writes
-  `/Applications/CuaDriver.app` and `~/.cua-driver`), so it is not a sandbox.
-  Do not repurpose `HOME` for tests.
-- A runtime failure exits non-zero and states that skills were copied but the
-  runtime setup failed (installation may be incomplete). Re-run or pass the skip
-  flag.
-- macOS Accessibility and Screen Recording grants stay manual. Binary presence
-  is not permission readiness.
-- A raw `cp -R` / `Copy-Item` copies documents only and cannot install the
-  driver; use the installers for the runtime.
+Every install run also moves a copy of a removed skill (`ps`,
+`ps-agent-cleanup`, `ps-browser`, `ps-cua`, `ps-multi`, `ps-orchestration`,
+`ps-project`, `ps-spyware-check`, `ps-toss`) or of the old `ps-<name>` name of
+a skill it installs, when that copy declares its own name, to the same backup
+directory and deletes the Claude link `../../.agents/skills/<name>` that the installer
+created. A copy with another name is left in place with a warning. Without
+`--with-claude`, the installer leaves `~/.claude/skills` alone and warns about
+removed entries there.
 
 ## Diagnostics
 
 `./scripts/paseobility-doctor.sh --root /path/to/project` (macOS/Linux) and
 `.\scripts\paseobility-doctor.ps1 -Root .` (Windows) are thin wrappers over the
 read-only, bounded `scripts/paseobility-doctor.py` (Python 3 stdlib). It reports
-skill source/install integrity, Paseo version/reachability, Cua version,
-permissions, and MCP separately; `--json` is a deterministic, redacted, shareable
-report. `--check-mcp` is explicit-only and probes MCP protocol/tools discovery
-over one stdio connection; it is not a GUI end-to-end test. An absent,
-not-checked, or unknown Cua state is never success, and no GUI probe runs
-implicitly. A successful `paseo daemon status --json` exit code does not prove
+skill source/install integrity and Paseo version/reachability separately;
+`--json` is a deterministic, redacted, shareable report. A successful `paseo daemon status --json` exit code does not prove
 the daemon is reachable: doctor inspects `connectedDaemon`, and `not_probed` or
 `unreachable` is never a readiness pass.
 
@@ -215,7 +138,7 @@ Optional Claude Code install target:
 9. Inspect the receipt and run doctor against the same target home. Report
    any changed files, refused links, and the paths of replacement backups.
 10. If Paseo CLI is available, start a fresh read-only test agent to verify that
-    `/ps-project` is recognized, then archive the test agent.
+    `/cat-share` is recognized, then archive the test agent.
 11. Tell the user to start a new agent session or reload integrations if the
    skills do not appear immediately.
 
@@ -226,7 +149,7 @@ Convenience installer:
 ```bash
 ./scripts/paseobility-init.sh --no-context
 ./scripts/paseobility-init.sh --with-claude --no-context
-./scripts/paseobility-init.sh --skill ps-agent-cleanup --no-context
+./scripts/paseobility-init.sh --skill cat-share --no-context
 ```
 
 Existing same-name skills are backed up to
@@ -240,8 +163,7 @@ Convenience installer:
 ```powershell
 .\scripts\paseobility-install.ps1
 .\scripts\paseobility-install.ps1 -WithClaude
-.\scripts\paseobility-install.ps1 -Skill ps-agent-cleanup
-.\scripts\paseobility-install.ps1 -Skill ps-share
+.\scripts\paseobility-install.ps1 -Skill cat-share
 
 # Temp-home install test:
 .\scripts\paseobility-install.ps1 -TargetHome $tmp.FullName
@@ -257,6 +179,8 @@ unless `-NoBackup` is passed. Changed files retain a backup even with that flag.
 ## Paseo CLI detection
 
 Paseo CLI is useful for diagnosis but not required for copying skills.
+Paseo support is frozen at 0.19.1: the hourly compatibility workflow no longer
+runs, and newer Paseo releases are not tracked. The records below are history.
 The current local compatibility baseline is Paseo 0.10.2; see
 `docs/compatibility-0.10.2.md` for verified layers and limitations (the
 `docs/compatibility-0.9.0-beta.2.md` record is retained as history). Paseo
@@ -289,8 +213,8 @@ Restarting can terminate running agents.
 
 ## Project bootstrap
 
-For a target project, use `/ps-project` after installation, or run
-the bash context helper in Unix-like environments:
+For a target project, run the bash context helper in Unix-like
+environments:
 
 ```bash
 ./scripts/paseobility-context.sh --root /path/to/project

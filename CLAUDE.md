@@ -1,31 +1,31 @@
 # Paseobility Claude Install Guide
 
 This repository is an AI-installable skill package for Orca and Paseo. When
-the user gives this repository URL and asks to install `ps-share`, share Paseo
+the user gives this repository URL and asks to install `cat-share`, share Paseo
 artifacts, or enable cross-computer/mobile file viewing, install the requested
 skill.
 
 Read `AGENTS.md` for the complete safety and platform rules. For the common
-`ps-share` request, use this fast path:
+`cat-share` request, use this fast path:
 
 1. Clone or use the provided checkout and confirm
-   `skills/ps-share/SKILL.md` exists.
+   `skills/cat-share/SKILL.md` exists.
 2. Detect the operating system.
 3. Run the matching single-skill installer with Claude support:
 
    ```bash
-   ./scripts/paseobility-init.sh --skill ps-share --with-claude --no-context
+   ./scripts/paseobility-init.sh --skill cat-share --with-claude --no-context
    ```
 
    ```powershell
-   .\scripts\paseobility-install.ps1 -Skill ps-share -WithClaude
+   .\scripts\paseobility-install.ps1 -Skill cat-share -WithClaude
    ```
 
 4. Preserve the installer's backup path if it replaced an existing copy.
 5. Verify both skill paths resolve and contain `SKILL.md` and
    `scripts/paseo-share.js`:
-   - Orca/Paseo/Codex: `~/.agents/skills/ps-share`
-   - Claude Code: `~/.claude/skills/ps-share`
+   - Orca/Paseo/Codex: `~/.agents/skills/cat-share`
+   - Claude Code: `~/.claude/skills/cat-share`
    - On macOS/Linux, the default Claude path is a relative link to the canonical
      skill. Use `--claude-copy` for an independent copy. On Windows both are
      directories under `%USERPROFILE%`.
@@ -48,24 +48,7 @@ unrelated, or incompletely inspected same-name repositories. Use explicit
 After installation, give the user this first-use prompt:
 
 ```text
-/ps-share 이 파일을 공유해줘.
+/cat-share 이 파일을 공유해줘.
 GitHub 연결이 필요하면 먼저 알려주고, 연결되어 있으면 내 계정의
 private paseo_share 저장소를 안전하게 준비해서 사용해줘.
 ```
-
-## Paseo Multi
-
-For `ps-multi`, install only that skill with Claude support:
-
-```bash
-./scripts/paseobility-init.sh --skill ps-multi --with-claude --no-context
-```
-
-```powershell
-.\scripts\paseobility-install.ps1 -Skill ps-multi -WithClaude
-```
-
-Installation does not register PCs or operate them. Keep connection offers and
-keys in the user's private registry, following
-`skills/ps-multi/references/connections.md`. Do not copy another user's host
-registry into the repository or install package.

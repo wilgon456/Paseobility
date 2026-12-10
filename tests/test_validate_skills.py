@@ -69,12 +69,12 @@ class CatalogTests(unittest.TestCase):
 
 
 class PsWriteTests(unittest.TestCase):
-    source = Path(__file__).resolve().parents[1] / 'skills' / 'ps-write'
+    source = Path(__file__).resolve().parents[1] / 'skills' / 'cat-write'
 
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.skill = Path(temp.name) / 'ps-write'
+        self.skill = Path(temp.name) / 'cat-write'
         shutil.copytree(self.source, self.skill)
 
     def test_vendored_references_match_pinned_hashes(self):
@@ -95,7 +95,7 @@ class PsWriteTests(unittest.TestCase):
                 path = Path('vendor/humanize-korean') / filename
                 copy = self.skill / path
                 copy.unlink()
-                self.assertIn(f'ps-write: required file missing: {path.as_posix()}',
+                self.assertIn(f'cat-write: required file missing: {path.as_posix()}',
                               validator.validate_ps_write(self.skill))
                 shutil.copyfile(self.source / path, copy)
 
@@ -109,6 +109,6 @@ class PsWriteTests(unittest.TestCase):
                 original = path.read_text(encoding='utf-8')
                 broken = target + '.missing'
                 path.write_text(original.replace(f']({target})', f']({broken})'), encoding='utf-8')
-                self.assertIn(f'ps-write: broken link in {filename}: {broken}',
+                self.assertIn(f'cat-write: broken link in {filename}: {broken}',
                               validator.validate_ps_write(self.skill))
                 path.write_text(original, encoding='utf-8')

@@ -39,9 +39,6 @@ jobs:
         run: node --test scripts/ci-retry.test.mjs
       - id: matrix
         run: node scripts/paseo-compatibility.mjs matrix
-      - name: Linux cleanup fixtures
-        run: node --test skills/ps-agent-cleanup/scripts/agent-cleanup.test.js skills/ps-agent-cleanup/scripts/snapshot.test.mjs
-
   plugin-compatibility:
     name: Plugin on Paseo ${{ matrix.paseo }}
     runs-on: ubuntu-latest
@@ -101,18 +98,12 @@ jobs:
 
       - name: Bash syntax check
         run: |
-          for f in scripts/*.sh skills/*/scripts/*.sh; do
+          for f in scripts/*.sh; do
             bash -n "$f"
           done
 
       - name: Offline Python suites
         run: python -m unittest discover -s tests -p "test_*.py" -v
-
-      - name: Paseo Multi offline adapter suite
-        run: python skills/ps-multi/scripts/test_hosts.py
-
-      - name: Paseo Multi adapter syntax
-        run: node --check skills/ps-multi/scripts/rpc.mjs
 
       - name: Catalog and skill frontmatter
         run: python scripts/validate-skills.py
@@ -123,51 +114,25 @@ jobs:
       - name: Orca contract fixtures
         run: node --test scripts/orca-contract-check.test.mjs
 
-      - name: Verify pinned Toss Harness resources
-        run: python skills/ps-toss/scripts/verify.py
-
-      - name: Test Toss bundle integrity
-        run: python -B skills/ps-toss/scripts/test_verify.py
-
       - name: Vendored design data
-        run: python skills/ps-design/vendor/ui-ux-pro-max/scripts/validate_data.py
+        run: python skills/cat-design/vendor/ui-ux-pro-max/scripts/validate_data.py
 
       - name: Vendored design runtime tests
-        run: python -m unittest discover -s skills/ps-design/vendor/ui-ux-pro-max/scripts/tests -p "test_*.py"
-
-      - name: Cleanup complete-snapshot adapter
-        run: node --test skills/ps-agent-cleanup/scripts/snapshot.test.mjs
-
-      - name: Node cleanup suite
-        run: node skills/ps-agent-cleanup/scripts/agent-cleanup.test.js
+        run: python -m unittest discover -s skills/cat-design/vendor/ui-ux-pro-max/scripts/tests -p "test_*.py"
 
       - name: God run records
-        run: node --test skills/ps-god/scripts/god-run.test.mjs
-
-      - name: Existing Chrome tab lifecycle
-        run: python -B -m unittest discover -s skills/ps-browser/scripts -p "test_*.py" -v
-
-      - name: Browser leftover sweep
-        run: node --test skills/ps-browser/scripts/browser-sweep.test.mjs
+        run: node --test skills/cat-god/scripts/god-run.test.mjs
 
       - name: Node share suite
-        run: node skills/ps-share/scripts/paseo-share.test.js
-
-      - name: Local skill catalog
-        run: node skills/ps/scripts/skill-catalog.test.js
-
-      # Shared discovery runs the repeated, isolated scanner-helper fixtures.
-      # No optional scanner from the runner's PATH may enter a fixture run.
-      - name: Scanner classification suite
-        run: python skills/ps-spyware-check/scripts/spyware-check.test.py
+        run: node skills/cat-share/scripts/paseo-share.test.js
 
       - name: Design browser discovery and spawn failure contracts
-        run: node --test skills/ps-design/scripts/design-check-runtime.test.mjs
+        run: node --test skills/cat-design/scripts/design-check-runtime.test.mjs
 
       - name: design-check selftest (headless Chrome)
         env:
           DESIGN_CHECK_REQUIRE_BROWSER: "1"
-        run: node skills/ps-design/scripts/design-check.mjs --selftest
+        run: node skills/cat-design/scripts/design-check.mjs --selftest
 
   windows:
     name: Windows (PowerShell + shared Python + Node)
@@ -238,12 +203,6 @@ jobs:
       - name: Shared Python suites (cross-platform)
         run: python -m unittest discover -s tests -p "test_*.py" -v
 
-      - name: Paseo Multi offline adapter suite
-        run: python skills/ps-multi/scripts/test_hosts.py
-
-      - name: Paseo Multi adapter syntax
-        run: node --check skills/ps-multi/scripts/rpc.mjs
-
       - name: Catalog and skill frontmatter
         run: python scripts/validate-skills.py
 
@@ -253,60 +212,36 @@ jobs:
       - name: Orca contract fixtures
         run: node --test scripts/orca-contract-check.test.mjs
 
-      - name: Verify pinned Toss Harness resources
-        run: python skills/ps-toss/scripts/verify.py
-
-      - name: Test Toss bundle integrity
-        run: python -B skills/ps-toss/scripts/test_verify.py
-
       - name: Vendored design data
-        run: python skills/ps-design/vendor/ui-ux-pro-max/scripts/validate_data.py
+        run: python skills/cat-design/vendor/ui-ux-pro-max/scripts/validate_data.py
 
       - name: Vendored design runtime tests
-        run: python -m unittest discover -s skills/ps-design/vendor/ui-ux-pro-max/scripts/tests -p "test_*.py"
-
-      - name: Cleanup complete-snapshot adapter
-        run: node --test skills/ps-agent-cleanup/scripts/snapshot.test.mjs
-
-      - name: Node cleanup suite
-        run: node skills/ps-agent-cleanup/scripts/agent-cleanup.test.js
+        run: python -m unittest discover -s skills/cat-design/vendor/ui-ux-pro-max/scripts/tests -p "test_*.py"
 
       - name: God run records
-        run: node --test skills/ps-god/scripts/god-run.test.mjs
-
-      - name: Existing Chrome tab lifecycle
-        run: python -B -m unittest discover -s skills/ps-browser/scripts -p "test_*.py" -v
-
-      - name: Browser leftover sweep
-        run: node --test skills/ps-browser/scripts/browser-sweep.test.mjs
+        run: node --test skills/cat-god/scripts/god-run.test.mjs
 
       - name: Node share suite
-        run: node skills/ps-share/scripts/paseo-share.test.js
-
-      - name: Local skill catalog
-        run: node skills/ps/scripts/skill-catalog.test.js
-
-      - name: Scanner suite (cross-platform)
-        run: python skills/ps-spyware-check/scripts/spyware-check.test.py
+        run: node skills/cat-share/scripts/paseo-share.test.js
 
       - name: Design browser discovery and spawn failure contracts
-        run: node --test skills/ps-design/scripts/design-check-runtime.test.mjs
+        run: node --test skills/cat-design/scripts/design-check-runtime.test.mjs
 
       - name: design-check selftest (headless Chrome)
         env:
           DESIGN_CHECK_REQUIRE_BROWSER: "1"
-        run: node skills/ps-design/scripts/design-check.mjs --selftest
+        run: node skills/cat-design/scripts/design-check.mjs --selftest
 
-      - name: Windows Cua installer runtime tests (pwsh)
+      - name: Windows installer tests (pwsh)
         shell: pwsh
         run: |
-          pwsh -NoProfile -File tests/test_cua_driver_runtime.ps1
+          pwsh -NoProfile -File tests/test_install.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Windows Cua installer runtime tests (Windows PowerShell 5.1)
+      - name: Windows installer tests (Windows PowerShell 5.1)
         shell: powershell
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File tests/test_cua_driver_runtime.ps1
+          powershell -NoProfile -ExecutionPolicy Bypass -File tests/test_install.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   automation-pr-status:

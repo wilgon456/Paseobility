@@ -77,10 +77,11 @@ try {
   await client.connect();
   assert.equal((await client.listPlugins()).find(p => p.id === 'paseobility')?.status, 'running');
   const status = await client.invokePluginRpc('paseobility', 'skills.status', {});
-  assert.equal(status.skills.length, 15);
-  const search = await client.invokePluginRpc('paseobility', 'skills.search', {query: 'browser'});
-  const installed = status.skills.some(s => s.id === 'ps-browser' && (s.paseo || s.claude));
-  if (installed) assert.equal(search.items[0]?.id, 'ps-browser');
+  const skills = JSON.parse(await readFile(path.join(ROOT, 'paseobility.json'), 'utf8')).skills;
+  assert.equal(status.skills.length, skills.length);
+  const search = await client.invokePluginRpc('paseobility', 'skills.search', {query: 'design'});
+  const installed = status.skills.some(s => s.id === 'cat-design' && (s.paseo || s.claude));
+  if (installed) assert.equal(search.items[0]?.id, 'cat-design');
   else assert.deepEqual(search.items, []); // Empty runner homes are valid; do not alter HOME or personal skills.
   stop = api.agents.subscribe(() => {});
   assert(Array.isArray((await api.agents.list({filter: {includeArchived: false}, page: {limit: 200}})).entries));

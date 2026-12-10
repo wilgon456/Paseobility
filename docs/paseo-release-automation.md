@@ -1,10 +1,12 @@
 # Automatic Paseo compatibility checks
 
+Paseo support is frozen at 0.19.1 (v4.0.0). The hourly schedule was removed,
+so new Paseo releases are no longer detected or allowed automatically.
+
 The `Paseo release compatibility` workflow checks npm's official
-`@getpaseo/cli` `latest` and `beta` tags every hour at minute 17 UTC. GitHub
-scheduled runs can be delayed. It also supports manual runs with a `force`
-input to recheck the current releases, and checks both releases when a PR
-changes this automation.
+`@getpaseo/cli` `latest` and `beta` tags when run manually with
+`workflow_dispatch` (a `force` input rechecks the current releases), and checks
+both releases when a PR changes this automation.
 
 ## Detection and verification
 
