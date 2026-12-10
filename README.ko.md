@@ -1,10 +1,8 @@
 <div align="center">
 
-<img src="assets/icatdoit-cat.png" alt="icatdoit cat" width="180">
+<img src="assets/social-preview.png" alt="icatdoit" width="100%">
 
-![Paseobility](docs/readme-banner.svg)
-
-# Paseobility
+# icatdoit
 
 Orca와 Paseo에서 프로젝트·브라우저·산출물·연결된 PC를 다루는 15개 스킬입니다.
 

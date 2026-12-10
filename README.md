@@ -1,10 +1,8 @@
 <div align="center">
 
-<img src="assets/icatdoit-cat.png" alt="icatdoit cat" width="180">
+<img src="assets/social-preview.png" alt="icatdoit" width="100%">
 
-![Paseobility](docs/readme-banner.svg)
-
-# Paseobility
+# icatdoit
 
 Fifteen reusable skills for projects, browsers, artifacts and connected computers in Orca and Paseo.
 
