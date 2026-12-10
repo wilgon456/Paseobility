@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT/'skills/ps-multi/scripts'))
+sys.path.insert(0, str(ROOT/'skills/cat-multi/scripts'))
 import orca_backend as ob
 import orca_runs as runs
 
@@ -55,7 +55,7 @@ class Fixture(ob.Orca):
         if cmd == 'environment status':
             raise ValueError('Orca environment status failed (unmanaged).')
         if cmd == 'terminal create':
-            self.rid = args[args.index('--title')+1][len('ps-multi-'):]
+            self.rid = args[args.index('--title')+1][len('cat-multi-'):]
             self.terminal = dict(handle='fixture-handle', incarnationId='instance-3', worktreeId='local-workspace',
                                  executionHostId='local', hostPlatform='darwin')
             return dict(terminal=self.terminal)

@@ -2,6 +2,10 @@
 
 ## 2026-12-10 · 스킬 11개로 정리, Paseo는 0.19.1에서 동결 (v4.0.0)
 
+- 스킬 이름이 `ps-<이름>`에서 `cat-<이름>`으로 바뀌었습니다(`/ps-god`은 이제
+  `/cat-god`). 직접 써 둔 프롬프트나 설정의 옛 이름은 새 이름으로 바꾸세요. 설치
+  스크립트를 다시 실행하면 설치하는 스킬의 옛 `ps-<이름>` 설치본을 백업으로 옮기고
+  Claude 링크를 지웁니다.
 - `ps-orchestration`, `ps-cua`, `ps`, `ps-spyware-check`를 뺐습니다. 이유와 스킬을 넣고 빼는 기준은
   [범위](scope.ko.md)에 있습니다. 설치 스크립트를 다시 실행하면 이 스킬들의
   설치본을 백업으로 옮기고 설치 스크립트가 만든 Claude 링크를 지웁니다. 자기
@@ -11,9 +15,9 @@
   `-AllowHostRuntime`을 더 받지 않고, doctor는 `--check-mcp`, `--cua-bin`,
   `--cua-bin-dir`을 더 받지 않습니다. doctor JSON 스키마는
   `paseobility-doctor/v2`가 되었고 `cua`, `mcp`, `manual_e2e` 항목이 빠졌습니다.
-- `ps-design`, `ps-god`, `ps-plan`, `ps-research`, `ps-write`에서 전문 스킬
+- `cat-design`, `cat-god`, `cat-plan`, `cat-research`, `cat-write`에서 전문 스킬
   확인 단계를 뺐습니다. 이 단계는 빠진 목록 스크립트에 기대고 있었습니다.
-- `ps-god`의 실행 기록·독립 리뷰 세부 절차를 references로 옮겼습니다.
+- `cat-god`의 실행 기록·독립 리뷰 세부 절차를 references로 옮겼습니다.
 - Paseo 지원을 0.19.1에서 동결했습니다. 매시간 돌던 호환 확인 예약 실행을
   껐습니다.
 - README를 줄였습니다. 검증 기록과 스킬별 설명이 있는 v3.2.2 README는

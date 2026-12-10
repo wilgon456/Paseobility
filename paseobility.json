@@ -13,16 +13,16 @@
     }
   },
   "skills": [
-    "ps-agent-cleanup",
-    "ps-browser",
-    "ps-design",
-    "ps-god",
-    "ps-multi",
-    "ps-plan",
-    "ps-project",
-    "ps-research",
-    "ps-share",
-    "ps-toss",
-    "ps-write"
+    "cat-agent-cleanup",
+    "cat-browser",
+    "cat-design",
+    "cat-god",
+    "cat-multi",
+    "cat-plan",
+    "cat-project",
+    "cat-research",
+    "cat-share",
+    "cat-toss",
+    "cat-write"
   ]
 }

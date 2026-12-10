@@ -6,11 +6,11 @@ Open **Paseobility** above an existing conversation's input, search for a skill 
 
 ## Workflows
 
-- **Planning and writing:** explicit `ps-plan` requests produce one grounded Markdown plan with testable criteria. Explicit `ps-write` requests draft reader-facing documents, trace facts to sources and review clarity; Korean style guidance loads only for Korean output.
-- **Design and task execution:** `ps-design` starts from a brief, reviews the visual result and checks phone, tablet and desktop layouts. Explicit `ps-god` requests start with a plan and TODO list, track verification evidence and preserve a resume or handoff point when work remains.
-- **Browser work:** `ps-browser` reuses an Ego Lite task space or a selected Chrome tab.
-- **Projects and computers:** `ps-project` prepares repository briefs or environments, and `ps-multi` operates configured computers.
-- **Research, sharing and checks:** `ps-research` answers how, why and compatibility questions from code, history and official docs with a cited report. `ps-share` shares files through a private Git repository, and `ps-agent-cleanup` previews disposable sessions for archiving. `ps-toss` wraps the official Apps-in-Toss Harness workflows.
+- **Planning and writing:** explicit `cat-plan` requests produce one grounded Markdown plan with testable criteria. Explicit `cat-write` requests draft reader-facing documents, trace facts to sources and review clarity; Korean style guidance loads only for Korean output.
+- **Design and task execution:** `cat-design` starts from a brief, reviews the visual result and checks phone, tablet and desktop layouts. Explicit `cat-god` requests start with a plan and TODO list, track verification evidence and preserve a resume or handoff point when work remains.
+- **Browser work:** `cat-browser` reuses an Ego Lite task space or a selected Chrome tab.
+- **Projects and computers:** `cat-project` prepares repository briefs or environments, and `cat-multi` operates configured computers.
+- **Research, sharing and checks:** `cat-research` answers how, why and compatibility questions from code, history and official docs with a cited report. `cat-share` shares files through a private Git repository, and `cat-agent-cleanup` previews disposable sessions for archiving. `cat-toss` wraps the official Apps-in-Toss Harness workflows.
 
 ## Setup and updates
 

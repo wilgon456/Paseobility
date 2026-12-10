@@ -30,7 +30,7 @@ v3.2.2.
 
 ## Kept without new features
 
-`ps-toss`, `ps-multi`, `ps-agent-cleanup` and `ps-project`
+`cat-toss`, `cat-multi`, `cat-agent-cleanup` and `cat-project`
 stay in the set. Each was used fewer than ten times in the same 30 days, so
 they get fixes but no new features.
 

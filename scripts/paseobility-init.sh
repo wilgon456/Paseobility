@@ -35,7 +35,8 @@ Defaults:
   - does not install to ~/.claude/skills unless --with-claude is passed
   - backs up existing same-name skill directories before replacement
   - moves copies of skills removed from the package (ps, ps-cua,
-    ps-orchestration, ps-spyware-check) to backup and removes their Claude links
+    ps-orchestration, ps-spyware-check) and the old ps-<name> copy of each
+    installed cat-<name> skill to backup and removes their Claude links
   - generates .paseobility context files without overwriting existing files
 EOF
 }
@@ -145,14 +146,14 @@ fi
 # preserves local edits; symlink roots and unknown ownership fail closed.
 retired_entries() {
   printf '%s\n' 'paseo-agent-tournament:' \
-    'paseo-session-brief:ps-project' 'paseo-project-bootstrap:ps-project' \
-    'paseo-computer-use:ps-browser' 'paseo-skill-save:' \
+    'paseo-session-brief:cat-project' 'paseo-project-bootstrap:cat-project' \
+    'paseo-computer-use:cat-browser' 'paseo-skill-save:' \
     'paseo-cua:' 'paseo-orchestration:' 'paseo-spyware-check:'
-  # v3.0.0 renamed every skill from paseo-<name> to ps-<name>.
+  # v3.0.0 renamed paseo-<name> to ps-<name>; v4.0.0 renamed them to cat-<name>.
   local renamed
   for renamed in agent-cleanup browser design god multi \
     project research share toss; do
-    printf 'paseo-%s:ps-%s\n' "$renamed" "$renamed"
+    printf 'paseo-%s:cat-%s\n' "$renamed" "$renamed"
   done
 }
 
@@ -187,6 +188,9 @@ for source in "$REPO_ROOT"/skills/*; do
   name=${source##*/}
   if selected_skill "$name"; then install_names+=("$name"); fi
 done
+# v4.0.0 renamed every ps-<name> skill to cat-<name>. Retire the old copy of
+# each skill this run installs.
+for name in "${install_names[@]}"; do REMOVED_SKILLS+=("ps-${name#cat-}"); done
 mkdir -p "$TARGET_HOME"
 TARGET_HOME="$(cd "$TARGET_HOME" && pwd -P)"
 canonical_root="$TARGET_HOME/.agents/skills"

@@ -42,14 +42,14 @@ package:
 git clone https://github.com/wilgon456/icatdoit.git
 cd icatdoit
 ./scripts/paseobility-init.sh --with-claude --no-context            # all skills, plus Claude Code links
-./scripts/paseobility-init.sh --skill ps-share --with-claude --no-context   # one skill
+./scripts/paseobility-init.sh --skill cat-share --with-claude --no-context   # one skill
 ```
 
 ```powershell
 git clone https://github.com/wilgon456/icatdoit.git
 cd icatdoit
 .\scripts\paseobility-install.ps1 -WithClaude                       # all skills, plus Claude Code copies
-.\scripts\paseobility-install.ps1 -Skill ps-share -WithClaude       # one skill
+.\scripts\paseobility-install.ps1 -Skill cat-share -WithClaude       # one skill
 ```
 
 To update, run `git pull` and the same command again. Start a new agent session
@@ -63,7 +63,7 @@ It follows [AGENTS.md](AGENTS.md) (Codex, Orca, Paseo) or [CLAUDE.md](CLAUDE.md)
 <summary>Installer details</summary>
 
 - On macOS and Linux, `--with-claude` links each skill, for example
-  `~/.claude/skills/ps-share -> ../../.agents/skills/ps-share`. Use
+  `~/.claude/skills/cat-share -> ../../.agents/skills/cat-share`. Use
   `--claude-copy` for independent copies. Windows `-WithClaude` always copies.
 - Replaced skills go to `~/.agents/skills-backups/Paseobility-<version>-<timestamp>/`
   (Windows: `%USERPROFILE%\.agents\skills-backups\...`). `--no-backup` /
@@ -84,7 +84,7 @@ It follows [AGENTS.md](AGENTS.md) (Codex, Orca, Paseo) or [CLAUDE.md](CLAUDE.md)
 
 Four skills do most of the work:
 
-### `/ps-design` — build and review interfaces
+### `/cat-design` — build and review interfaces
 
 Turns a brief and references into a layout, implements it in the project's
 stack, reuses the project's components and design rules, and critiques the
@@ -94,10 +94,10 @@ and must report zero errors. It uses headless Ego Lite on macOS or
 Chrome/Playwright Chromium.
 
 ```text
-/ps-design Redesign the pricing page from this screenshot and check it on phone and desktop.
+/cat-design Redesign the pricing page from this screenshot and check it on phone and desktop.
 ```
 
-### `/ps-browser` — operate websites
+### `/cat-browser` — operate websites
 
 Navigates, fills forms, takes screenshots and debugs pages in one reusable Ego
 Lite TaskSpace, then verifies cleanup. In Orca, local dev pages and previews use
@@ -106,20 +106,20 @@ existing window with one task tab that is closed afterwards. A missing browser
 or a connection failure is reported, never silently replaced.
 
 ```text
-/ps-browser Log in to the dashboard, export last month's report and tell me the total.
+/cat-browser Log in to the dashboard, export last month's report and tell me the total.
 ```
 
-### `/ps-research` — answer from primary sources
+### `/cat-research` — answer from primary sources
 
 Answers how, why and compatibility questions from code at a pinned commit, git
 history and versioned official docs. It writes one cited Markdown answer and
 grades each claim as observed, documented, inferred or unknown.
 
 ```text
-/ps-research Why does the build cache miss after a lockfile change? Cite the code.
+/cat-research Why does the build cache miss after a lockfile change? Cite the code.
 ```
 
-### `/ps-share` — move files between your computers
+### `/cat-share` — move files between your computers
 
 Publishes files of any type up to 50 MiB to your own private `paseo_share` Git
 repository and returns a share ID with preview and download links. Another
@@ -130,33 +130,33 @@ unrelated repositories with the same name. Forgejo and other remotes use
 through your Orca account instead.
 
 ```text
-/ps-share Share this report so I can open it on my phone.
-/ps-share Fetch the latest file I shared from my other computer.
+/cat-share Share this report so I can open it on my phone.
+/cat-share Fetch the latest file I shared from my other computer.
 ```
 
 ### Other skills
 
 | Skill | Use |
 | --- | --- |
-| `/ps-god` | Explicit task mode: plan, TODO list, verification evidence and a resume point when work remains |
-| `/ps-plan` | Explicit planning: one Markdown plan with current state, options, testable criteria and risks |
-| `/ps-write` | Explicit writing: reader-facing documents with source tracing; Korean drafts use a pinned `humanize-korean` rulebook |
-| `/ps-project` | Repository brief or environment setup (writes `.paseobility` context on request) |
-| `/ps-multi` | Run status checks and commands on your registered Orca or Paseo computers in parallel |
-| `/ps-agent-cleanup` | Preview and archive disposable agents and test workspaces; active agents are protected |
-| `/ps-toss` | Apps in Toss mini-apps with the official Apps-in-Toss Harness workflows |
+| `/cat-god` | Explicit task mode: plan, TODO list, verification evidence and a resume point when work remains |
+| `/cat-plan` | Explicit planning: one Markdown plan with current state, options, testable criteria and risks |
+| `/cat-write` | Explicit writing: reader-facing documents with source tracing; Korean drafts use a pinned `humanize-korean` rulebook |
+| `/cat-project` | Repository brief or environment setup (writes `.paseobility` context on request) |
+| `/cat-multi` | Run status checks and commands on your registered Orca or Paseo computers in parallel |
+| `/cat-agent-cleanup` | Preview and archive disposable agents and test workspaces; active agents are protected |
+| `/cat-toss` | Apps in Toss mini-apps with the official Apps-in-Toss Harness workflows |
 
-`ps-god`, `ps-plan` and `ps-write` run only when called by name. What belongs in
+`cat-god`, `cat-plan` and `cat-write` run only when called by name. What belongs in
 this set, and why three skills were removed in v4.0.0, is in
 [docs/scope.md](docs/scope.md).
 
 ## Use with Orca
 
 Orca agents read the same `~/.agents/skills` directory. Inside Orca the skills
-prefer Orca's tools where they fit: `ps-browser` uses Orca's browser for local
-pages, `ps-god` uses Orca `orchestration` for independent review workers,
-`ps-multi` resolves hosts through Orca, `ps-agent-cleanup` previews Orca
-workspaces and workers, and `ps-toss` can drive Orca's Android and iOS
+prefer Orca's tools where they fit: `cat-browser` uses Orca's browser for local
+pages, `cat-god` uses Orca `orchestration` for independent review workers,
+`cat-multi` resolves hosts through Orca, `cat-agent-cleanup` previews Orca
+workspaces and workers, and `cat-toss` can drive Orca's Android and iOS
 emulators. In a Paseo session, or when you name Paseo, the skills use the Paseo
 paths.
 
@@ -166,26 +166,30 @@ bundled skill names that the skills reference against the installed Orca CLI;
 
 ## Upgrading
 
-**From v3.x to v4.0.0.** `ps`, `ps-cua` and `ps-orchestration` were removed.
-Running either installer again moves their installed copies to the backup
-directory and deletes the Claude links it created. A copy that does not declare
-its own name is left in place with a warning. Without `--with-claude` the
-installer does not touch `~/.claude/skills`, but it warns about removed entries
-there.
+**From v3.x to v4.0.0.** Skills were renamed from `ps-<name>` to `cat-<name>`
+(`/ps-god` is now `/cat-god`); change the old names in your own prompts and
+settings. `ps`, `ps-cua`, `ps-orchestration` and `ps-spyware-check` were
+removed. Running either installer again moves the removed skills' copies and
+the old `ps-<name>` copy of each skill it installs to the backup directory, and
+deletes the Claude links it created. A copy that does not declare its own name
+is left in place with a warning. Without `--with-claude` the installer does not
+touch `~/.claude/skills`, but it warns about removed entries there. If you
+installed with `npx skills`, run `npx skills add wilgon456/icatdoit` again and
+delete the old `ps-<name>` folders.
 
 **From v2.x.** Skills were renamed from `paseo-<name>` to `ps-<name>` in
 v3.0.0. Run the installer once with `--migrate-skills` (PowerShell:
 `-MigrateSkills`) to move the old folders to backup, then rename the skills you
-mention in your own prompts or settings (`/paseo-god` is now `/ps-god`).
+mention in your own prompts or settings (`/paseo-god` is now `/cat-god`).
 
 ## Requirements
 
 - Orca or Paseo, or any agent that reads `~/.agents/skills` or `~/.claude/skills`
 - Git, plus Bash (macOS/Linux) or PowerShell (Windows) for the installers
-- `ps-design` checks: Node.js 20+ and a Chromium-family browser
-- `ps-share`: Node.js and Git; GitHub auto-onboarding needs an authenticated
+- `cat-design` checks: Node.js 20+ and a Chromium-family browser
+- `cat-share`: Node.js and Git; GitHub auto-onboarding needs an authenticated
   GitHub CLI (`gh`)
-- `ps-multi`: registered hosts in Orca or the private Paseo registry
+- `cat-multi`: registered hosts in Orca or the private Paseo registry
 - Doctor: Python 3
 
 ## Verification status
@@ -231,8 +235,8 @@ to then, and newer Paseo releases are not checked. See the
 
 [MIT License](LICENSE).
 
-- `ps-design` bundles third-party guides and data under the licenses in
-  [design sources](skills/ps-design/vendor/SOURCES.md).
-- `ps-write` bundles two `humanize-korean` references under the upstream
-  [MIT license](skills/ps-write/vendor/humanize-korean/LICENSE)
-  ([sources](skills/ps-write/vendor/humanize-korean/SOURCES.md)).
+- `cat-design` bundles third-party guides and data under the licenses in
+  [design sources](skills/cat-design/vendor/SOURCES.md).
+- `cat-write` bundles two `humanize-korean` references under the upstream
+  [MIT license](skills/cat-write/vendor/humanize-korean/LICENSE)
+  ([sources](skills/cat-write/vendor/humanize-korean/SOURCES.md)).

@@ -13,7 +13,7 @@ import unittest
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-RELATIVE = Path('skills/ps-toss')
+RELATIVE = Path('skills/cat-toss')
 SPEC = importlib.util.spec_from_file_location('toss_verify', ROOT / RELATIVE / 'scripts/verify.py')
 VERIFY = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(VERIFY)
@@ -110,22 +110,22 @@ class TossCheckoutTests(unittest.TestCase):
         if os.name == 'nt':
             command = ['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass',
                        '-File', str(clone / 'scripts/paseobility-install.ps1'),
-                       '-TargetHome', str(home), '-Skill', 'ps-toss',
+                       '-TargetHome', str(home), '-Skill', 'cat-toss',
                        '-WithClaude', '-NoPaseoCheck']
         else:
             command = ['bash', str(clone / 'scripts/paseobility-init.sh'),
-                       '--target-home', str(home), '--skill', 'ps-toss',
+                       '--target-home', str(home), '--skill', 'cat-toss',
                        '--with-claude', '--no-paseo-check', '--no-context']
         for cycle in range(3):
             result = subprocess.run(command, cwd=clone, env=self.env,
                                     capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             for provider in ['.agents', '.claude']:
-                errors, _ = VERIFY.verify(home / provider / 'skills/ps-toss')
+                errors, _ = VERIFY.verify(home / provider / 'skills/cat-toss')
                 self.assertEqual(errors, [])
-                backups = list((home / provider / 'skills-backups').glob('*/ps-toss'))
+                backups = list((home / provider / 'skills-backups').glob('*/cat-toss'))
                 linked = os.name != 'nt' and provider == '.claude'
-                self.assertEqual((home / provider / 'skills/ps-toss').is_symlink(), linked)
+                self.assertEqual((home / provider / 'skills/cat-toss').is_symlink(), linked)
                 self.assertEqual(len(backups), 0 if linked else cycle)
                 for backup in backups:
                     self.assertEqual(VERIFY.verify(backup)[0], [])

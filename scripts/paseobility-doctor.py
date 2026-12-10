@@ -40,17 +40,17 @@ VERSION_PATTERN = re.compile(
 # trusted, so a compromised or edited manifest cannot smuggle new strings into
 # the shareable report.
 KNOWN_SKILLS = (
-    "ps-agent-cleanup",
-    "ps-browser",
-    "ps-multi",
-    "ps-plan",
-    "ps-project",
-    "ps-design",
-    "ps-god",
-    "ps-share",
-    "ps-research",
-    "ps-toss",
-    "ps-write",
+    "cat-agent-cleanup",
+    "cat-browser",
+    "cat-multi",
+    "cat-plan",
+    "cat-project",
+    "cat-design",
+    "cat-god",
+    "cat-share",
+    "cat-research",
+    "cat-toss",
+    "cat-write",
 )
 
 # Generated artifacts are never part of a shipped skill: they appear when the

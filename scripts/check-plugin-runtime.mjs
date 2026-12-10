@@ -97,7 +97,7 @@ if (process.argv[3]) {
     const skills = JSON.parse(await readFile(path.join(root, 'paseobility.json'))).skills;
     assert.equal(status.skills.length, skills.length);
     const search = await client.invokePluginRpc('paseobility', 'skills.search', { query: 'browser' });
-    assert.equal(search.items[0]?.id, 'ps-browser');
+    assert.equal(search.items[0]?.id, 'cat-browser');
     assert.match(search.items[0].text, /Read its SKILL.md/);
     console.log(JSON.stringify({ version, livePlugin: 'running', skillsStatus: 'pass', browserSearch: 'pass', agentApi: 'pass' }));
   } finally { stop?.(); await api.dispose(); await client.close(); }

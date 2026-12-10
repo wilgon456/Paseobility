@@ -28,7 +28,7 @@ icatdoit에는 실제로 쓰이고, 에이전트나 실행 환경이 이미 하�
 
 ## 새 기능 없이 두는 스킬
 
-`ps-toss`, `ps-multi`, `ps-agent-cleanup`, `ps-project`는
+`cat-toss`, `cat-multi`, `cat-agent-cleanup`, `cat-project`는
 남깁니다. 같은 30일 동안 각각 10번 미만 쓰여서, 고치기만 하고 기능은 더하지
 않습니다.
 

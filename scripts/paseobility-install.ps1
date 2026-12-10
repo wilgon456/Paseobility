@@ -211,27 +211,33 @@ function Test-OwnSkill([string]$Dest, [string]$Name) {
 
 $RetiredSkills = [ordered]@{
   "paseo-agent-tournament" = ""
-  "paseo-session-brief" = "ps-project"
-  "paseo-project-bootstrap" = "ps-project"
-  "paseo-computer-use" = "ps-browser"
+  "paseo-session-brief" = "cat-project"
+  "paseo-project-bootstrap" = "cat-project"
+  "paseo-computer-use" = "cat-browser"
   "paseo-skill-save" = ""
-  # v3.0.0 renamed every skill from paseo-<name> to ps-<name>.
-  "paseo-agent-cleanup" = "ps-agent-cleanup"
-  "paseo-browser" = "ps-browser"
+  # v3.0.0 renamed paseo-<name> to ps-<name>; v4.0.0 renamed them to cat-<name>.
+  "paseo-agent-cleanup" = "cat-agent-cleanup"
+  "paseo-browser" = "cat-browser"
   "paseo-cua" = ""
-  "paseo-design" = "ps-design"
-  "paseo-god" = "ps-god"
-  "paseo-multi" = "ps-multi"
+  "paseo-design" = "cat-design"
+  "paseo-god" = "cat-god"
+  "paseo-multi" = "cat-multi"
   "paseo-orchestration" = ""
-  "paseo-project" = "ps-project"
-  "paseo-research" = "ps-research"
-  "paseo-share" = "ps-share"
+  "paseo-project" = "cat-project"
+  "paseo-research" = "cat-research"
+  "paseo-share" = "cat-share"
   "paseo-spyware-check" = ""
-  "paseo-toss" = "ps-toss"
+  "paseo-toss" = "cat-toss"
 }
 
 function Selected-Skill([string]$Name) {
   return ($Skill.Count -eq 0 -or $Skill -contains $Name)
+}
+
+# v4.0.0 renamed every ps-<name> skill to cat-<name>. Retire the old copy of
+# each skill this run installs.
+foreach ($source in Get-ChildItem -LiteralPath $SkillsDir -Directory) {
+  if (Selected-Skill $source.Name) { $RemovedSkills += ($source.Name -replace '^cat-', 'ps-') }
 }
 
 function Check-Retired([string]$Target) {

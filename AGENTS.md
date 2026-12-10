@@ -9,7 +9,7 @@ copying the bundled skills into the local skill directory.
 
 ## Paseo Share fast path
 
-If the user gives this repository URL and asks to install `ps-share`, share
+If the user gives this repository URL and asks to install `cat-share`, share
 files between Paseo computers, or enable mobile artifact viewing, proceed with
 the single-skill installation without asking them to choose among the bundled
 skills.
@@ -18,7 +18,7 @@ Do not confuse the two repositories involved:
 
 - This Paseobility repository is the **skill source** used for installation.
 - The user's separate private repository is the **artifact repository** used
-  later by `ps-share`.
+  later by `cat-share`.
 
 Installing the skill does not create the artifact repository. On the first
 actual share request, run `status`; when unconfigured, use `onboard`. If GitHub
@@ -33,24 +33,24 @@ remote.
 Use the convenience installer so an existing installation is backed up:
 
 ```bash
-./scripts/paseobility-init.sh --skill ps-share --no-context
+./scripts/paseobility-init.sh --skill cat-share --no-context
 ```
 
 On Windows PowerShell:
 
 ```powershell
-.\scripts\paseobility-install.ps1 -Skill ps-share
+.\scripts\paseobility-install.ps1 -Skill cat-share
 ```
 
 When running under Claude Code or when the user requests Claude support, also
 install the same skill into the Claude directory:
 
 ```bash
-./scripts/paseobility-init.sh --skill ps-share --with-claude --no-context
+./scripts/paseobility-init.sh --skill cat-share --with-claude --no-context
 ```
 
 ```powershell
-.\scripts\paseobility-install.ps1 -Skill ps-share -WithClaude
+.\scripts\paseobility-install.ps1 -Skill cat-share -WithClaude
 ```
 
 After installation, check the receipt in `~/.paseobility/updates/installed.json`.
@@ -61,7 +61,7 @@ directory is a valid installation. Verify the installed `SKILL.md` and
 to open a new agent session or reload integrations, and give this first-use prompt:
 
 ```text
-/ps-share 이 파일을 공유해줘.
+/cat-share 이 파일을 공유해줘.
 GitHub 연결이 필요하면 먼저 알려주고, 연결되어 있으면 내 계정의
 private paseo_share 저장소를 안전하게 준비해서 사용해줘.
 ```
@@ -72,13 +72,13 @@ package build is required.
 
 ## Paseo Multi single-skill install
 
-For a request to operate several Paseo computers or install `ps-multi`, use
-`./scripts/paseobility-init.sh --skill ps-multi --no-context` (Windows:
-`.\scripts\paseobility-install.ps1 -Skill ps-multi`). Add `--with-claude`
+For a request to operate several Paseo computers or install `cat-multi`, use
+`./scripts/paseobility-init.sh --skill cat-multi --no-context` (Windows:
+`.\scripts\paseobility-install.ps1 -Skill cat-multi`). Add `--with-claude`
 / `-WithClaude` when Claude support is requested. Installation copies the skill
 only; it does not import private host connections, install or restart Paseo,
 or run commands on another PC. Register trusted host connections locally as
-explained in `skills/ps-multi/references/connections.md`.
+explained in `skills/cat-multi/references/connections.md`.
 
 The adapter is verified with macOS and Windows controllers using the Paseo
 0.11.2 client and Mac/Windows remote hosts. Linux is unverified. See
@@ -88,19 +88,19 @@ records for other skills.
 ## Consolidated skill migration
 
 The package contains eleven skills. v4.0.0 removed `ps`, `ps-cua`,
-`ps-orchestration` and `ps-spyware-check`; see `docs/scope.md`. `ps-plan` and `ps-write` are explicit-only
+`ps-orchestration` and `ps-spyware-check`; see `docs/scope.md`. `cat-plan` and `cat-write` are explicit-only
 planning and writing harnesses; install either with `--skill <name>` (PowerShell:
-`-Skill <name>`). They retain their own evidence checks. `ps-toss` wraps the official Toss
+`-Skill <name>`). They retain their own evidence checks. `cat-toss` wraps the official Toss
 Apps-in-Toss Harness for planning, scaffolding, development, phone testing and
-pre-launch review; install it alone with `--skill ps-toss`. Console OAuth and
-provider-specific debugger setup remain separate from copying the skill. `ps-god` is explicit-only task execution,
+pre-launch review; install it alone with `--skill cat-toss`. Console OAuth and
+provider-specific debugger setup remain separate from copying the skill. `cat-god` is explicit-only task execution,
 verification and resumption; install it alone with
-`./scripts/paseobility-init.sh --skill ps-god --no-context` (Windows:
-`.\scripts\paseobility-install.ps1 -Skill ps-god`). Its Node helper creates
+`./scripts/paseobility-init.sh --skill cat-god --no-context` (Windows:
+`.\scripts\paseobility-install.ps1 -Skill cat-god`). Its Node helper creates
 local run records only; it does not execute tasks or save native memory.
-`ps-design` is the web and app frontend workflow; its `scripts/design-check.mjs` renders a page at phone, tablet and desktop widths in headless Ego Lite on macOS or Chrome/Playwright Chromium (Ego is never auto-selected on Windows, where every launch opens the Default apps settings window; Microsoft Edge is never auto-selected) and must report zero errors before UI work is called done. `paseo-session-brief` and `paseo-project-bootstrap`
-are brief/setup modes in `ps-project`. Ordinary web page work stays with
-`ps-browser`, which defaults to
+`cat-design` is the web and app frontend workflow; its `scripts/design-check.mjs` renders a page at phone, tablet and desktop widths in headless Ego Lite on macOS or Chrome/Playwright Chromium (Ego is never auto-selected on Windows, where every launch opens the Default apps settings window; Microsoft Edge is never auto-selected) and must report zero errors before UI work is called done. `paseo-session-brief` and `paseo-project-bootstrap`
+are brief/setup modes in `cat-project`. Ordinary web page work stays with
+`cat-browser`, which defaults to
 Ego Lite for ordinary web work: one TaskSpace and its existing task tab, reused
 across rounds, with explicit completion through Ego's current runtime guide.
 An explicitly selected Chrome keeps the existing-window workflow. Missing Ego,
@@ -112,7 +112,7 @@ alternatives. Connection failures never silently switch browsers. No duplicate a
 
 For an authorized update, use `--migrate-skills` (PowerShell: `-MigrateSkills`)
 to move selected predecessors to backup after installing replacements. This
-also handles old `paseo-computer-use` -> `ps-browser` and retired
+also handles old `paseo-computer-use` -> `cat-browser` and retired
 `paseo-skill-save` on full migration. Without the flag, old directories remain.
 v3.0.0 renamed every skill from `paseo-<name>` to `ps-<name>`; the same flag
 moves a recognized old copy to backup once its `ps-<name>` replacement is
@@ -164,7 +164,7 @@ Optional Claude Code install target:
 9. Inspect the receipt and run doctor against the same target home. Report
    any changed files, refused links, and the paths of replacement backups.
 10. If Paseo CLI is available, start a fresh read-only test agent to verify that
-    `/ps-project` is recognized, then archive the test agent.
+    `/cat-project` is recognized, then archive the test agent.
 11. Tell the user to start a new agent session or reload integrations if the
    skills do not appear immediately.
 
@@ -175,7 +175,7 @@ Convenience installer:
 ```bash
 ./scripts/paseobility-init.sh --no-context
 ./scripts/paseobility-init.sh --with-claude --no-context
-./scripts/paseobility-init.sh --skill ps-agent-cleanup --no-context
+./scripts/paseobility-init.sh --skill cat-agent-cleanup --no-context
 ```
 
 Existing same-name skills are backed up to
@@ -189,8 +189,8 @@ Convenience installer:
 ```powershell
 .\scripts\paseobility-install.ps1
 .\scripts\paseobility-install.ps1 -WithClaude
-.\scripts\paseobility-install.ps1 -Skill ps-agent-cleanup
-.\scripts\paseobility-install.ps1 -Skill ps-share
+.\scripts\paseobility-install.ps1 -Skill cat-agent-cleanup
+.\scripts\paseobility-install.ps1 -Skill cat-share
 
 # Temp-home install test:
 .\scripts\paseobility-install.ps1 -TargetHome $tmp.FullName
@@ -240,7 +240,7 @@ Restarting can terminate running agents.
 
 ## Project bootstrap
 
-For a target project, use `/ps-project` after installation, or run
+For a target project, use `/cat-project` after installation, or run
 the bash context helper in Unix-like environments:
 
 ```bash

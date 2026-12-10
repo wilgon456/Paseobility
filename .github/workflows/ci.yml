@@ -40,7 +40,7 @@ jobs:
       - id: matrix
         run: node scripts/paseo-compatibility.mjs matrix
       - name: Linux cleanup fixtures
-        run: node --test skills/ps-agent-cleanup/scripts/agent-cleanup.test.js skills/ps-agent-cleanup/scripts/snapshot.test.mjs
+        run: node --test skills/cat-agent-cleanup/scripts/agent-cleanup.test.js skills/cat-agent-cleanup/scripts/snapshot.test.mjs
 
   plugin-compatibility:
     name: Plugin on Paseo ${{ matrix.paseo }}
@@ -109,10 +109,10 @@ jobs:
         run: python -m unittest discover -s tests -p "test_*.py" -v
 
       - name: Paseo Multi offline adapter suite
-        run: python skills/ps-multi/scripts/test_hosts.py
+        run: python skills/cat-multi/scripts/test_hosts.py
 
       - name: Paseo Multi adapter syntax
-        run: node --check skills/ps-multi/scripts/rpc.mjs
+        run: node --check skills/cat-multi/scripts/rpc.mjs
 
       - name: Catalog and skill frontmatter
         run: python scripts/validate-skills.py
@@ -124,42 +124,42 @@ jobs:
         run: node --test scripts/orca-contract-check.test.mjs
 
       - name: Verify pinned Toss Harness resources
-        run: python skills/ps-toss/scripts/verify.py
+        run: python skills/cat-toss/scripts/verify.py
 
       - name: Test Toss bundle integrity
-        run: python -B skills/ps-toss/scripts/test_verify.py
+        run: python -B skills/cat-toss/scripts/test_verify.py
 
       - name: Vendored design data
-        run: python skills/ps-design/vendor/ui-ux-pro-max/scripts/validate_data.py
+        run: python skills/cat-design/vendor/ui-ux-pro-max/scripts/validate_data.py
 
       - name: Vendored design runtime tests
-        run: python -m unittest discover -s skills/ps-design/vendor/ui-ux-pro-max/scripts/tests -p "test_*.py"
+        run: python -m unittest discover -s skills/cat-design/vendor/ui-ux-pro-max/scripts/tests -p "test_*.py"
 
       - name: Cleanup complete-snapshot adapter
-        run: node --test skills/ps-agent-cleanup/scripts/snapshot.test.mjs
+        run: node --test skills/cat-agent-cleanup/scripts/snapshot.test.mjs
 
       - name: Node cleanup suite
-        run: node skills/ps-agent-cleanup/scripts/agent-cleanup.test.js
+        run: node skills/cat-agent-cleanup/scripts/agent-cleanup.test.js
 
       - name: God run records
-        run: node --test skills/ps-god/scripts/god-run.test.mjs
+        run: node --test skills/cat-god/scripts/god-run.test.mjs
 
       - name: Existing Chrome tab lifecycle
-        run: python -B -m unittest discover -s skills/ps-browser/scripts -p "test_*.py" -v
+        run: python -B -m unittest discover -s skills/cat-browser/scripts -p "test_*.py" -v
 
       - name: Browser leftover sweep
-        run: node --test skills/ps-browser/scripts/browser-sweep.test.mjs
+        run: node --test skills/cat-browser/scripts/browser-sweep.test.mjs
 
       - name: Node share suite
-        run: node skills/ps-share/scripts/paseo-share.test.js
+        run: node skills/cat-share/scripts/paseo-share.test.js
 
       - name: Design browser discovery and spawn failure contracts
-        run: node --test skills/ps-design/scripts/design-check-runtime.test.mjs
+        run: node --test skills/cat-design/scripts/design-check-runtime.test.mjs
 
       - name: design-check selftest (headless Chrome)
         env:
           DESIGN_CHECK_REQUIRE_BROWSER: "1"
-        run: node skills/ps-design/scripts/design-check.mjs --selftest
+        run: node skills/cat-design/scripts/design-check.mjs --selftest
 
   windows:
     name: Windows (PowerShell + shared Python + Node)
@@ -231,10 +231,10 @@ jobs:
         run: python -m unittest discover -s tests -p "test_*.py" -v
 
       - name: Paseo Multi offline adapter suite
-        run: python skills/ps-multi/scripts/test_hosts.py
+        run: python skills/cat-multi/scripts/test_hosts.py
 
       - name: Paseo Multi adapter syntax
-        run: node --check skills/ps-multi/scripts/rpc.mjs
+        run: node --check skills/cat-multi/scripts/rpc.mjs
 
       - name: Catalog and skill frontmatter
         run: python scripts/validate-skills.py
@@ -246,42 +246,42 @@ jobs:
         run: node --test scripts/orca-contract-check.test.mjs
 
       - name: Verify pinned Toss Harness resources
-        run: python skills/ps-toss/scripts/verify.py
+        run: python skills/cat-toss/scripts/verify.py
 
       - name: Test Toss bundle integrity
-        run: python -B skills/ps-toss/scripts/test_verify.py
+        run: python -B skills/cat-toss/scripts/test_verify.py
 
       - name: Vendored design data
-        run: python skills/ps-design/vendor/ui-ux-pro-max/scripts/validate_data.py
+        run: python skills/cat-design/vendor/ui-ux-pro-max/scripts/validate_data.py
 
       - name: Vendored design runtime tests
-        run: python -m unittest discover -s skills/ps-design/vendor/ui-ux-pro-max/scripts/tests -p "test_*.py"
+        run: python -m unittest discover -s skills/cat-design/vendor/ui-ux-pro-max/scripts/tests -p "test_*.py"
 
       - name: Cleanup complete-snapshot adapter
-        run: node --test skills/ps-agent-cleanup/scripts/snapshot.test.mjs
+        run: node --test skills/cat-agent-cleanup/scripts/snapshot.test.mjs
 
       - name: Node cleanup suite
-        run: node skills/ps-agent-cleanup/scripts/agent-cleanup.test.js
+        run: node skills/cat-agent-cleanup/scripts/agent-cleanup.test.js
 
       - name: God run records
-        run: node --test skills/ps-god/scripts/god-run.test.mjs
+        run: node --test skills/cat-god/scripts/god-run.test.mjs
 
       - name: Existing Chrome tab lifecycle
-        run: python -B -m unittest discover -s skills/ps-browser/scripts -p "test_*.py" -v
+        run: python -B -m unittest discover -s skills/cat-browser/scripts -p "test_*.py" -v
 
       - name: Browser leftover sweep
-        run: node --test skills/ps-browser/scripts/browser-sweep.test.mjs
+        run: node --test skills/cat-browser/scripts/browser-sweep.test.mjs
 
       - name: Node share suite
-        run: node skills/ps-share/scripts/paseo-share.test.js
+        run: node skills/cat-share/scripts/paseo-share.test.js
 
       - name: Design browser discovery and spawn failure contracts
-        run: node --test skills/ps-design/scripts/design-check-runtime.test.mjs
+        run: node --test skills/cat-design/scripts/design-check-runtime.test.mjs
 
       - name: design-check selftest (headless Chrome)
         env:
           DESIGN_CHECK_REQUIRE_BROWSER: "1"
-        run: node skills/ps-design/scripts/design-check.mjs --selftest
+        run: node skills/cat-design/scripts/design-check.mjs --selftest
 
       - name: Windows installer tests (pwsh)
         shell: pwsh

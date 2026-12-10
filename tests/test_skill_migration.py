@@ -38,7 +38,7 @@ SYMLINK_UNSUPPORTED_WINERRORS = {5, 1314}
 
 
 def assert_ps_write_vendor(test, home):
-    relative = Path("ps-write/vendor/humanize-korean")
+    relative = Path("cat-write/vendor/humanize-korean")
     source = ROOT / "skills" / relative
     installed = home / ".agents/skills" / relative
     for filename in ("LICENSE", "SOURCES.md", "quick-rules.md", "rewriting-playbook.md"):
@@ -115,7 +115,7 @@ class SkillMigrationTests(unittest.TestCase):
         self.assertEqual(unrelated.read_text(), "unrelated")
 
     def test_removed_skills_move_to_backup_and_links_are_removed(self):
-        self.assert_success(self.install("--skill", "ps-share", "--with-claude"))
+        self.assert_success(self.install("--skill", "cat-share", "--with-claude"))
         receipt = self.home / ".paseobility/updates/installed.json"
         data = json.loads(receipt.read_bytes())
         for name in ("ps", "ps-cua"):
@@ -131,7 +131,7 @@ class SkillMigrationTests(unittest.TestCase):
         foreign.write_text("---\nname: someone-else\n---\n")
         receipt.write_text(json.dumps(data))
 
-        result = self.install("--skill", "ps-share", "--with-claude")
+        result = self.install("--skill", "cat-share", "--with-claude")
         self.assert_success(result)
         for name in ("ps", "ps-cua"):
             self.assertFalse((self.home / ".agents/skills" / name).exists())
@@ -144,37 +144,52 @@ class SkillMigrationTests(unittest.TestCase):
         paths = [Path(item["path"]).name for item in json.loads(receipt.read_bytes())["files"]]
         self.assertNotIn("ps", paths)
         self.assertNotIn("ps-cua", paths)
-        self.assertIn("ps-share", paths)
+        self.assertIn("cat-share", paths)
+
+    def test_old_ps_copy_of_installed_skill_moves_to_backup(self):
+        (self.home / ".claude/skills").mkdir(parents=True)
+        for name in ("ps-share", "ps-design"):
+            dest = self.home / ".agents/skills" / name
+            dest.mkdir(parents=True)
+            (dest / "SKILL.md").write_text(f"---\nname: {name}\n---\n")
+            (self.home / ".claude/skills" / name).symlink_to(f"../../.agents/skills/{name}")
+        self.assert_success(self.install("--skill", "cat-share", "--with-claude"))
+        self.assertFalse((self.home / ".agents/skills/ps-share").exists())
+        self.assertEqual(len(list((self.home / ".agents/skills-backups").glob("*/ps-share/SKILL.md"))), 1)
+        self.assertFalse((self.home / ".claude/skills/ps-share").is_symlink())
+        self.assertTrue((self.home / ".agents/skills/ps-design/SKILL.md").is_file())
+        self.assertTrue((self.home / ".claude/skills/ps-design").is_symlink())
+        self.assertTrue((self.home / ".agents/skills/cat-share/SKILL.md").is_file())
 
     def test_removed_skill_links_are_reported_without_claude_flag(self):
         (self.home / ".claude/skills").mkdir(parents=True)
         (self.home / ".claude/skills/ps-cua").symlink_to("../../.agents/skills/ps-cua")
-        result = self.install("--skill", "ps-share")
+        result = self.install("--skill", "cat-share")
         self.assert_success(result)
         self.assertTrue((self.home / ".claude/skills/ps-cua").is_symlink())
         self.assertIn("rerun with --with-claude", result.stderr)
 
     def test_link_receipt_and_reinstall_preserve_link(self):
-        args = ("--skill", "ps-project", "--with-claude")
+        args = ("--skill", "cat-project", "--with-claude")
         self.assert_success(self.install(*args))
-        claude = self.home / ".claude/skills/ps-project"
-        self.assertEqual(os.readlink(claude), "../../.agents/skills/ps-project")
+        claude = self.home / ".claude/skills/cat-project"
+        self.assertEqual(os.readlink(claude), "../../.agents/skills/cat-project")
         inode = claude.lstat().st_ino
-        check_receipt(self, self.home, "ps-project", ".agents")
+        check_receipt(self, self.home, "cat-project", ".agents")
         self.assert_success(self.install(*args))
         self.assertEqual(claude.lstat().st_ino, inode)
         self.assertFalse((self.home / ".claude/skills-backups").exists())
-        self.assert_success(self.install("--skill", "ps-share"))
+        self.assert_success(self.install("--skill", "cat-share"))
         info = doctor_receipt(self.home)
         self.assertEqual(info["status"], "ok")
-        self.assertEqual(info["skills"]["ps-project"]["claude_layout"], "correct_link")
-        self.assertEqual(info["skills"]["ps-share"]["claude_layout"], "missing")
+        self.assertEqual(info["skills"]["cat-project"]["claude_layout"], "correct_link")
+        self.assertEqual(info["skills"]["cat-share"]["claude_layout"], "missing")
 
     def test_missing_perl_modules_force_backups_and_preserve_receipt(self):
-        self.assert_success(self.install("--skill", "ps-project", "--claude-copy"))
+        self.assert_success(self.install("--skill", "cat-project", "--claude-copy"))
         receipt = self.home / ".paseobility/updates/installed.json"
         previous = receipt.read_bytes()
-        canonical = self.home / ".agents/skills/ps-project/SKILL.md"
+        canonical = self.home / ".agents/skills/cat-project/SKILL.md"
         original = canonical.read_bytes()
         canonical.write_bytes(b"local patch")
         shim_dir = self.home / "bin"
@@ -184,7 +199,7 @@ class SkillMigrationTests(unittest.TestCase):
         shim.chmod(0o755)
         env = dict(os.environ, PATH=str(shim_dir) + os.pathsep + os.environ["PATH"])
 
-        result = self.install("--skill", "ps-project", "--skill", "ps-share",
+        result = self.install("--skill", "cat-project", "--skill", "cat-share",
                               "--with-claude", "--no-backup", env=env)
         self.assert_success(result)
         self.assertIn("Skipping the receipt and drift check", result.stderr)
@@ -192,23 +207,23 @@ class SkillMigrationTests(unittest.TestCase):
         self.assertIn("doctor requires Python 3", result.stderr)
         self.assertEqual(receipt.read_bytes(), previous)
         self.assertEqual(canonical.read_bytes(), original)
-        self.assertTrue((self.home / ".claude/skills/ps-share").is_symlink())
+        self.assertTrue((self.home / ".claude/skills/cat-share").is_symlink())
         for owner, contents in ((".agents", b"local patch"), (".claude", original)):
-            backups = (self.home / owner / "skills-backups").glob("*/ps-project/SKILL.md")
+            backups = (self.home / owner / "skills-backups").glob("*/cat-project/SKILL.md")
             self.assertEqual([p.read_bytes() for p in backups], [contents])
 
     def test_stale_copy_and_file_drift_are_reported_and_backed_up(self):
-        args = ("--skill", "ps-project")
+        args = ("--skill", "cat-project")
         self.assert_success(self.install(*args, "--claude-copy"))
-        canonical = self.home / ".agents/skills/ps-project"
-        claude = self.home / ".claude/skills/ps-project"
+        canonical = self.home / ".agents/skills/cat-project"
+        claude = self.home / ".claude/skills/cat-project"
         self.assertFalse(claude.is_symlink())
         (canonical / "SKILL.md").write_text("hotpatch")
         (canonical / "references/brief.md").unlink()
         (canonical / "local-only").write_text("extra")
         (claude / "local-claude").write_text("preserve this")
         report = doctor_receipt(self.home)
-        info = report["skills"]["ps-project"]
+        info = report["skills"]["cat-project"]
         self.assertEqual(report["status"], "drift")
         self.assertEqual(info["agents"], {"modified": ["SKILL.md"], "extra": ["local-only"],
                                           "missing": ["references/brief.md"]})
@@ -219,19 +234,19 @@ class SkillMigrationTests(unittest.TestCase):
         for name in ("SKILL.md", "references/brief.md", "local-only", "local-claude"):
             self.assertIn(name, result.stderr)
         self.assertTrue(claude.is_symlink())
-        self.assertEqual(next((self.home / ".agents/skills-backups").glob("*/ps-project/SKILL.md")).read_text(), "hotpatch")
-        self.assertEqual(next((self.home / ".claude/skills-backups").glob("*/ps-project/local-claude")).read_text(), "preserve this")
+        self.assertEqual(next((self.home / ".agents/skills-backups").glob("*/cat-project/SKILL.md")).read_text(), "hotpatch")
+        self.assertEqual(next((self.home / ".claude/skills-backups").glob("*/cat-project/local-claude")).read_text(), "preserve this")
         self.assert_success(self.install(*args, "--claude-copy"))
         self.assertFalse(claude.is_symlink())
-        self.assertEqual(doctor_receipt(self.home)["skills"]["ps-project"]["claude_layout"], "copy")
+        self.assertEqual(doctor_receipt(self.home)["skills"]["cat-project"]["claude_layout"], "copy")
 
     def test_foreign_and_recognized_claude_links(self):
-        args = ("--skill", "ps-project", "--with-claude")
+        args = ("--skill", "cat-project", "--with-claude")
         outside = self.home / "other"
         outside.mkdir()
         manifest = outside / "SKILL.md"
-        manifest.write_text("---\nname: ps-project\n---\nForeign skill")
-        claude = self.home / ".claude/skills/ps-project"
+        manifest.write_text("---\nname: cat-project\n---\nForeign skill")
+        claude = self.home / ".claude/skills/cat-project"
         claude.parent.mkdir(parents=True)
         claude.symlink_to(outside, target_is_directory=True)
         for mode in ("--with-claude", "--claude-copy"):
@@ -239,21 +254,21 @@ class SkillMigrationTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("Refusing unrecognized Claude skill link", result.stderr)
             self.assertEqual(claude.resolve(), outside.resolve())
-            self.assertFalse((self.home / ".agents/skills/ps-project").exists())
-        shutil.copyfile(ROOT / "skills/ps-project/SKILL.md", manifest)
+            self.assertFalse((self.home / ".agents/skills/cat-project").exists())
+        shutil.copyfile(ROOT / "skills/cat-project/SKILL.md", manifest)
         (outside / "note").write_text("patch")
         self.assert_success(self.install(*args))
         self.assertEqual((outside / "note").read_text(), "patch")
-        self.assertEqual(os.readlink(claude), "../../.agents/skills/ps-project")
-        self.assertEqual(next((self.home / ".claude/skills-backups").glob("*/ps-project/note")).read_text(), "patch")
+        self.assertEqual(os.readlink(claude), "../../.agents/skills/cat-project")
+        self.assertEqual(next((self.home / ".claude/skills-backups").glob("*/cat-project/note")).read_text(), "patch")
 
     def test_ps_write_install_copies_vendored_references(self):
-        self.assert_success(self.install("--skill", "ps-write"))
+        self.assert_success(self.install("--skill", "cat-write"))
         assert_ps_write_vendor(self, self.home)
 
     def test_single_skill_migrates_only_its_predecessors(self):
         self.seed()
-        self.assert_success(self.install("--skill", "ps-project", "--migrate-skills"))
+        self.assert_success(self.install("--skill", "cat-project", "--migrate-skills"))
         for name in RETIRED:
             self.assertEqual((self.home / ".agents/skills" / name).exists(),
                              name not in ("paseo-session-brief", "paseo-project-bootstrap"))
@@ -267,9 +282,9 @@ class SkillMigrationTests(unittest.TestCase):
 
     def seed_renamed(self, base=".agents"):
         """Seed the v2 names that v3.0.0 renamed from paseo-<name> to ps-<name>."""
-        names = [name.replace("ps-", "paseo-", 1) for name in
+        names = [name.replace("cat-", "paseo-", 1) for name in
                  json.loads((ROOT / "paseobility.json").read_text())["skills"]
-                 if name.startswith("ps-") and name not in ("ps-plan", "ps-write")]
+                 if name not in ("cat-plan", "cat-write")]
         for name in names:
             dest = self.home / base / "skills" / name
             dest.mkdir(parents=True)
@@ -285,7 +300,7 @@ class SkillMigrationTests(unittest.TestCase):
         self.assert_success(self.install("--migrate-skills", "--with-claude"))
         for base in (".agents", ".claude"):
             for old in old_names:
-                new = old.replace("paseo-", "ps-", 1)
+                new = old.replace("paseo-", "cat-", 1)
                 self.assertFalse((self.home / base / "skills" / old).exists())
                 self.assertTrue((self.home / base / "skills" / new / "SKILL.md").is_file())
                 copies = list((self.home / base / "skills-backups").glob(f"*/{old}/local-note.txt"))
@@ -303,10 +318,10 @@ class SkillMigrationTests(unittest.TestCase):
 
     def test_single_renamed_skill_moves_only_its_old_name(self):
         old_names = self.seed_renamed()
-        self.assert_success(self.install("--skill", "ps-god", "--migrate-skills"))
+        self.assert_success(self.install("--skill", "cat-god", "--migrate-skills"))
         for old in old_names:
             self.assertEqual((self.home / ".agents/skills" / old).exists(), old != "paseo-god")
-        self.assertTrue((self.home / ".agents/skills/ps-god/SKILL.md").is_file())
+        self.assertTrue((self.home / ".agents/skills/cat-god/SKILL.md").is_file())
 
     def test_repeated_migration_keeps_original_backup(self):
         self.seed()
@@ -324,27 +339,27 @@ class SkillMigrationTests(unittest.TestCase):
             self.assertEqual(len(list((self.home / ".agents/skills-backups").glob(f"*/{name}/local-note.txt"))), 1)
 
     def test_invalid_selection_aborts_before_replacing_existing_skills(self):
-        skill = self.home / ".agents/skills/ps-project/SKILL.md"
+        skill = self.home / ".agents/skills/cat-project/SKILL.md"
         skill.parent.mkdir(parents=True)
         skill.write_text("local original")
-        result = self.install("--skill", "ps-project", "--skill", "missing")
+        result = self.install("--skill", "cat-project", "--skill", "missing")
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(skill.read_text(), "local original")
         self.assertFalse((self.home / ".agents/skills-backups").exists())
 
     def test_skill_selection_requires_names_not_paths(self):
-        result = self.install("--skill", "./ps-project")
+        result = self.install("--skill", "./cat-project")
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.home / ".agents").exists())
 
     def test_duplicate_selection_preserves_original_backup_once(self):
-        skill = self.home / ".agents/skills/ps-project/SKILL.md"
+        skill = self.home / ".agents/skills/cat-project/SKILL.md"
         skill.parent.mkdir(parents=True)
         skill.write_text("local original")
-        self.assert_success(self.install("--skill", "ps-project",
-                                         "--skill", "ps-project"))
+        self.assert_success(self.install("--skill", "cat-project",
+                                         "--skill", "cat-project"))
         backups = list((self.home / ".agents/skills-backups").glob(
-            "*/ps-project/SKILL.md"))
+            "*/cat-project/SKILL.md"))
         self.assertEqual([backup.read_text() for backup in backups], ["local original"])
 
     def test_unknown_ownership_aborts_before_installation(self):
@@ -353,7 +368,7 @@ class SkillMigrationTests(unittest.TestCase):
         old.write_text("---\nname: unrelated\n---\n")
         self.assertNotEqual(self.install("--migrate-skills").returncode, 0)
         self.assertEqual(old.read_text(), "---\nname: unrelated\n---\n")
-        self.assertFalse((self.home / ".agents/skills/ps-project").exists())
+        self.assertFalse((self.home / ".agents/skills/cat-project").exists())
 
     def test_symlink_aborts_without_touching_target(self):
         outside = self.home / "outside"
@@ -405,42 +420,42 @@ class PowerShellSelectionTests(unittest.TestCase):
                               capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60)
 
     def test_windows_copy_receipt_and_drift(self):
-        result = self.install("ps-project", with_claude=True)
+        result = self.install("cat-project", with_claude=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         for owner in (".agents", ".claude"):
-            check_receipt(self, self.home, "ps-project", owner)
-        claude = self.home / ".claude/skills/ps-project"
+            check_receipt(self, self.home, "cat-project", owner)
+        claude = self.home / ".claude/skills/cat-project"
         self.assertFalse(claude.is_symlink())
         (claude / "SKILL.md").write_text("local patch")
         (claude / "references/brief.md").unlink()
-        report = doctor_receipt(self.home)["skills"]["ps-project"]
+        report = doctor_receipt(self.home)["skills"]["cat-project"]
         self.assertEqual(report["claude_layout"], "stale_copy")
         self.assertEqual(report["claude"]["modified"], ["SKILL.md"])
         self.assertEqual(report["claude"]["missing"], ["references/brief.md"])
-        result = self.install("ps-project", with_claude=True)
+        result = self.install("cat-project", with_claude=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("modified SKILL.md", result.stdout)
         self.assertIn("missing references/brief.md", result.stdout)
-        self.assertEqual(next((self.home / ".claude/skills-backups").glob("*/ps-project/SKILL.md")).read_text(), "local patch")
+        self.assertEqual(next((self.home / ".claude/skills-backups").glob("*/cat-project/SKILL.md")).read_text(), "local patch")
 
     def test_ps_write_install_copies_vendored_references(self):
-        result = self.install("ps-write")
+        result = self.install("cat-write")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         assert_ps_write_vendor(self, self.home)
 
     def test_duplicate_selection_preserves_backup_under_literal_home_path(self):
-        skill = self.home / ".agents/skills/ps-project/SKILL.md"
+        skill = self.home / ".agents/skills/cat-project/SKILL.md"
         skill.parent.mkdir(parents=True)
         skill.write_text("local original")
-        result = self.install("ps-project", "ps-project")
+        result = self.install("cat-project", "cat-project")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         backups = list((self.home / ".agents/skills-backups").glob(
-            "*/ps-project/SKILL.md"))
+            "*/cat-project/SKILL.md"))
         self.assertEqual([backup.read_text() for backup in backups], ["local original"])
-        self.assertEqual(skill.read_bytes(), (ROOT / "skills/ps-project/SKILL.md").read_bytes())
+        self.assertEqual(skill.read_bytes(), (ROOT / "skills/cat-project/SKILL.md").read_bytes())
 
     def test_path_selection_is_rejected_before_any_writes(self):
-        result = self.install("./ps-project")
+        result = self.install("./cat-project")
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse(self.home.exists())
 

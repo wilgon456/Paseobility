@@ -83,13 +83,13 @@ class DoctorUnitTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp)
             (base / "paseobility.json").write_text(json.dumps(
-                {"version": "2.8.1", "skills": ["ps-share"]}))
+                {"version": "2.8.1", "skills": ["cat-share"]}))
             self.assertIsNotNone(self.doctor.load_manifest(str(base)))
             (base / "paseobility.json").write_text(json.dumps(
                 {"version": "2.8.1", "skills": ["not-a-skill"]}))
             self.assertIsNone(self.doctor.load_manifest(str(base)))
             (base / "paseobility.json").write_text(json.dumps(
-                {"version": "latest", "skills": ["ps-share"]}))
+                {"version": "latest", "skills": ["cat-share"]}))
             self.assertIsNone(self.doctor.load_manifest(str(base)))
             (base / "paseobility.json").write_text("{not json")
             self.assertIsNone(self.doctor.load_manifest(str(base)))
@@ -99,8 +99,8 @@ class DoctorUnitTests(unittest.TestCase):
             base = Path(temp)
             source = base / "skills"
             target = base / "target"
-            skill_src = source / "ps-share"
-            skill_tgt = target / "ps-share"
+            skill_src = source / "cat-share"
+            skill_tgt = target / "cat-share"
             (skill_src / "references").mkdir(parents=True)
             (skill_tgt / "references").mkdir(parents=True)
             (skill_src / "SKILL.md").write_text("same")
@@ -123,8 +123,8 @@ class DoctorUnitTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp)
             source = base / "skills"
-            (source / "ps-share").mkdir(parents=True)
-            (source / "ps-share" / "SKILL.md").write_text("x")
+            (source / "cat-share").mkdir(parents=True)
+            (source / "cat-share" / "SKILL.md").write_text("x")
             absent = self.doctor.check_skill_install(
                 str(base / "missing"), str(source), False, "ok")
             self.assertEqual(absent["status"], "absent")
@@ -134,11 +134,11 @@ class DoctorUnitTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp)
             source = base / "skills"
-            (source / "ps-share").mkdir(parents=True)
-            (source / "ps-share" / "SKILL.md").write_text("x")
+            (source / "cat-share").mkdir(parents=True)
+            (source / "cat-share" / "SKILL.md").write_text("x")
             target = base / "target"
-            (target / "ps-share").mkdir(parents=True)
-            (target / "ps-share" / "SKILL.md").write_text("x")
+            (target / "cat-share").mkdir(parents=True)
+            (target / "cat-share" / "SKILL.md").write_text("x")
             # An empty/absent source pack must never yield a false "ok".
             empty = self.doctor.check_skill_install(
                 str(target), str(source), False, "missing")
