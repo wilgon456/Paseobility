@@ -153,11 +153,6 @@ jobs:
       - name: Node share suite
         run: node skills/ps-share/scripts/paseo-share.test.js
 
-      # Shared discovery runs the repeated, isolated scanner-helper fixtures.
-      # No optional scanner from the runner's PATH may enter a fixture run.
-      - name: Scanner classification suite
-        run: python skills/ps-spyware-check/scripts/spyware-check.test.py
-
       - name: Design browser discovery and spawn failure contracts
         run: node --test skills/ps-design/scripts/design-check-runtime.test.mjs
 
@@ -279,9 +274,6 @@ jobs:
 
       - name: Node share suite
         run: node skills/ps-share/scripts/paseo-share.test.js
-
-      - name: Scanner suite (cross-platform)
-        run: python skills/ps-spyware-check/scripts/spyware-check.test.py
 
       - name: Design browser discovery and spawn failure contracts
         run: node --test skills/ps-design/scripts/design-check-runtime.test.mjs

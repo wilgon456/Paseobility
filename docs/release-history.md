@@ -1,8 +1,8 @@
 # Release history
 
-## 2026-12-10 · Twelve skills, Paseo frozen at 0.19.1 (v4.0.0)
+## 2026-12-10 · Eleven skills, Paseo frozen at 0.19.1 (v4.0.0)
 
-- Removed `ps-orchestration`, `ps-cua` and `ps`. [Scope](scope.md) gives the
+- Removed `ps-orchestration`, `ps-cua`, `ps` and `ps-spyware-check`. [Scope](scope.md) gives the
   reasons and the rule for adding or removing skills. Running the installer
   again moves their installed copies to backup and deletes the Claude links it
   created; a copy that does not declare its own name is left with a warning.
@@ -12,9 +12,9 @@
   doctor no longer accepts `--check-mcp`, `--cua-bin` or `--cua-bin-dir`. The
   doctor JSON schema is now `paseobility-doctor/v2` without the `cua`, `mcp` and
   `manual_e2e` sections.
-- `ps-design`, `ps-god`, `ps-plan`, `ps-research` and `ps-write` pick a
-  specialist from the installed skills the session lists instead of running the
-  removed catalog script.
+- `ps-design`, `ps-god`, `ps-plan`, `ps-research` and `ps-write` no longer
+  run a specialist-skill check; it depended on the removed catalog script.
+- `ps-god` keeps its run-record and independent-review detail in references.
 - Paseo support is frozen at 0.19.1. The hourly compatibility workflow no longer
   runs on a schedule.
 - The README was shortened. The v3.2.2 README, with its verification records

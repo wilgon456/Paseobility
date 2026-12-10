@@ -1,6 +1,6 @@
 # Paseobility
 
-Paseobility brings twelve reusable workflows to Paseo, with a searchable skill picker and a screen for installed skills, versions and updates on the selected computer.
+Paseobility brings eleven reusable workflows to Paseo, with a searchable skill picker and a screen for installed skills, versions and updates on the selected computer.
 
 Open **Paseobility** above an existing conversation's input, search for a skill and select it to append its slash reference to your draft. Your text and attachments stay in place; you send the message yourself. On native mobile clients and new-agent drafts, use **+ → Attach Paseobility** to add a skill reference. The sidebar and Command Center open the version screen.
 
@@ -10,7 +10,7 @@ Open **Paseobility** above an existing conversation's input, search for a skill 
 - **Design and task execution:** `ps-design` starts from a brief, reviews the visual result and checks phone, tablet and desktop layouts. Explicit `ps-god` requests start with a plan and TODO list, track verification evidence and preserve a resume or handoff point when work remains.
 - **Browser work:** `ps-browser` reuses an Ego Lite task space or a selected Chrome tab.
 - **Projects and computers:** `ps-project` prepares repository briefs or environments, and `ps-multi` operates configured computers.
-- **Research, sharing and checks:** `ps-research` answers how, why and compatibility questions from code, history and official docs with a cited report. `ps-share` shares files through a private Git repository, `ps-spyware-check` inspects repository code without executing it, and `ps-agent-cleanup` previews disposable sessions for archiving. `ps-toss` wraps the official Apps-in-Toss Harness workflows.
+- **Research, sharing and checks:** `ps-research` answers how, why and compatibility questions from code, history and official docs with a cited report. `ps-share` shares files through a private Git repository, and `ps-agent-cleanup` previews disposable sessions for archiving. `ps-toss` wraps the official Apps-in-Toss Harness workflows.
 
 ## Setup and updates
 

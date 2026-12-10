@@ -4,7 +4,7 @@
 
 # icatdoit
 
-Orca와 Paseo에서 프로젝트·브라우저·산출물·연결된 PC를 다루는 12개 스킬입니다.
+Orca와 Paseo에서 프로젝트·브라우저·산출물·연결된 PC를 다루는 스킬 모음입니다.
 
 [English](README.md) · **한국어**
 
@@ -140,7 +140,6 @@ Ego Lite TaskSpace 하나를 다시 쓰며 이동, 폼 입력, 스크린샷, 디
 | `/ps-project` | 저장소 브리프 또는 환경 준비(요청하면 `.paseobility` 맥락 작성) |
 | `/ps-multi` | Orca나 Paseo에 등록한 내 컴퓨터들에서 상태 확인과 명령을 병렬로 실행 |
 | `/ps-agent-cleanup` | 버려도 되는 에이전트와 테스트 작업 공간을 미리 보고 보관. 실행 중인 에이전트는 보호 |
-| `/ps-spyware-check` | 설치 전에 GitHub 주소나 로컬 저장소의 스파이웨어·공급망 위험을 정적으로 점검 |
 | `/ps-toss` | 공식 Apps-in-Toss Harness 절차로 앱인토스 미니앱 작업 |
 
 `ps-god`, `ps-plan`, `ps-write`는 이름을 불렀을 때만 동작합니다. 이 모음에 무엇을

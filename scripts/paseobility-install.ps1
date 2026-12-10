@@ -192,7 +192,7 @@ function Copy-Skills {
 }
 
 # v4.0.0 removed these skills from the package.
-$RemovedSkills = @("ps", "ps-cua", "ps-orchestration")
+$RemovedSkills = @("ps", "ps-cua", "ps-orchestration", "ps-spyware-check")
 
 # True for a real directory whose SKILL.md front matter declares this name.
 function Test-OwnSkill([string]$Dest, [string]$Name) {
@@ -226,7 +226,7 @@ $RetiredSkills = [ordered]@{
   "paseo-project" = "ps-project"
   "paseo-research" = "ps-research"
   "paseo-share" = "ps-share"
-  "paseo-spyware-check" = "ps-spyware-check"
+  "paseo-spyware-check" = ""
   "paseo-toss" = "ps-toss"
 }
 

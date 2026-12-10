@@ -12,7 +12,7 @@ TARGET_HOME="$HOME"
 CHECK_PASEO=1
 SKILLS=()
 # v4.0.0 removed these skills from the package.
-REMOVED_SKILLS=(ps ps-cua ps-orchestration)
+REMOVED_SKILLS=(ps ps-cua ps-orchestration ps-spyware-check)
 
 usage() {
   cat <<'EOF'
@@ -35,7 +35,7 @@ Defaults:
   - does not install to ~/.claude/skills unless --with-claude is passed
   - backs up existing same-name skill directories before replacement
   - moves copies of skills removed from the package (ps, ps-cua,
-    ps-orchestration) to backup and removes their Claude links
+    ps-orchestration, ps-spyware-check) to backup and removes their Claude links
   - generates .paseobility context files without overwriting existing files
 EOF
 }
@@ -147,11 +147,11 @@ retired_entries() {
   printf '%s\n' 'paseo-agent-tournament:' \
     'paseo-session-brief:ps-project' 'paseo-project-bootstrap:ps-project' \
     'paseo-computer-use:ps-browser' 'paseo-skill-save:' \
-    'paseo-cua:' 'paseo-orchestration:'
+    'paseo-cua:' 'paseo-orchestration:' 'paseo-spyware-check:'
   # v3.0.0 renamed every skill from paseo-<name> to ps-<name>.
   local renamed
   for renamed in agent-cleanup browser design god multi \
-    project research share spyware-check toss; do
+    project research share toss; do
     printf 'paseo-%s:ps-%s\n' "$renamed" "$renamed"
   done
 }

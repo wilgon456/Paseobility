@@ -4,7 +4,7 @@
 
 # icatdoit
 
-Twelve reusable skills for projects, browsers, artifacts and connected computers in Orca and Paseo.
+Reusable skills for projects, browsers, artifacts and connected computers in Orca and Paseo.
 
 **English** · [한국어](README.ko.md)
 
@@ -144,7 +144,6 @@ through your Orca account instead.
 | `/ps-project` | Repository brief or environment setup (writes `.paseobility` context on request) |
 | `/ps-multi` | Run status checks and commands on your registered Orca or Paseo computers in parallel |
 | `/ps-agent-cleanup` | Preview and archive disposable agents and test workspaces; active agents are protected |
-| `/ps-spyware-check` | Static spyware and supply-chain check of a GitHub URL or local repository before install |
 | `/ps-toss` | Apps in Toss mini-apps with the official Apps-in-Toss Harness workflows |
 
 `ps-god`, `ps-plan` and `ps-write` run only when called by name. What belongs in

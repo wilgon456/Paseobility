@@ -49,7 +49,6 @@ KNOWN_SKILLS = (
     "ps-god",
     "ps-share",
     "ps-research",
-    "ps-spyware-check",
     "ps-toss",
     "ps-write",
 )

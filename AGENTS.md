@@ -87,8 +87,8 @@ records for other skills.
 
 ## Consolidated skill migration
 
-The package contains twelve skills. v4.0.0 removed `ps`, `ps-cua` and
-`ps-orchestration`; see `docs/scope.md`. `ps-plan` and `ps-write` are explicit-only
+The package contains eleven skills. v4.0.0 removed `ps`, `ps-cua`,
+`ps-orchestration` and `ps-spyware-check`; see `docs/scope.md`. `ps-plan` and `ps-write` are explicit-only
 planning and writing harnesses; install either with `--skill <name>` (PowerShell:
 `-Skill <name>`). They retain their own evidence checks. `ps-toss` wraps the official Toss
 Apps-in-Toss Harness for planning, scaffolding, development, phone testing and

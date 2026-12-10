@@ -63,15 +63,6 @@ export const WORKFLOWS = [
     placeholder: "예: 이 기능이 Paseo 0.13에서 어떻게 동작하는지 조사해줘…",
   },
   {
-    id: "ps-spyware-check",
-    icon: "ShieldCheck",
-    glyph: "!",
-    en: { title: "Repository safety check", hint: "Inspect before running" },
-    title: "저장소 안전성 검사",
-    hint: "실행 전 코드와 의존성 점검",
-    placeholder: "예: https://github.com/owner/repo를 검사해줘…",
-  },
-  {
     id: "ps-toss",
     icon: "Smartphone",
     glyph: "T",

@@ -158,7 +158,7 @@ try {
 
   Write-Case "native migration moves retired skills and preserves backups"
   $m = New-MigrationHome
-  $retired = @("paseo-agent-tournament", "paseo-session-brief", "paseo-project-bootstrap", "paseo-computer-use", "paseo-skill-save", "paseo-cua", "paseo-orchestration")
+  $retired = @("paseo-agent-tournament", "paseo-session-brief", "paseo-project-bootstrap", "paseo-computer-use", "paseo-skill-save", "paseo-cua", "paseo-orchestration", "paseo-spyware-check")
   Seed-Retired -TargetHomePath $m.Home -Names $retired
   Seed-Retired -TargetHomePath $m.Home -Names $retired -Base ".claude"
   $private = Join-Path $m.Home ".local\state\ai-skill-library\private-marker"
@@ -189,7 +189,7 @@ try {
 
   Write-Case "native single-skill migration only moves its predecessors"
   $m = New-MigrationHome
-  $retired = @("paseo-agent-tournament", "paseo-session-brief", "paseo-project-bootstrap", "paseo-computer-use", "paseo-skill-save", "paseo-cua", "paseo-orchestration")
+  $retired = @("paseo-agent-tournament", "paseo-session-brief", "paseo-project-bootstrap", "paseo-computer-use", "paseo-skill-save", "paseo-cua", "paseo-orchestration", "paseo-spyware-check")
   Seed-Retired -TargetHomePath $m.Home -Names $retired
   $result = Invoke-ChildScript -Path $Install -Arguments @(
     "-TargetHome", $m.Home, "-Skill", "ps-project", "-MigrateSkills", "-NoPaseoCheck")
@@ -197,7 +197,7 @@ try {
   foreach ($name in @("paseo-session-brief", "paseo-project-bootstrap")) {
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $m.Home ".agents\skills\$name"))) "$name migrated"
   }
-  foreach ($name in @("paseo-agent-tournament", "paseo-computer-use", "paseo-skill-save", "paseo-cua", "paseo-orchestration")) {
+  foreach ($name in @("paseo-agent-tournament", "paseo-computer-use", "paseo-skill-save", "paseo-cua", "paseo-orchestration", "paseo-spyware-check")) {
     Assert-True (Test-Path -LiteralPath (Join-Path $m.Home ".agents\skills\$name")) "$name preserved"
   }
   Assert-True (-not (Test-Path -LiteralPath (Join-Path $m.Home ".claude"))) "claude target untouched"

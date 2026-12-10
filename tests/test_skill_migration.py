@@ -20,7 +20,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 RETIRED = ("paseo-agent-tournament", "paseo-session-brief",
            "paseo-project-bootstrap", "paseo-computer-use", "paseo-skill-save",
-           "paseo-cua", "paseo-orchestration")
+           "paseo-cua", "paseo-orchestration", "paseo-spyware-check")
 
 # Only symlink failures that mean "this host cannot create a symlink" are
 # skipped; anything else (ENOENT, EIO, ...) is a real regression and re-raised.
@@ -281,7 +281,7 @@ class SkillMigrationTests(unittest.TestCase):
         old_names = []
         for base in (".agents", ".claude"):
             old_names = self.seed_renamed(base)
-        self.assertEqual(len(old_names), 10)
+        self.assertEqual(len(old_names), 9)
         self.assert_success(self.install("--migrate-skills", "--with-claude"))
         for base in (".agents", ".claude"):
             for old in old_names:

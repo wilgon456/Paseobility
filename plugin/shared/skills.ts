@@ -43,11 +43,6 @@ export const SKILLS = [
       "Answer how, why and compatibility questions from primary sources with a cited report.",
   },
   {
-    id: "ps-spyware-check",
-    summary:
-      "Statically inspect a repository for spyware and supply-chain risks.",
-  },
-  {
     id: "ps-toss",
     summary:
       "Plan, build and review Apps in Toss mini-apps with the official Harness workflows.",
