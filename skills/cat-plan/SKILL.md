@@ -17,22 +17,17 @@ separate authorization.
 
 ## 1. Frame the work
 
-Restate the goal, acceptance criteria and constraints in at most five lines.
-Ask only when blocked by something that cannot be found or sensibly defaulted.
-
-Instruction order, highest first: what the user said in this conversation;
-project instructions; this harness.
+Frame the goal, acceptance criteria and constraints in up to five lines.
+Follow the user's request before project rules and this workflow. Ask only
+when a decision blocks the plan and neither evidence nor a sensible default
+settles it.
 
 ## 2. Establish the current state
 
-Identify who will use the result, what they need to be able to do, and what
-currently gets in their way. Establish the gap from primary sources before
-proposing a new check. Use the actual files, observed workflow, tool output
-or official documents for the relevant version.
-Record source locations and the date, version or configuration they cover.
-Reconcile conflicting sources explicitly; check precise semantics and line references.
-Absence of a record does not prove an event never happened. Separate source claims
-from observed operation. Do not assume a feature or dependency is ready.
+Identify the user, action and current gap. Use the actual files, workflow,
+tool output or versioned official docs before proposing new checks. Cite
+exact locations and applicable dates, versions or configuration. Reconcile
+conflicts and leave missing readiness evidence open.
 
 Grade every current-state statement using the research vocabulary:
 
@@ -46,38 +41,27 @@ proposals, with a sourced or measured basis; do not invent budgets or dates.
 
 ## 3. Set criteria, compare options, then phase
 
-Write acceptance criteria before phases. Make each check reproducible: specify
-inputs, method, expected observation, failure condition and the boundary proved.
-Compare like with like at a defined state; account for timing and changing inputs.
-A written policy or configured target does not prove the resulting behavior.
-Distinguish checks possible now from observations requiring time or later access.
-Consider realistic options, including keeping the current state when viable.
-Recommend the option that best closes the observed gap and explain its
-tradeoff. If an unresolved assumption could change the recommendation, give
-the smallest check that would settle it and what to choose for each outcome.
+Set acceptance criteria before phases. Specify inputs, method, expected
+observation, failure condition and what the observation proves. Observe
+behavior when the criterion concerns behavior. Match conditions and identify
+checks needing time or later access. Compare viable
+options, including keeping the current state, and recommend how to close the
+gap. For an assumption that could change the choice, give the smallest
+check and the decision for each outcome.
 
-Give each phase a deliverable, owner, effort estimate, dependencies and evidence
-needed to leave it. Reconcile the total effort and elapsed time with actual capacity.
-Before replacing a working process, specify when to switch, who decides, failure
-signals and how to return to a usable state, including work created during transition.
-Run a short pre-mortem: "This failed in a month: why?" Pair plausible failures
-with preventive or recovery actions and checks. Include destructive steps, partial
-completion, lost access and stale observations when relevant; preserve usable state
-until the replacement has evidence. Name prerequisites rather than assuming them.
+Give each phase a deliverable, owner, effort, prerequisites and exit
+evidence. Reconcile totals with capacity. When replacing a working process,
+name the decision owner, switch and recovery triggers, and how to preserve
+work created during transition. Ask "This failed in a month: why?" and pair
+credible failures with prevention or recovery. Consider destructive steps,
+partial completion, lost access and stale observations where relevant.
 
 ## 4. Write one plan
 
-Use the reader's language and put the recommendation first. Include:
-
-1. Goal and non-goals.
-2. Current state: every statement graded, with source or unresolved evidence.
-3. Options considered, one recommendation and its reason.
-4. Acceptance criteria: reproducible checks, expected results and proof boundaries.
-5. Phases: deliverables, owners, effort, prerequisites, exit evidence and transition.
-6. Risks and the response to each, including the pre-mortem findings.
-7. Decisions for the reader: at most five, each with a recommended answer;
-   state "None" when there are no open decisions.
-8. What was not verified and what would resolve it.
+Write in the reader's language. Lead with the recommendation, then give the
+goal and non-goals, graded current state, options and reasoning, acceptance
+criteria, phases, risks and evidence gaps. List up to five open decisions with
+recommended answers, or write "None".
 
 Use the project's existing notes folder when authorized to add repository
 files; otherwise use the system temporary folder (`$TMPDIR` or `/tmp` on macOS
@@ -87,19 +71,10 @@ Keep secrets, personal data and private absolute paths out of the document.
 
 ## 5. Verify and hand back
 
-Read the finished document and record the checks and results in it:
-
-- Walk through each check on a concrete example: can another person run it and
-  distinguish a pass from a failure without guessing? Fix incompatible comparisons.
-- No current-state claim is left ungraded; its source or evidence gap is clear.
-- Every open decision has a recommendation and there are at most five.
-- Every number has a stated measurement or source, including proposed targets.
-- Phase gates are achievable when scheduled; effort and elapsed totals agree.
-- Transition and recovery steps have observable triggers; risks have usable responses.
-- Reopen cited lines and reconcile contradictions, unknowns and precise quantities.
-
-Fix gaps before reporting. Without evidence, label the affected result
-**unverified**, not done. A checked plan does not prove its phases were executed.
+Read the finished plan cold and record a concrete walkthrough of its checks.
+Make it possible to execute without the conversation. Reopen cited lines,
+check the evidence grades, numbers, phase gates, totals and decisions, and
+repair gaps. Mark unverified evidence and leave phase execution open.
 
 Return a phone-readable summary, the artifact path and any exact resume point
 (section, unresolved input and next action). For an authorized handoff, pass

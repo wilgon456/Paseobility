@@ -4,6 +4,7 @@
 // Without a Chromium-family browser it prints SKIP and exits 0, unless
 // DESIGN_CHECK_REQUIRE_BROWSER=1 (CI) makes that fatal.
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -116,6 +117,23 @@ try {
       assert.ok(finding.data.emptyRatio >= 0.4);
     }
     assert.equal(panels.failing, false);
+  });
+
+  check('CLI and report show unverified comparison rows alongside a passing measurement', () => {
+    const dir = path.join(out, 'panel-comparison');
+    const result = spawnSync(process.execPath, [
+      path.join(HERE, 'design-check.mjs'), path.join(FIX, 'panel-spacing.html'),
+      '--compare-findings', panels.results[0].dir, '--out', dir, '--no-sheet',
+    ], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /현재 검사 결과: 통과 \(exit 0\)/);
+    const summary = result.stdout.split(/\r?\n/).find((line) => line.includes('전후 지적 비교'))?.trim();
+    assert.match(summary ?? '', /비교 불가 · 미확인 2행 · 전후 상태 진입 근거/);
+    const report = path.join(dir, path.basename(panels.results[0].report));
+    assert.ok(fs.readFileSync(report, 'utf8').split(/\r?\n/).includes(summary));
+    const json = JSON.parse(fs.readFileSync(report.replace(/\.md$/, '.json'), 'utf8'));
+    assert.deepEqual(json.findingComparison.rows.map((row) => row.status), ['unverified', 'unverified']);
+    assert.equal(json.pages.flatMap((page) => page.findings).filter((finding) => finding.level === 'warn').length, 5);
   });
 
   const wrap = await run([path.join(FIX, 'inline-wrap.html'), '--out', out, '--widths', '375', '--no-sheet']);

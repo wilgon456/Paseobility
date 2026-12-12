@@ -422,6 +422,24 @@ const FINDING_REASON = {
   'rule-limited': '규칙 검사 또는 대상 목록이 일부만 남았다',
 };
 
+function formatFindingComparison({ reason, rows }) {
+  const counts = new Map();
+  const reasons = new Set(reason ? [reason] : []);
+  for (const row of rows) {
+    counts.set(row.status, (counts.get(row.status) ?? 0) + 1);
+    for (const width of row.widths) {
+      if (width.reason) reasons.add(width.reason);
+    }
+  }
+  const parts = reason ? ['비교 불가'] : [];
+  for (const [status, label] of Object.entries(FINDING_STATUS)) {
+    if (counts.has(status)) parts.push(`${label} ${counts.get(status)}행`);
+  }
+  if (!parts.length) parts.push('판정할 지적 행 없음');
+  for (const reason of reasons) parts.push(FINDING_REASON[reason]);
+  return `전후 지적 비교 · ${parts.join(' · ')}`;
+}
+
 function readPreviousReport(dir, slug, url) {
   const file = path.join(dir, `${slug}-report.json`);
   if (!fs.existsSync(file)) return { previousFile: file, priorProblem: 'report-missing' };
@@ -446,6 +464,7 @@ function writeReport(cfg, url, pages, sheet, toolErrors) {
   const findingComparison = cfg.previousFile
     ? { previousReport: cfg.previousFile, ...compareFindings(cfg.previous, { pages, conditions }, cfg.priorProblem) }
     : undefined;
+  const comparisonSummary = findingComparison && formatFindingComparison(findingComparison);
   L.push(`# design-check: ${url}`, '', `오류 ${errs} · 경고 ${warns} · ${new Date().toISOString()}`, '');
   if (cfg.rerun) L.push(`다시 돌리기: \`node design-check.mjs ${cfg.rerun.args.map((a) => /[\s"'$&|<>]/.test(a) ? JSON.stringify(a) : a).join(' ')}\``, `브라우저: ${cfg.rerun.browser}${cfg.rerun.version ? ` (${cfg.rerun.version})` : ''}`, '');
   if (sheet) L.push(`한눈에 보기: ${sheet}`, '');
@@ -464,9 +483,7 @@ function writeReport(cfg, url, pages, sheet, toolErrors) {
   L.push('## 이전 지적과 비교', '');
   if (!findingComparison) L.push('현재 검사만 있다. 전후 지적을 판정하려면 이전 JSON 보고서와 상태 진입 근거가 필요하다.', '');
   else {
-    L.push(`이전 JSON · ${findingComparison.previousReport}`, '');
-    if (findingComparison.reason) L.push(`미확인 · ${FINDING_REASON[findingComparison.reason]}`, '');
-    if (!findingComparison.rows.length) L.push('비교할 지적 없음.', '');
+    L.push(comparisonSummary, '', `이전 JSON · ${findingComparison.previousReport}`, '');
     for (const row of findingComparison.rows) {
       const widths = row.widths.map((w) => {
         const refs = (nums) => nums.map((n) => `#${n}`).join(', ') || '없음';
@@ -504,7 +521,7 @@ function writeReport(cfg, url, pages, sheet, toolErrors) {
     findingComparison,
     ...(toolErrors.length ? { toolErrors } : {}),
   }, null, 1));
-  return { file, errs, warns };
+  return { file, errs, warns, comparisonSummary };
 }
 
 // ---------------- main ----------------
@@ -592,7 +609,8 @@ export async function run(args, opts = {}) {
       }
       const sheet = cfg.sheet && pages.length ? await contactSheet(b, c, pages) : null;
       const rep = writeReport(c, url, pages, sheet, toolErrors.slice(firstError));
-      results.push({ url, dir, pages, sheet, report: rep.file, errors: rep.errs, warnings: rep.warns, counts: counts(pages) });
+      results.push({ url, dir, pages, sheet, report: rep.file, errors: rep.errs, warnings: rep.warns, counts: counts(pages),
+        ...(rep.comparisonSummary ? { comparisonSummary: rep.comparisonSummary } : {}) });
     }
   } finally { await b.close(); }
 
@@ -612,6 +630,7 @@ export async function run(args, opts = {}) {
 }
 
 function printSummary(out) {
+  let hasFindingComparison = false;
   for (const r of out.results) {
     console.log(`\n${r.url}`);
     for (const p of r.pages) {
@@ -619,13 +638,18 @@ function printSummary(out) {
       const ai = new Set(p.findings.filter((f) => f.rule.startsWith('ai-')).map((f) => f.rule)).size;
       console.log(`  ${String(p.width).padStart(4)}px${p.scheme && p.scheme !== 'light' ? ' ' + p.scheme : ''}  오류 ${e.length}  경고 ${w.length}  AI 티 ${ai}종${e.length ? '  ← ' + [...new Set(e.map((f) => f.rule))].join(', ') : ''}`);
     }
+    if (r.comparisonSummary) {
+      console.log(`  ${r.comparisonSummary}`);
+      hasFindingComparison = true;
+    }
     if (r.report) console.log(`  보고서: ${r.report}`);
     if (r.sheet) console.log(`  한눈에: ${r.sheet}`);
   }
   if (out.regressions.length) { console.log('\n기준보다 늘어난 것:'); for (const x of out.regressions) console.log('  ' + x); }
   if (out.compareFailures && out.compareFailures.length) { console.log('\n이전 결과와 달라진 화면:'); for (const x of out.compareFailures) console.log('  ' + x); }
   if (out.toolErrors.length) { console.log('\n검사가 돌지 않은 쪽:'); for (const t of out.toolErrors) console.log(`  ${t.url} ${t.width}px${t.scheme !== 'light' ? ' ' + t.scheme : ''}: ${t.error}`); }
-  console.log(out.toolErrors.length ? '\n결과: 일부 쪽은 검사하지 못했다 (exit 2)' : out.failing ? '\n결과: 고칠 것이 남았다 (exit 1)' : '\n결과: 통과 (exit 0)');
+  const verdict = out.toolErrors.length ? '일부 쪽은 검사하지 못했다 (exit 2)' : out.failing ? '고칠 것이 남았다 (exit 1)' : '통과 (exit 0)';
+  console.log(`\n${hasFindingComparison ? '현재 검사 결과' : '결과'}: ${verdict}`);
 }
 
 function isMain() {
