@@ -42,6 +42,36 @@ Tells: one accented word in a headline (italic, bold or a color); all-caps label
 
 Brand or design-system colors first. Without them, a small system: ink, muted text, surface, border, one accent, danger and success only if needed. Check contrast on text and controls. Do not invent many colors.
 
+## Token defaults
+
+When the project leaves tokens open, use four to six colors, one or two type
+families, a 4-px spacing scale (for example 4/8/12/16/24/32/48), two or three
+radii and two or three shadows. Put a Korean family first when the UI contains
+Korean (Pretendard, Noto Sans KR, Apple SD Gothic Neo or Malgun Gothic).
+Record patterns to avoid. For a new `DESIGN.md`, the format guide is in
+`../vendor/hermes/design-md/GUIDE.md`. When linting that document, run:
+
+```sh
+npx -y -p @google/design.md@0.4.0 designmd lint DESIGN.md
+```
+
+On Windows, the dotted `design.md` executable can exit 0 without output.
+Use `designmd`, check the lint output and fix reported errors.
+
+## Implementation defaults
+
+- Korean text uses `word-break: keep-all; overflow-wrap: break-word`, natural
+  tracking, line-height 1.6–1.75, lines of 30–45 characters and balanced
+  headings. Use `overflow-wrap: anywhere` or `min-width: 0` on boxes that must shrink.
+- Use one spacing-scale gap per row or column and a common max-width and
+  side padding. Controls in a row use `align-items: center`, one or two
+  height tokens (40px, 44px on phones) and consistent icon sizes.
+- Text is at least 12px. Contrast is at least 4.5:1, or 3:1 for 24px text
+  or bold text from 19px. Phone tap targets are at least 44px.
+- Preserve image aspect ratio with `object-fit` or one fixed dimension and
+  supply `alt`. Retain a visible `:focus-visible` ring and respect
+  `prefers-reduced-motion`.
+
 ## Structure is information
 
 Borders, dividers, eyebrows, numbering and outlines should clarify relationships. Establish a dominant region with quieter supporting content, and use space before unnecessary containers. Build to a quality floor without announcing it: responsive to phones, visible keyboard focus, reduced motion respected, readable contrast. Remove accessories that add no meaning; do not remove useful cues to satisfy a quota.

@@ -21,7 +21,7 @@ Do not confuse the two repositories involved:
   later by `cat-share`.
 
 Installing the skill does not create the artifact repository. On the first
-actual share request, run `status`; when unconfigured, use `onboard`. If GitHub
+private cross-device request, run `status`; when unconfigured, use `onboard`. If GitHub
 CLI is missing or unauthenticated, ask the user to install `gh` or run
 `gh auth login --hostname github.com`. After authentication, onboarding must
 target the authenticated account’s private `<login>/paseo_share` repository,
@@ -61,7 +61,7 @@ directory is a valid installation. Verify the installed `SKILL.md` and
 to open a new agent session or reload integrations, and give this first-use prompt:
 
 ```text
-/cat-share 이 파일을 공유해줘.
+/cat-share 이 파일을 다른 기기에서 비공개로 받을 수 있게 해줘.
 GitHub 연결이 필요하면 먼저 알려주고, 연결되어 있으면 내 계정의
 private paseo_share 저장소를 안전하게 준비해서 사용해줘.
 ```
@@ -79,7 +79,12 @@ planning and writing harnesses; install either with `--skill <name>` (PowerShell
 against check-command criteria; install it alone with
 `./scripts/paseobility-init.sh --skill cat-god --no-context` (Windows:
 `.\scripts\paseobility-install.ps1 -Skill cat-god`).
-`cat-design` is the web and app frontend workflow; its `scripts/design-check.mjs` renders a page at phone, tablet and desktop widths in headless Ego Lite on macOS or Chrome/Playwright Chromium (Ego is never auto-selected on Windows, where every launch opens the Default apps settings window; Microsoft Edge is never auto-selected) and must report zero errors before UI work is called done. No duplicate alias skills are installed.
+`cat-design` uses `scripts/design-check.mjs` for web verification at phone,
+tablet and desktop widths. It requires zero errors and uses headless Ego Lite
+on macOS or Chrome/Playwright Chromium. Ego is never auto-selected on Windows,
+where each launch opens Default apps settings. Microsoft Edge is never
+auto-selected. Android verification uses the project's emulator or device
+workflow. No duplicate alias skills are installed.
 
 For an authorized update, use `--migrate-skills` (PowerShell: `-MigrateSkills`)
 to move selected predecessors to backup after installing replacements. This

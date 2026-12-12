@@ -1,13 +1,84 @@
 # Review checklist: what to look at in the screenshots
 
-`design-check` measures geometry and style discipline. These are the judgments it cannot make. Look for them on the `-sheet.png` and the `-marked.png` of every width; report what you found and fixed, not a line-by-line answer sheet.
+`design-check` measures web geometry and style. Use these judgments with the
+web screenshots or the project's Android captures. Report concrete issues and
+corrections.
 
 Compare with the current brief and real product content. Keep actionable issues,
 corrections and recheck evidence in the existing brief/run record as described
 in `creative-workflow.md`; do not create another checklist document. Review the
 first rendered screen before propagating its composition. After edits, inspect
-fresh images of the affected screen/state; a zero-error report alone does not
-establish visual quality.
+fresh images of the affected state. If images are unavailable, report that
+limit and use the available findings and fix hints.
+
+## Browser setup
+
+Use the installation's absolute paths when working in a project
+(`~/.agents/skills/cat-design/` for Codex/OpenCode or
+`~/.claude/skills/cat-design/` for Claude Code). In Windows PowerShell, use
+the corresponding `$HOME\.agents\skills\cat-design\` or
+`$HOME\.claude\skills\cat-design\` path because Node receives `~` literally.
+
+The web checker uses Node 20+ and an installed Chromium-family browser in
+a temporary profile, separate from any interactive Ego TaskSpace or Chrome
+profile. It prefers Ego Lite on macOS, then Chrome, supported Chromium builds
+or a Playwright download. It never auto-selects Edge or Windows Ego. Even a
+headless Windows Ego launch opens the system Default apps settings window.
+Override selection with `DESIGN_CHECK_BROWSER` or `CHROME_PATH`. Standard Ego
+paths are `/Applications/ego lite.app` and
+`C:\Program Files\Citro Labs\ego lite\Application\ego.exe`. On Windows without
+Chrome, an authorized setup can install Chromium with
+`npx playwright install chromium`.
+
+On macOS, `CODEX_SANDBOX=seatbelt` blocks the checker before browser launch.
+Keep rendering in the authorized controller and pass `codex exec -s workspace-write`
+file workers the no-browser constraint. Preserve the permission boundary and
+report a blocked render as unverified. In Orca, use `orca-cli` for viewing
+interactive pages or local reports when the runtime is reachable.
+
+Use a local or staging URL for interactive tests, with an existing test
+account for gated pages. A saved HTML capture can support layout review.
+Start and stop only your own dev server when one is needed. Add
+`--scheme light,dark` for a page with both themes.
+
+## Finding comparison
+
+```sh
+node scripts/design-check.mjs http://localhost:3000/receipt --state '[data-screen="receipt"]' --out before
+node scripts/design-check.mjs http://localhost:3000/receipt --state '[data-screen="receipt"]' --out after --compare-findings before
+```
+
+Use separate output directories and the same URL, widths, themes and render
+settings. The selector must identify the visible state uniquely.
+The terminal and Markdown count comparison rows. The per-width warning and
+error counts describe the current measurements. The report keeps original
+finding numbers, messages and positions. JSON retains the original findings,
+measured values and screenshot paths.
+
+- **New / maintained** means a finding appeared or matched at the same URL,
+  width, theme, rule and selectors. The text and measurements stay available
+  for review, so a wording change can still match.
+- **Resolved** means a previous finding was absent under the same recorded
+  conditions with its targets still visible and identifiable. **Partially
+  resolved** means it resolved at some measured widths and persisted at others.
+- **Unverified** covers missed states or widths, changed conditions,
+  ambiguous or absent targets, and incomplete rule evidence. Review these
+  directly when they matter. An older JSON with no state evidence can show the
+  previous findings but cannot establish resolution. With only a current
+  report, review current findings and leave the change status open.
+
+The exit code follows the configured check even when comparison is unavailable.
+Use `--baseline <file>` to fail only when a rule count increases and
+`--update-baseline` after repairs. Record reasons for `--ignore <selectors>`
+or `--disable <rules>` when excluding third-party elements or false positives.
+
+For visual parity, run again with `--compare <before-dir>` and matching URLs
+and widths. It writes each changed-pixel ratio and red-marked `-diff.png`.
+Changes above `--max-diff` (default 0) fail. The report records the command and
+browser. The clean and marked screenshots are accompanied by `-sheet.png`
+unless disabled. Inspect informational findings when a screenshot stops at
+`--max-height` or contrast cannot be measured over an image.
+`node scripts/design-check.mjs --selftest` checks the checker itself.
 
 ## Direction and fit
 

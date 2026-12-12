@@ -12,6 +12,7 @@
   const IGNORE = (opts.ignore || []).filter(Boolean);
   const OFF = new Set(opts.disable || []);
   const findings = [];
+  const limitedRules = new Set();
 
   // ---------- helpers ----------
   const SKIP = new Set(['SCRIPT', 'STYLE', 'LINK', 'META', 'NOSCRIPT', 'TEMPLATE', 'HEAD', 'TITLE', 'BR', 'WBR',
@@ -513,6 +514,7 @@
       add('error', 'align-' + key, `${label}이 ${d.toFixed(1)}px 어긋난다: "${few.items[0].label}"(${Math.round(few.v)})와 "${many.items[0].label}"(${Math.round(many.v)}).`,
         [...few.items.slice(0, 3), many.items[0]].map((it) => target(it.el)), { dx: +d.toFixed(1) });
     }
+    if (n === 3) limitedRules.add('align-' + key);
   }
   for (const list of byGroup.values()) { if (list.length < 2) continue; edgeMiss(list, 'x', '왼쪽 선'); edgeMiss(list.filter((i) => i.kind === 'box'), 'r', '오른쪽 끝선'); }
   // tops of sibling boxes sitting in one row
@@ -882,6 +884,30 @@
   } catch (e) { /* getAnimations is best effort */ }
 
   const firstFont = (S(document.body).fontFamily.split(',')[0] || '').replace(/["']/g, '').trim();
+  let evidence;
+  if (opts.state) {
+    const marker = document.querySelectorAll(opts.state);
+    const stateReached = marker.length === 1 && visible(marker[0]);
+    const requested = new Set([...opts.previousSelectors, ...findings.flatMap((f) => f.targets.map((t) => t.sel))]);
+    const counts = new Map();
+    if (stateReached) for (const el of all) {
+      const sel = cssPath(el);
+      if (requested.has(sel)) counts.set(sel, (counts.get(sel) ?? 0) + 1);
+    }
+    // A missing finding from a capped or incomplete probe is not evidence of a fix.
+    if (overlapPairs.size >= 20) limitedRules.add('text-overlap');
+    if (unknownBg) limitedRules.add('contrast');
+    if (breakBudget <= 0 || breaksFound >= 60) { limitedRules.add('hangul-break'); limitedRules.add('orphan-line'); }
+    if (topMiss >= 6) limitedRules.add('align-top');
+    if (rowMiss >= 8) { limitedRules.add('row-height'); limitedRules.add('row-center'); }
+    if (iconMiss >= 8) limitedRules.add('icon-text-center');
+    if (chipMiss >= 8) limitedRules.add('chip-center');
+    if (gapMiss >= 8) { limitedRules.add('gap-rhythm'); limitedRules.add('card-height'); }
+    if (cramped >= 6) limitedRules.add('cramped-heading');
+    if (iconMix >= 4) limitedRules.add('icon-size-mix');
+    limitedRules.add('focus-invisible'); // Separate probe runs after capture and can skip controls.
+    evidence = { stateReached, uniqueTargets: [...counts].filter(([, count]) => count === 1).map(([sel]) => sel), limitedRules: [...limitedRules] };
+  }
   return {
     meta: { url: location.href, title: document.title, width: W, height: innerHeight, docHeight: document.documentElement.scrollHeight, scrollWidth: sw },
     stats: {
@@ -891,5 +917,6 @@
       containerLefts: DESKTOP ? [...new Set(items.filter((i) => i.kind === 'text').map((i) => Math.round(i.x)))].sort((a, b) => a - b).slice(0, 12) : [],
     },
     findings,
+    evidence,
   };
 }

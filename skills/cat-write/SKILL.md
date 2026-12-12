@@ -10,82 +10,59 @@ disable-model-invocation: true
 
 # cat-write
 
-Write documents people can use: reports, proposals, guides, announcements,
-emails and READMEs. Drafting an email does not authorize sending it.
+Write reports, proposals, guides, announcements, emails and READMEs.
+Sending requires its own authorization.
 
 ## 1. Name the reader and outcome
 
-Restate the goal, acceptance criteria and constraints in at most five lines.
-Name the reader and what they should be able to decide or do after reading.
-Infer routine details; ask only when blocked by something that cannot be found
-or sensibly defaulted. Keep the requested format, length and factual scope.
-
-Instruction order, highest first: what the user said in this conversation;
-project instructions; this harness.
-
-Write in the language the reader uses. For Korean output only, read
-[references/korean-style.md](references/korean-style.md) before drafting.
-For Word, HWP/HWPX, PDF or slides without an available format tool, prepare
-supported text and report the format/rendering gap; do not reimplement a
-file-format tool or claim that a plain-text draft is the requested formatted
-deliverable.
+In up to five lines, name the goal, acceptance criteria, constraints, reader
+and their next action. Follow the user's request before project rules and
+this workflow. Infer routine details and ask only about blocking unknowns.
+Keep the reader's language and the requested length, format and factual scope.
+For Korean output, read [the Korean guide](references/korean-style.md).
+For Word, HWP/HWPX, PDF or slides without a format tool, provide supported text
+and report the unavailable deliverable or render check.
 
 ## 2. Gather facts, then outline
 
-Read the sources the user supplied before writing claims. Keep a compact
-claim-to-source map with locations precise enough to check later. Preserve
-names, identifiers, numbers, dates, qualifications and uncertainty. Mark any
-claim not supported by a source **unverified** instead of inventing support.
-Separate recommendations from facts; a confident tone is not evidence.
-
-Outline around the reader's next action. Put the conclusion or requested
-action on the first screen, followed by the reason and necessary details.
-Choose structure by content: tables for comparisons, numbered lists for
-steps, prose for reasoning. Do not force every section into the same shape.
+Read the supplied sources first. Map claims to precise locations, keep
+names, identifiers, quantities, dates and qualifications, and mark
+unsupported claims **unverified**. Label recommendations and facts.
+Lead with the conclusion or requested action. Use tables for comparisons,
+numbered lists for steps and prose for reasoning where they fit.
 
 ## 3. Draft, then revise
 
-Follow the outline and the reader's register. Explain unfamiliar terms when
-they first matter, keep concrete subjects and verbs, and cut repetition.
-Retain source traceability with citations or a short source note; when inline
-citations would hinder an email or announcement, keep the map in review notes.
-Do not silently turn an unverified claim into an assertion during revision.
+Use the reader's register, concrete verbs and brief definitions. Carry the
+source map into citations, a source note or review notes as the format allows.
 
-Once a Korean draft exists, follow the revision steps in
-[references/korean-style.md](references/korean-style.md). When the user supplies
-Korean text to revise, use that text as the draft for this step.
+Use a style sample only when the user provides or designates one for that
+purpose. Match its sentence length, formality, word choice and rhythm where
+they fit the reader. Take examples, facts, claims and first-person experiences
+from the draft's own sources.
 
-Honor the requested output path and format. Without a requested path, use an
-authorized existing notes folder or the system temporary folder (`$TMPDIR` or
-`/tmp` on macOS and Linux, `$env:TEMP` on Windows). Do not add repository files
-unless asked. Exclude secrets and private local paths from shared artifacts.
+For Korean, apply [the Korean revision steps](references/korean-style.md) to
+the draft or to the Korean text supplied for revision. Keep the intended
+level of formality and change only the wording that needs editing.
+
+Use the requested output path. Otherwise use an authorized notes folder or
+the system temporary folder (`$TMPDIR` or `/tmp` on macOS/Linux, `$env:TEMP` on
+Windows). Repository additions need user authorization. Keep secrets
+and private paths out of shared artifacts.
 
 ## 4. Verify the finished document
 
-Run these checks on the actual final draft and revise what they reveal:
-
-- **Cold reader:** read as someone with no conversation context. Could they
-  act on it? List what they would still have to ask; resolve answerable gaps.
-  This is an agent review, not evidence of testing with a real reader.
-- **Facts:** every factual claim traces to a source or is visibly marked
-  unverified. Recheck numbers, dates and qualifications after editing.
-- **First screen:** the opening states the conclusion or requested action;
-  record where it appears, or inspect the rendered first page when available.
-- **Structure:** comparisons use tables, steps use numbers, reasoning uses
-  prose where appropriate; record any deliberate exception and its reason.
-- **Length:** check the requested limit. Otherwise justify the length by what
-  the reader needs to act, and cut passages that add no usable information.
-- **Language and format:** for Korean output, run the Korean style and rulebook
-  self-checks on the final draft. Record unresolved items in the `cat-write`
-  report. Use the format tool's rendering checks for a formatted artifact.
-
-Keep brief review evidence beside the artifact or in the reply, as appropriate
-to its format. A missing check stays **unverified**, not done. Do not equate
-source review with independent confirmation that a source's claims are true.
+Read the final draft as someone without the conversation. Verify the opening,
+what the reader needs to act, the structure and length, and the source of
+each claim. Recheck numbers, dates and qualifications after editing. Record
+unanswered questions and deliberate format exceptions. Apply the Korean
+guide's self-checks for Korean and the format tool's render checks for
+formatted output. Record missing checks as **unverified**. The cold read is
+an agent review, and source review establishes traceability.
 
 ## 5. Report
 
-Return a phone-readable summary and the artifact path. List which checks ran,
-what changed because of them (or that no change was needed), remaining
-unverified claims and unanswered cold-reader questions. If work remains, give
-the exact resume point: section, missing source or format check, and next step.
+Return a phone-readable summary and artifact path, with checks, corrections
+and remaining evidence gaps. Name the section and next action for open work.
+
+[Sources and licenses](references/sources.md).
