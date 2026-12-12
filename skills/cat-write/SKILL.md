@@ -51,9 +51,14 @@ Retain source traceability with citations or a short source note; when inline
 citations would hinder an email or announcement, keep the map in review notes.
 Do not silently turn an unverified claim into an assertion during revision.
 
-Once a Korean draft exists, follow the revision steps in
-[references/korean-style.md](references/korean-style.md). When the user supplies
-Korean text to revise, use that text as the draft for this step.
+Use a style sample only when the user provides or designates one for that
+purpose. Match its sentence length, formality, word choice and rhythm where
+they fit the reader. Take examples, facts, claims and first-person experiences
+from the draft's own sources.
+
+For Korean, apply [the Korean revision steps](references/korean-style.md) to
+the draft or to the Korean text supplied for revision. Keep the intended
+level of formality and change only the wording that needs editing.
 
 Honor the requested output path and format. Without a requested path, use an
 authorized existing notes folder or the system temporary folder (`$TMPDIR` or
@@ -89,3 +94,8 @@ Return a phone-readable summary and the artifact path. List which checks ran,
 what changed because of them (or that no change was needed), remaining
 unverified claims and unanswered cold-reader questions. If work remains, give
 the exact resume point: section, missing source or format check, and next step.
+
+The optional style guidance draws on Siqi Chen's Humanizer 2.5.1, as adapted
+by Nous Research in Hermes Agent v1.0.2.
+[Hermes Humanizer](https://github.com/NousResearch/hermes-agent/blob/750c82d8c6ea29fe0d431cd71d4baef86692eb64/skills/creative/humanizer/SKILL.md),
+[Humanizer MIT license](https://github.com/NousResearch/hermes-agent/blob/750c82d8c6ea29fe0d431cd71d4baef86692eb64/skills/creative/humanizer/LICENSE).

@@ -11,7 +11,9 @@ disable-model-invocation: true
 # cat-plan
 
 Turn a goal into one Markdown plan a reader can decide on and execute.
-Planning does not authorize implementation, installation or external actions.
+A planning-only request covers the plan and read-only evidence gathering.
+Leave experiments, implementation, installation and external actions for
+separate authorization.
 
 ## 1. Frame the work
 
@@ -23,8 +25,10 @@ project instructions; this harness.
 
 ## 2. Establish the current state
 
-Read or measure primary sources before proposing changes: the actual files,
-observed workflow, tool output or official documents for the relevant version.
+Identify who will use the result, what they need to be able to do, and what
+currently gets in their way. Establish the gap from primary sources before
+proposing a new check. Use the actual files, observed workflow, tool output
+or official documents for the relevant version.
 Record source locations and the date, version or configuration they cover.
 Reconcile conflicting sources explicitly; check precise semantics and line references.
 Absence of a record does not prove an event never happened. Separate source claims
@@ -48,7 +52,9 @@ Compare like with like at a defined state; account for timing and changing input
 A written policy or configured target does not prove the resulting behavior.
 Distinguish checks possible now from observations requiring time or later access.
 Consider realistic options, including keeping the current state when viable.
-Recommend one and explain the tradeoff using the established facts.
+Recommend the option that best closes the observed gap and explain its
+tradeoff. If an unresolved assumption could change the recommendation, give
+the smallest check that would settle it and what to choose for each outcome.
 
 Give each phase a deliverable, owner, effort estimate, dependencies and evidence
 needed to leave it. Reconcile the total effort and elapsed time with actual capacity.
@@ -99,3 +105,10 @@ Return a phone-readable summary, the artifact path and any exact resume point
 (section, unresolved input and next action). For an authorized handoff, pass
 the plan's file path and acceptance-criteria section to `cat-god`; pass the file
 path and unknowns to `cat-research`. Do not copy content or auto-start a harness.
+
+The investigation and decision guidance draws on Hermes Agent (Nous Research)
+v1.0.2 and OmO (Yeongyu Kim) v5.1.106.
+[Hermes spike 1.0.0, adapted from Lex Christopherson's GSD](https://github.com/NousResearch/hermes-agent/blob/750c82d8c6ea29fe0d431cd71d4baef86692eb64/skills/software-development/spike/SKILL.md),
+[Hermes MIT license](https://github.com/NousResearch/hermes-agent/blob/750c82d8c6ea29fe0d431cd71d4baef86692eb64/LICENSE),
+[OmO Codex ulw-plan](https://github.com/code-yeongyu/oh-my-openagent/blob/2ea7f380172dc794f239bc93a38e722e75f3a995/packages/omo-codex/plugin/components/ultrawork/skills/ulw-plan/SKILL.md),
+[ultrawork component MIT license](https://github.com/code-yeongyu/oh-my-openagent/blob/2ea7f380172dc794f239bc93a38e722e75f3a995/packages/omo-codex/plugin/components/ultrawork/LICENSE).
