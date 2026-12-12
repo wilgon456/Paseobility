@@ -1,5 +1,19 @@
 # Release history
 
+## 2026-12-12 · Design findings comparison and review guidance (v4.2.0)
+
+- `cat-design` adds `--compare-findings <previous-out-dir>` to compare saved
+  JSON findings across runs. The terminal and Markdown show new, maintained,
+  resolved, partially resolved and unverified findings. Matching findings
+  across widths are grouped in the summary. Count baselines and pixel
+  comparisons still run independently.
+- Skills give more specific guidance on checking changed user states,
+  reproducing bugs before and after a fix, tracing citations to their
+  original sources and using author-selected writing samples.
+- `cat-share` routes ordinary file delivery to conversation attachments,
+  cross-device requests to private Git and explicit Orca public-link
+  requests to Orca artifacts.
+
 ## 2026-12-10 · Shorter cat-god, explicit-only skills set by frontmatter (v4.1.0)
 
 - `cat-god`, `cat-plan` and `cat-write` set `disable-model-invocation: true`,
