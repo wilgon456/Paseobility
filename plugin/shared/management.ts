@@ -5,7 +5,7 @@ import {
 } from "@getpaseo/plugin";
 import type { PluginText } from "@getpaseo/plugin";
 import { z } from "zod";
-export const PLUGIN_VERSION = "4.1.0";
+export const PLUGIN_VERSION = "4.2.0";
 const release = z.object({
   version: z.string(),
   sha: z.string(),
