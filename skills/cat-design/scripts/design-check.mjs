@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { compareFindings, summarizeFindings } from './finding-report.mjs';
 
 const SCRIPT = fs.realpathSync(fileURLToPath(import.meta.url));
 const HERE = path.dirname(SCRIPT);
@@ -292,7 +293,10 @@ async function checkOne(b, url, width, cfg) {
     await evaluate(`(async () => { const h = () => document.documentElement.scrollHeight; for (let y = 0; y < Math.min(h(), ${cfg.maxHeight}); y += Math.round(innerHeight * 0.8)) { scrollTo(0, y); await new Promise(r => setTimeout(r, 70)); } scrollTo(0, 0); await new Promise(r => setTimeout(r, 250)); return true; })()`, 60000).catch(() => {});
     await idle(400, 5000);
     if (cfg.wait) await new Promise((r) => setTimeout(r, cfg.wait));
-    const res = await evaluate(`(${MEASURE})(${JSON.stringify({ ignore: cfg.ignore, disable: cfg.disable, deviceWidth: width })})`, 120000);
+    const previousSelectors = cfg.previous?.pages.find((p) => p.width === width && (p.scheme ?? 'light') === cfg.scheme)
+      ?.findings.flatMap((f) => f.targets.map((t) => t.sel)) ?? [];
+    const measureOptions = { ignore: cfg.ignore, disable: cfg.disable, deviceWidth: width, state: cfg.state, previousSelectors };
+    const res = await evaluate(`(${MEASURE})(${JSON.stringify(measureOptions)})`, 120000);
     if (res.meta.docHeight > cfg.maxHeight) res.findings.push({ level: 'info', rule: 'screenshot-cut', msg: `화면 그림은 ${cfg.maxHeight}px까지만 담았다(문서 ${res.meta.docHeight}px). --max-height로 늘릴 수 있다.`, targets: [], data: {} });
     // number findings and draw marks
     res.findings.forEach((f, i) => { f.n = i + 1; f.hint = HINTS[f.rule] || ''; });
@@ -404,34 +408,107 @@ export function slugOf(url) {
 }
 const pageKey = (p) => `${p.width}${p.scheme && p.scheme !== 'light' ? '-' + p.scheme : ''}`;
 function counts(pages) { const c = {}; for (const p of pages) { const k = pageKey(p); c[k] = {}; for (const f of p.findings) if (f.level !== 'info') c[k][f.rule] = (c[k][f.rule] || 0) + 1; } return c; }
-function writeReport(cfg, url, pages, sheet) {
+
+const FINDING_STATUS = { new: '신규', maintained: '유지', resolved: '해결', 'partially-resolved': '부분 해결', unverified: '미확인' };
+const FINDING_REASON = {
+  'report-missing': '이전 JSON 보고서가 없다',
+  'report-mismatch': '이전 JSON의 주소나 보고서 형식이 다르다',
+  'no-state-evidence': '전후 상태 진입 근거가 없다',
+  'conditions-changed': '전후 검사 조건이 다르다',
+  'capture-missing': '전후 중 한쪽에 이 폭·테마의 검사가 없다',
+  'state-unverified': '전후 중 한쪽에서 상태 진입을 확인하지 못했다',
+  'repeated-at-width': '같은 폭에 같은 규칙·대상이 여러 번 나왔다',
+  'target-unverified': '대상 위치나 일치를 확인하지 못했다',
+  'rule-limited': '규칙 검사 또는 대상 목록이 일부만 남았다',
+};
+
+function readPreviousReport(dir, slug, url) {
+  const file = path.join(dir, `${slug}-report.json`);
+  if (!fs.existsSync(file)) return { previousFile: file, priorProblem: 'report-missing' };
+  const previous = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (previous?.url !== url || !Array.isArray(previous.pages)) return { previousFile: file, priorProblem: 'report-mismatch' };
+  return { previousFile: file, previous };
+}
+
+function writeReport(cfg, url, pages, sheet, toolErrors) {
   const L = [];
   const errs = pages.reduce((a, p) => a + p.findings.filter((f) => f.level === 'error').length, 0);
   const warns = pages.reduce((a, p) => a + p.findings.filter((f) => f.level === 'warn').length, 0);
+  const conditions = cfg.state ? {
+    state: cfg.state,
+    browser: cfg.rerun.version || cfg.rerun.browser,
+    ignore: [...new Set(cfg.ignore)].sort(),
+    disable: [...new Set(cfg.disable)].sort(),
+    wait: cfg.wait,
+    maxHeight: cfg.maxHeight,
+  } : undefined;
+  const findingSummary = summarizeFindings(pages);
+  const findingComparison = cfg.previousFile
+    ? { previousReport: cfg.previousFile, ...compareFindings(cfg.previous, { pages, conditions }, cfg.priorProblem) }
+    : undefined;
   L.push(`# design-check: ${url}`, '', `오류 ${errs} · 경고 ${warns} · ${new Date().toISOString()}`, '');
   if (cfg.rerun) L.push(`다시 돌리기: \`node design-check.mjs ${cfg.rerun.args.map((a) => /[\s"'$&|<>]/.test(a) ? JSON.stringify(a) : a).join(' ')}\``, `브라우저: ${cfg.rerun.browser}${cfg.rerun.version ? ` (${cfg.rerun.version})` : ''}`, '');
   if (sheet) L.push(`한눈에 보기: ${sheet}`, '');
-  for (const p of pages) {
-    L.push(`## ${p.width}px${p.scheme && p.scheme !== 'light' ? ' · ' + p.scheme : ''}`, '', `- 깨끗한 화면: ${p.clean}`, `- 표시한 화면: ${p.marked}`,
-      `- 글자 크기 ${p.stats.fontSizes.length}종: ${p.stats.fontSizes.join(', ')} · 첫 글꼴: ${p.stats.firstFont} · 모서리: ${p.stats.radii.join(', ') || '-'}`, '');
-    if (p.compare) L.push(p.compare.missing ? `- 이전 결과와 비교: 이전 폴더에 같은 화면이 없다 (${p.compare.previous})`
-      : `- 이전 결과와 비교: 바뀐 화소 ${(p.compare.ratio * 100).toFixed(3)}% (${p.compare.changed}/${p.compare.total}, 크기 ${p.compare.before.join('×')} → ${p.compare.after.join('×')}) · 차이 그림: ${p.compare.diff}`, '');
-    if (!p.findings.length) { L.push('걸린 것 없음.', ''); continue; }
-    for (const f of [...p.findings].sort((a, b) => (ORDER[a.level] - ORDER[b.level]) || (a.n - b.n))) {
-      L.push(`${f.n}. **${LABEL[f.level] || f.level} ${f.rule}**: ${f.msg}`);
-      for (const t of f.targets.slice(0, 3)) L.push(`   - \`${t.sel}\`${t.text ? ` "${t.text}"` : ''} @ ${t.rect.x},${t.rect.y} ${t.rect.w}×${t.rect.h}`);
-      if (f.hint) L.push(`   - 고치는 법: ${f.hint}`);
+  if (conditions) L.push(`상태 선택자 · \`${conditions.state}\``, '');
+  for (const t of toolErrors) L.push(`- 미확인 · ${t.width}px ${t.scheme} · ${t.error}`);
+  if (toolErrors.length) L.push('');
+  const targetText = (row) => row.selectors.map((sel) => `\`${sel}\``).join(', ');
+  const label = (row) => `**${row.rule}**${row.selectors.length ? ' · ' + targetText(row) : ''} · ${row.scheme}${row.url && row.url !== url ? ' · ' + row.url : ''}`;
+  if (findingSummary.length) {
+    L.push('## 지적 요약', '');
+    for (const row of findingSummary) {
+      L.push(`- ${label(row)} · ${row.findings.map(({ width, n, level }) => `${width}px #${n} ${LABEL[level]}`).join(', ')}`);
     }
     L.push('');
   }
+  L.push('## 이전 지적과 비교', '');
+  if (!findingComparison) L.push('현재 검사만 있다. 전후 지적을 판정하려면 이전 JSON 보고서와 상태 진입 근거가 필요하다.', '');
+  else {
+    L.push(`이전 JSON · ${findingComparison.previousReport}`, '');
+    if (findingComparison.reason) L.push(`미확인 · ${FINDING_REASON[findingComparison.reason]}`, '');
+    if (!findingComparison.rows.length) L.push('비교할 지적 없음.', '');
+    for (const row of findingComparison.rows) {
+      const widths = row.widths.map((w) => {
+        const refs = (nums) => nums.map((n) => `#${n}`).join(', ') || '없음';
+        const detail = w.reason ? ' · ' + FINDING_REASON[w.reason] : '';
+        return `${w.width}px ${FINDING_STATUS[w.status]} (이전 ${refs(w.before)} → 현재 ${refs(w.after)}${detail})`;
+      });
+      L.push(`- **${FINDING_STATUS[row.status]}** · ${label(row)} · ${widths.join(' / ')}`);
+    }
+    L.push('');
+  }
+  for (const p of pages) {
+    L.push(`## ${p.width}px${p.scheme && p.scheme !== 'light' ? ' · ' + p.scheme : ''}`, '', `- 깨끗한 화면: ${p.clean}`, `- 표시한 화면: ${p.marked}`,
+      `- 글자 크기 ${p.stats.fontSizes.length}종: ${p.stats.fontSizes.join(', ')} · 첫 글꼴: ${p.stats.firstFont} · 모서리: ${p.stats.radii.join(', ') || '-'}`, '');
+    if (p.evidence) L.push(p.evidence.stateReached ? '- 상태 진입 확인' : '- 상태 진입 미확인', '');
+    if (p.compare) L.push(p.compare.missing ? `- 이전 결과와 비교: 이전 폴더에 같은 화면이 없다 (${p.compare.previous})`
+      : `- 이전 결과와 비교: 바뀐 화소 ${(p.compare.ratio * 100).toFixed(3)}% (${p.compare.changed}/${p.compare.total}, 크기 ${p.compare.before.join('×')} → ${p.compare.after.join('×')}) · 차이 그림: ${p.compare.diff}`, '');
+    if (!p.findings.length) { L.push('걸린 것 없음.', ''); continue; }
+    L.push('<details>', '<summary>지적 원본</summary>', '');
+    for (const f of [...p.findings].sort((a, b) => (ORDER[a.level] - ORDER[b.level]) || (a.n - b.n))) {
+      L.push(`- **#${f.n} ${LABEL[f.level] || f.level} ${f.rule}**: ${f.msg}`);
+      for (const t of f.targets) L.push(`   - \`${t.sel}\`${t.text ? ` "${t.text}"` : ''} @ ${t.rect.x},${t.rect.y} ${t.rect.w}×${t.rect.h}`);
+      if (f.hint) L.push(`   - 고치는 법: ${f.hint}`);
+    }
+    L.push('', '</details>', '');
+  }
   const file = path.join(cfg.dir, `${cfg.slug}-report.md`);
   fs.writeFileSync(file, L.join('\n'));
-  fs.writeFileSync(path.join(cfg.dir, `${cfg.slug}-report.json`), JSON.stringify({ url, rerun: cfg.rerun || null, pages: pages.map(({ clean, marked, width, scheme, meta, stats, findings, compare }) => ({ width, scheme, clean, marked, meta, stats, findings, compare })), sheet }, null, 1));
+  fs.writeFileSync(path.join(cfg.dir, `${cfg.slug}-report.json`), JSON.stringify({
+    url,
+    rerun: cfg.rerun || null,
+    pages: pages.map(({ clean, marked, width, scheme, meta, stats, findings, compare, evidence }) => ({ width, scheme, clean, marked, meta, stats, findings, compare, evidence })),
+    sheet,
+    conditions,
+    findingSummary,
+    findingComparison,
+    ...(toolErrors.length ? { toolErrors } : {}),
+  }, null, 1));
   return { file, errs, warns };
 }
 
 // ---------------- main ----------------
-const USAGE = 'usage: design-check <url|file.html>... [--widths 375,768,1440] [--out dir] [--baseline file [--update-baseline]] [--compare previous-out-dir [--max-diff ratio]] [--fail-on error|warn|none] [--ignore selectors] [--scheme light|dark]';
+const USAGE = 'usage: design-check <url|file.html>... [--widths 375,768,1440] [--out dir] [--baseline file [--update-baseline]] [--compare previous-out-dir [--max-diff ratio]] [--compare-findings previous-out-dir] [--state selector] [--fail-on error|warn|none] [--ignore selectors] [--scheme light|dark]';
 
 export async function run(args, opts = {}) {
   const cfg = { widths: [375, 768, 1440], out: null, scheme: 'light', maxHeight: 8000, timeout: 45000, wait: 0, ignore: [], disable: [], failOn: 'error', baseline: null, updateBaseline: false, sheet: true, quiet: false, compare: null, maxDiff: 0, pixelTolerance: 8, ...opts };
@@ -452,6 +529,11 @@ export async function run(args, opts = {}) {
     else if (a === '--update-baseline') cfg.updateBaseline = true;
     else if (a === '--no-sheet') cfg.sheet = false;
     else if (a === '--compare') cfg.compare = next();
+    else if (a === '--compare-findings') cfg.compareFindings = path.resolve(next());
+    else if (a === '--state') {
+      cfg.state = next().trim();
+      if (!cfg.state) throw new Error('--state needs a CSS selector');
+    }
     else if (a === '--max-diff') cfg.maxDiff = Number(next());
     else if (a === '--quiet') cfg.quiet = true;
     else if (a.startsWith('--')) throw new Error(`unknown option ${a}`);
@@ -484,21 +566,32 @@ export async function run(args, opts = {}) {
       const slug = slugOf(url);
       const dir = path.resolve(cfg.out || path.join(os.tmpdir(), 'design-check', `${slug}-${stamp}`));
       fs.mkdirSync(dir, { recursive: true });
-      const c = { ...cfg, dir, slug };
+      const prior = cfg.compareFindings ? readPreviousReport(cfg.compareFindings, slug, url) : {};
+      if (cfg.compareFindings && fs.existsSync(cfg.compareFindings) && fs.realpathSync(dir) === fs.realpathSync(cfg.compareFindings)) {
+        throw new Error('--compare-findings: use a different --out directory to retain the previous report');
+      }
+      const c = { ...cfg, ...prior, dir, slug };
       const pages = [];
+      const firstError = toolErrors.length;
       for (const sch of schemes) for (const w of cfg.widths) {
-        try { pages.push(await checkOne(b, url, w, { ...c, scheme: sch })); }
+        try {
+          const page = await checkOne(b, url, w, { ...c, scheme: sch });
+          pages.push(page);
+          if (page.evidence && !page.evidence.stateReached) {
+            toolErrors.push({ url, width: w, scheme: sch, error: `상태를 확인하지 못했다 (${cfg.state})` });
+          }
+        }
         catch (e) { toolErrors.push({ url, width: w, scheme: sch, error: e.message }); }
       }
-      if (!pages.length) { results.push({ url, dir, pages, sheet: null, report: null, errors: 0, warnings: 0, counts: {} }); continue; }
+      if (!pages.length && !cfg.compareFindings) { results.push({ url, dir, pages, sheet: null, report: null, errors: 0, warnings: 0, counts: {} }); continue; }
       if (cfg.compare) for (const p of pages) {
         try { p.compare = await comparePage(b, c, p); }
         catch (e) { toolErrors.push({ url, width: p.width, scheme: p.scheme, error: 'compare: ' + e.message }); continue; }
         if (p.compare.missing) compareFailures.push(`${url} ${pageKey(p)}: 이전 결과에 같은 화면이 없다`);
         else if (p.compare.ratio > cfg.maxDiff) compareFailures.push(`${url} ${pageKey(p)}: 바뀐 화소 ${(p.compare.ratio * 100).toFixed(3)}%`);
       }
-      const sheet = cfg.sheet ? await contactSheet(b, c, pages) : null;
-      const rep = writeReport(c, url, pages, sheet);
+      const sheet = cfg.sheet && pages.length ? await contactSheet(b, c, pages) : null;
+      const rep = writeReport(c, url, pages, sheet, toolErrors.slice(firstError));
       results.push({ url, dir, pages, sheet, report: rep.file, errors: rep.errs, warnings: rep.warns, counts: counts(pages) });
     }
   } finally { await b.close(); }
@@ -511,7 +604,7 @@ export async function run(args, opts = {}) {
       const before = (((prev[r.url] || {})[w]) || {})[rule] || 0;
       if (n > before) regressions.push(`${r.url} ${w}px ${rule}: ${before} → ${n}`);
     }
-    if (cfg.updateBaseline) { const next = { ...prev }; for (const r of results) next[r.url] = r.counts; fs.writeFileSync(cfg.baseline, JSON.stringify(next, null, 1)); regressions = []; }
+    if (cfg.updateBaseline && !(cfg.state && toolErrors.length)) { const next = { ...prev }; for (const r of results) next[r.url] = r.counts; fs.writeFileSync(cfg.baseline, JSON.stringify(next, null, 1)); regressions = []; }
   }
   const failing = compareFailures.length > 0 || (cfg.baseline ? regressions.length > 0
     : results.some((r) => r.pages.some((p) => p.findings.some((f) => cfg.failOn === 'none' ? false : f.level === 'error' || (cfg.failOn === 'warn' && f.level === 'warn')))));

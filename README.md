@@ -88,10 +88,10 @@ Three skills do most of the work:
 
 Turns a brief and references into a layout, implements it in the project's
 stack, reuses the project's components and design rules, and critiques the
-rendered result. Before a UI change is called done,
-`scripts/design-check.mjs` renders the page at phone, tablet and desktop widths
-and must report zero errors. It uses headless Ego Lite on macOS or
-Chrome/Playwright Chromium.
+rendered result. For web changes, `scripts/design-check.mjs` renders the page at
+phone, tablet and desktop widths and must report zero errors. It uses headless
+Ego Lite on macOS or Chrome/Playwright Chromium. Android changes use the
+project's emulator or device workflow to capture and exercise affected states.
 
 ```text
 /cat-design Redesign the pricing page from this screenshot and check it on phone and desktop.
@@ -107,15 +107,16 @@ grades each claim as observed, documented, inferred or unknown.
 /cat-research Why does the build cache miss after a lockfile change? Cite the code.
 ```
 
-### `/cat-share` — move files between your computers
+### `/cat-share` — deliver files or move them between devices
 
-Publishes files of any type up to 50 MiB to your own private `paseo_share` Git
+Attaches files to the current conversation when supported. For cross-device
+delivery, uploads files up to 50 MiB to your private `paseo_share` Git
 repository and returns a share ID with preview and download links. Another
 computer or a phone can list, preview and fetch them. On first use it checks
 GitHub CLI login and creates the private repository; it refuses public or
 unrelated repositories with the same name. Forgejo and other remotes use
-`setup <repo-url>`. In Orca, view-only HTML or Markdown reports can be shared
-through your Orca account instead.
+`setup <repo-url>`. An explicit Orca public-link request publishes the specified
+HTML or Markdown file. Recipients can open that public link without signing in.
 
 ```text
 /cat-share Share this report so I can open it on my phone.

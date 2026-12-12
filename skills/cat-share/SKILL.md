@@ -1,9 +1,9 @@
 ---
 name: cat-share
 description: >-
-  Share, preview or fetch cross-device files (up to 50 MiB each) through a
-  private paseo_share Git repository. Use for binaries and cross-computer
-  downloads. Share view-only reports through the user's Orca account on request.
+  Deliver files in the current conversation, share or fetch cross-device files
+  (up to 50 MiB each) through a private paseo_share Git repository, or publish
+  HTML or Markdown through Orca when explicitly asked for an Orca public link.
   Triggers include "share this file", "show the file from my other computer",
   "latest shared artifact", "공유해줘", "올려줘", "다른 컴퓨터 파일", and
   "공유한 파일 가져와".
@@ -13,15 +13,17 @@ description: >-
 
 ## Runtime
 
-In an Orca session with the CLI available and a reachable runtime
-reported by `orca status`, follow the Orca path. Otherwise proceed without
-harness features.
+Use the destination the user requests:
 
-When the user asks to share a view-only HTML or Markdown report through Orca,
-use `orca artifacts share` to create a link through their Orca account. The
-user chooses the audience in Orca. Use the private Git workflow below for
-binaries, large files within its limit, and files the user wants to fetch on
-another computer. In standalone sessions, use the same Git workflow.
+| Request | Delivery |
+| --- | --- |
+| “Send me the report” or “share this file” | Attach the file to the current conversation or item when attachments are supported. Otherwise give its local path. |
+| “Let me download this on my phone” or “fetch it on my other computer” | Use the private Git workflow below. Preview and download links require repository access. |
+| “Create an Orca public link for this report” | For the requested HTML or Markdown file, use `orca artifacts share <file>` with the signed-in Orca runtime. Anyone with the link can view it without signing in. |
+
+Only an explicit request to publish through Orca authorizes the public link.
+If Orca publishing is unavailable, report the blocker and keep the requested
+file local. [Orca artifact documentation](https://orca.dev/docs/cli/reference#artifacts).
 
 A dedicated private Git repository is the user's file inbox across computers
 and phone. The bundled Node.js CLI does all Git work with plain
@@ -54,8 +56,8 @@ status
 
 ## First use
 
-Installation stays side-effect free; the first real share request authorizes
-onboarding.
+Installation stays side-effect free. A request for private cross-device
+delivery authorizes onboarding.
 
 1. Run `status`; if unconfigured, run `onboard`.
 2. If `gh` is missing or unauthenticated, ask the user to install it or run
@@ -74,10 +76,7 @@ onboarding.
 For custom remotes, verify repository privacy with the provider before `setup`;
 the helper cannot verify visibility for an arbitrary Git remote.
 
-## Share
-
-"Share this", "upload this result", "휴대폰에서 보게 올려줘" authorize
-publishing the files the user means.
+## Share privately across devices
 
 - Pass every requested file to one `publish` call; they land in one commit,
   each with its own ID. If a name could match several files, take the one the

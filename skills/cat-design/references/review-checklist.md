@@ -1,6 +1,8 @@
 # Review checklist: what to look at in the screenshots
 
-`design-check` measures geometry and style discipline. These are the judgments it cannot make. Look for them on the `-sheet.png` and the `-marked.png` of every width; report what you found and fixed, not a line-by-line answer sheet.
+`design-check` measures web geometry and style. Use these judgments with the
+web screenshots or the project's Android captures. Report concrete issues and
+corrections.
 
 Compare with the current brief and real product content. Keep actionable issues,
 corrections and recheck evidence in the existing brief/run record as described
@@ -8,6 +10,34 @@ in `creative-workflow.md`; do not create another checklist document. Review the
 first rendered screen before propagating its composition. After edits, inspect
 fresh images of the affected screen/state; a zero-error report alone does not
 establish visual quality.
+
+## Finding comparison
+
+```sh
+node scripts/design-check.mjs http://localhost:3000/receipt --state '[data-screen="receipt"]' --out before
+node scripts/design-check.mjs http://localhost:3000/receipt --state '[data-screen="receipt"]' --out after --compare-findings before
+```
+
+The first command records whether the state marker was uniquely visible at
+each width and theme. The second reads the earlier JSON and checks whether
+previous targets are still present. Report rows identify findings by width,
+theme and original number. Width details show messages and positions. JSON
+retains the original findings, measured values and screenshot paths.
+
+- **New / maintained** means a finding appeared or matched at the same URL,
+  width, theme, rule and selectors. The text and measurements stay available
+  for review, so a wording change can still match.
+- **Resolved** means a previous finding was absent under the same recorded
+  conditions with its targets still visible and identifiable. **Partially
+  resolved** means it resolved at some measured widths and persisted at others.
+- **Unverified** covers missed states or widths, changed conditions,
+  ambiguous or absent targets, and incomplete rule evidence. Review these
+  directly when they matter. An older JSON with no state evidence can show the
+  previous findings but cannot establish resolution. With only a current
+  report, review current findings and leave the change status open.
+
+The comparison is review evidence. `--baseline` still judges rule counts,
+and `--compare` still compares screenshot pixels.
 
 ## Direction and fit
 

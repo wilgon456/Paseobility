@@ -85,10 +85,11 @@ cd icatdoit
 ### `/cat-design` — 화면 만들기와 검토
 
 기획과 참고 자료를 화면 구성으로 옮기고, 프로젝트가 쓰는 기술로 구현하고,
-프로젝트의 컴포넌트와 디자인 규칙을 재사용하며, 그려진 결과를 검토합니다. 화면
+프로젝트의 컴포넌트와 디자인 규칙을 재사용하며, 그려진 결과를 검토합니다. 웹 화면
 작업을 끝내기 전에 `scripts/design-check.mjs`가 휴대폰·태블릿·데스크톱 폭으로
 페이지를 그려 오류 0건을 확인합니다. macOS에서는 headless Ego Lite, 그 밖에는
-Chrome/Playwright Chromium을 씁니다.
+Chrome/Playwright Chromium을 씁니다. Android는 프로젝트의 기존 에뮬레이터나
+실기기에서 바뀐 화면과 동작을 확인합니다.
 
 ```text
 /cat-design 이 스크린샷을 참고해 요금제 페이지를 다시 만들고 휴대폰과 데스크톱에서 확인해줘.
@@ -104,14 +105,16 @@ Chrome/Playwright Chromium을 씁니다.
 /cat-research lockfile을 바꾸면 빌드 캐시가 왜 빗나가는지 코드 근거로 알려줘.
 ```
 
-### `/cat-share` — 내 컴퓨터끼리 파일 옮기기
+### `/cat-share` — 파일 전달과 기기 간 공유
 
-50 MiB 이하 파일을 종류와 상관없이 내 비공개 `paseo_share` Git 저장소에 올리고
+파일 전달은 현재 대화에 첨부할 수 있으면 첨부합니다. 다른 기기에서 받을 때는
+50 MiB 이하 파일을 내 비공개 `paseo_share` Git 저장소에 올리고
 공유 ID와 미리보기·내려받기 링크를 돌려줍니다. 다른 컴퓨터나 휴대폰에서 목록을
 보고, 미리 보고, 가져올 수 있습니다. 처음 쓸 때 GitHub CLI 로그인을 확인하고
 비공개 저장소를 만듭니다. 같은 이름의 공개 저장소나 관계없는 저장소는 쓰지
-않습니다. Forgejo 같은 다른 원격은 `setup <repo-url>`로 연결합니다. Orca에서는
-보기 전용 HTML·Markdown 보고서를 Orca 계정으로 공유할 수도 있습니다.
+않습니다. Forgejo 같은 다른 원격은 `setup <repo-url>`로 연결합니다.
+Orca 공개 링크를 명시적으로 요청하면 지정한 HTML·Markdown 파일을 공개합니다.
+링크를 받은 사람은 로그인 없이 열 수 있습니다.
 
 ```text
 /cat-share 이 보고서를 휴대폰에서 볼 수 있게 공유해줘.

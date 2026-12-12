@@ -5,8 +5,8 @@ description: >-
   styling, or frontend visuals. Turns product intent and references into a
   coherent composition, implements in the project's stack, and improves the
   rendered result through visual critique and measured checks. Reuses project
-  design rules and verifies phone, tablet and desktop layouts with
-  scripts/design-check.mjs before calling an interface complete. Do
+  design rules and verifies web layouts with scripts/design-check.mjs and
+  Android screens with the project's emulator or device workflow. Do
   not use for design discussion that changes no interface.
 ---
 
@@ -111,7 +111,17 @@ Write production code in the repo's framework. A standalone HTML artifact only w
 - For substantial copy or demos, check the underlying product behavior and label simulations. For motion, define the state change and its reduced-motion equivalent before choosing effects; use the focused guidance in `references/creative-workflow.md` when needed.
 - The AI tells (gradient washes, glows, glass, left accent rails, tracked uppercase eyebrows, emoji as icons, icon toppers, arrows in button text, centered multi-line paragraphs) are habits, not bans. Do not reach for them by default; use any of them boldly when the concept calls for it (an airmail border is a gradient, a tilted envelope is a rotation, a seal stamp is a red accent). What to cut is decoration that belongs to no idea. Over-restraint is its own failure: a page of grey cards that passes every check can still be bad.
 
-## 4. Prove it with design-check
+## 4. Verify the changed states
+
+Exercise the states the change can affect. Use realistic long Korean and
+English strings at narrow widths when text or layout changes. Check empty,
+loading, error, and before/after purchase states when those flows are affected.
+Record the route or actions, relevant test data or fixture, and the visible
+indicator that proves entry. If two captures that should differ look the same,
+check the fixture, transition and state indicator before judging the screen.
+Label simulated states as simulated and unreachable states as unverified.
+
+### Web
 
 Render and measure every changed screen at phone, tablet and desktop widths:
 
@@ -121,7 +131,7 @@ This explicit headless check launches the selected browser with a temporary
 profile, preferring Ego Lite (macOS only) then Chrome; it does not attach to the user's
 interactive Ego TaskSpace or Chrome profile.
 
-Per page and width it writes a clean screenshot, a marked screenshot with numbered boxes, `-report.md` with a fix hint per finding, `-report.json`, and `-sheet.png` with all widths side by side. Exit 1 means errors remain; exit 2 means the tool could not run (no browser, page did not load).
+Per page and width it writes a clean screenshot, a marked screenshot with numbered boxes, `-report.md` with a fix hint per finding, `-report.json`, and `-sheet.png` with all widths side by side. The report groups matching rules and selectors across widths and keeps the width and finding number for each occurrence. Same-width repetitions stay separate. Exit 1 means the configured check failed. Exit 2 means the tool could not complete a check.
 
 - Open the sheet and the marked screenshots and look at them. The machine finds overflow, clipping, overlap, misalignment, uneven rhythm, contrast, Hangul mid-word breaks, scale sprawl and the common AI tells. You judge hierarchy, composition, copy and fit to the visual direction; `references/review-checklist.md` lists what to look for.
 - Compare the first rendered screen with the brief and actual product content before extending its composition to other screens. Record concrete visual issues, corrections and recheck evidence in the existing brief/run record (the format is in `references/creative-workflow.md`). Zero measured errors and visual quality are separate judgments. After a relevant edit, refresh the affected screenshots; old images do not prove the final state.
@@ -129,7 +139,7 @@ Per page and width it writes a clean screenshot, a marked screenshot with number
 - Findings named `ai-*` are 참고 (info): they point at habits. Keep one when the concept needs it; remove it when it is decoration for its own sake.
 - Review task fit, hierarchy/proportions, typography, content/assets and responsive composition separately. Tie each material weakness to a visible location and correction. Fix structure before decorative polish, then compare fresh screenshots; use the diagnosis table in `references/creative-workflow.md`. Do not invent a beauty score or add ornament just to make a working tool distinctive.
 - When the change touches forms, keyboard flow or motion, check it against `vendor/web-design-guidelines/command.md` (Vercel's Web Interface Guidelines) for what a renderer cannot see.
-- Changing an existing screen: a design-check run before you edit gives a before/after comparison.
+- For existing findings, capture the same URL, widths, themes and render settings before and after. Supply `--state <selector>` on both runs, using a selector that uniquely identifies the intended visible state, such as `[data-screen="receipt"]`. On the second run add `--compare-findings <before-dir>` and use a separate output directory. See [finding comparison](references/review-checklist.md#finding-comparison) for the result meanings and the limits of older reports.
 - Running app: use its dev or staging URL. If nothing is serving, start the project's dev server in the background (its `package.json` scripts or run skill), wait for the port, check, then stop it. Never exercise production data. Pages behind a login: a staging server with a test account, or a saved copy of the rendered HTML.
 - A project with a dark theme: add `--scheme light,dark`.
 - Findings marked 참고 (info) do not fail the run but tell you what the machine could not measure (text over images, a screenshot cut at `--max-height`); check those by eye.
@@ -138,11 +148,23 @@ Per page and width it writes a clean screenshot, a marked screenshot with number
 - A change that must not alter the look (token swap, CSS cleanup, refactor, dependency update): run once with `--out <before>` first, then `--out <after> --compare <before>`. Each width gets a changed-pixel ratio and a `-diff.png` marking changed pixels in red; any change above `--max-diff` (default 0) fails. Keep the same URLs and widths between the two runs. The report records the exact command and browser, so a later check can repeat it.
 - `node scripts/design-check.mjs --selftest` proves the checker works on this machine (about 20 seconds).
 
+### Android
+
+Use the project's existing emulator or device test and capture workflow.
+Capture the affected states in the running build and exercise the changed
+actions. Record the build, device or emulator, Android version, entry path
+and observed outcome with the captures. Mark device coverage you could not
+exercise as unverified. Web renders and static previews cover their own
+surfaces only.
+
 ## 5. Report
 
-What changed, the design-check result (errors, notable warnings, before/after counts when you have them), current screenshot paths and the widths/states actually covered, visual issues fixed or still open, and what was not verified. Distinguish observed product behavior from a simulated demo and measured performance from a target. Never claim a screen or state was checked if it was not rendered or exercised; the checker selftest proves the checker, not the page or its design quality.
+Report what changed, the web check or Android run result, current screenshot
+paths and the widths, devices and states exercised. Include visual issues fixed
+or still open. Distinguish observed behavior, simulations and unverified states.
+The checker selftest establishes checker behavior.
 
-## Exercising the running app
+## Exercising a running web app
 
 When the user wants the app clicked through, use your browser tools and follow `vendor/hermes/dogfood/GUIDE.md` for the plan, explore, evidence and report sequence and its severity taxonomy. Only on a local or staging instance; saving and submitting test data there is fine. Ask before deleting data you did not create.
 
